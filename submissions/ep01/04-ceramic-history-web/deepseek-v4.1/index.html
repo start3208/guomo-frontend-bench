@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f2ede3" />
+<title>陶瓷志 · 从旋涡到青花</title>
+<meta name="description" content="古今陶瓷艺术：从彩陶、青瓷、汝窑到元青花，再到二次元陶瓷、潮玩文创与当代艺术瓷。" />
+<style>
+/* ============================================================
+   0. TOKENS
+   ============================================================ */
+:root{
+  --paper:#f2ede3;
+  --paper-2:#e9e2d3;
+  --paper-3:#ddd4c1;
+  --ink:#191612;
+  --ink-2:#4b4438;
+  --muted:#8b8272;
+  --line:rgba(25,22,18,.14);
+  --line-2:rgba(25,22,18,.07);
+  --celadon:#7d9c92;
+  --cobalt:#1e3f8f;
+  --vermilion:#b8402a;
+  --lilac:#c9b8ff;
+  --acid:#d8f24b;
+  --coral:#ff5c3b;
+  --maxw:1320px;
+  --pad:6vw;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --ease-2:cubic-bezier(.65,.05,.36,1);
+  --serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:"SF Mono",ui-monospace,"Menlo","Consolas","Liberation Mono",monospace;
+}
+
+/* ============================================================
+   1. RESET
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--serif);font-size:16px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+img,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,figure,blockquote{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+::selection{background:var(--ink);color:var(--paper)}
+
+/* film grain — pure inline SVG, no external file */
+body::after{
+  content:"";position:fixed;inset:0;z-index:9000;pointer-events:none;
+  opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   2. LAYOUT HELPERS
+   ============================================================ */
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--pad)}
+.sec{padding:clamp(78px,11vw,150px) 0;position:relative}
+.kicker{
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.34em;
+  text-transform:uppercase;color:var(--muted);display:block;
+}
+.rule{height:1px;background:var(--line);width:100%}
+
+/* ============================================================
+   3. REVEAL
+   ============================================================ */
+.rv{opacity:0;transform:translateY(30px);transition:opacity 1s var(--ease),transform 1.1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv[data-d="1"]{transition-delay:.08s}
+.rv[data-d="2"]{transition-delay:.16s}
+.rv[data-d="3"]{transition-delay:.24s}
+.rv[data-d="4"]{transition-delay:.32s}
+
+/* ============================================================
+   4. NAV
+   ============================================================ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:200;transition:background .5s,box-shadow .5s,padding .5s}
+.nav::before{content:"";position:absolute;inset:0;background:transparent;transition:.5s;pointer-events:none}
+.nav.scrolled{background:rgba(242,237,227,.86);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2)}
+.nav.scrolled .nav-inner{padding-top:12px;padding-bottom:12px}
+.nav-inner{
+  max-width:var(--maxw);margin:0 auto;padding:22px var(--pad);
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  transition:padding .5s var(--ease);
+}
+.brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.seal{
+  width:30px;height:30px;background:var(--vermilion);color:#f7f2e8;
+  display:grid;place-items:center;font-size:15px;line-height:1;
+  font-family:var(--serif);border-radius:2px;letter-spacing:0;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);
+}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25}
+.brand-cn{font-size:15.5px;letter-spacing:.28em}
+.brand-en{font-family:var(--mono);font-size:8px;letter-spacing:.32em;color:var(--muted);margin-top:2px}
+.nav-links{display:flex;align-items:center;gap:34px}
+.nav-links a{
+  font-size:12.5px;letter-spacing:.2em;color:var(--ink-2);position:relative;padding:4px 0;
+  transition:color .35s;
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:0;height:1px;width:0;background:var(--ink);
+  transition:width .45s var(--ease);
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a:hover::after,.nav-links a.on::after{width:100%}
+.nav-links a.on{color:var(--ink)}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-tag{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--muted);border:1px solid var(--line);padding:5px 9px;border-radius:100px}
+
+/* top progress */
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--vermilion);z-index:300;width:0;transition:width .1s linear}
+
+/* ============================================================
+   5. HERO
+   ============================================================ */
+.hero{
+  position:relative;min-height:100vh;min-height:100svh;
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(96px,13vh,140px) 0 36px;overflow:hidden;
+}
+.hero-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bg-ring{
+  position:absolute;border:1px solid var(--line);border-radius:50%;
+  width:min(78vw,960px);aspect-ratio:1;left:52%;top:50%;
+  transform:translate(-50%,-50%);
+}
+.bg-ring.r2{width:min(58vw,700px);border-color:var(--line-2)}
+.bg-hair{position:absolute;background:var(--line-2);width:1px;height:100%;top:0}
+.bg-hair.h1{left:24%}
+.bg-hair.h2{left:76%}
+.bg-glow{
+  position:absolute;width:60vw;height:60vw;left:60%;top:45%;
+  transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(184,64,42,.10),rgba(184,64,42,0) 62%);
+  filter:blur(8px);
+}
+
+.hero-inner{
+  position:relative;z-index:2;width:100%;max-width:var(--maxw);margin:0 auto;
+  padding:0 var(--pad);display:grid;grid-template-columns:1.02fr .98fr;
+  gap:clamp(10px,3vw,50px);align-items:center;
+}
+.hero-copy{position:relative}
+.hero-eyebrow{
+  display:flex;align-items:center;gap:12px;margin-bottom:clamp(18px,3vh,34px);
+  font-family:var(--mono);font-size:10px;letter-spacing:.32em;color:var(--muted);
+}
+.hero-eyebrow::before{content:"";width:44px;height:1px;background:var(--ink);opacity:.5}
+.hero-title{
+  font-family:var(--serif);font-weight:500;
+  font-size:clamp(74px,11.2vw,168px);line-height:1.06;letter-spacing:.03em;
+  margin-left:-.04em;display:flex;flex-direction:column;align-items:flex-start;
+}
+.hero-title .ln{display:flex;align-items:flex-end;gap:clamp(12px,1.8vw,30px);position:relative}
+.hero-title em{font-style:normal;display:inline-block;will-change:transform}
+.hero-title .eng{
+  font-family:var(--mono);font-size:9px;letter-spacing:.4em;
+  color:var(--muted);line-height:1.5;writing-mode:vertical-rl;text-orientation:mixed;
+  height:auto;align-self:flex-end;margin-bottom:.9em;opacity:.85;white-space:nowrap;
+}
+.dotmark{
+  width:clamp(8px,.85vw,13px);height:clamp(8px,.85vw,13px);border-radius:50%;
+  background:var(--vermilion);display:block;position:absolute;
+  right:-.24em;top:.2em;flex-shrink:0;
+}
+.hero-note{
+  margin-top:clamp(26px,4vh,46px);font-size:clamp(14px,1.15vw,17px);
+  line-height:2;color:var(--ink-2);max-width:23em;letter-spacing:.04em;
+}
+.hero-note b{font-weight:400;color:var(--ink);border-bottom:1px solid var(--vermilion);padding-bottom:1px}
+.hero-meta{
+  margin-top:clamp(26px,4vh,48px);display:flex;gap:clamp(18px,3vw,46px);flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:18px;max-width:34em;
+}
+.hero-meta div{display:flex;flex-direction:column;gap:3px}
+.hero-meta .k{font-family:var(--mono);font-size:9px;letter-spacing:.24em;color:var(--muted);text-transform:uppercase}
+.hero-meta .v{font-size:13px;letter-spacing:.08em}
+
+/* hero art */
+.hero-art{position:relative;height:clamp(400px,72vh,700px);display:flex;align-items:center;justify-content:center}
+.hero-art .sun{
+  position:absolute;width:clamp(190px,26vw,380px);aspect-ratio:1;border-radius:50%;
+  background:var(--vermilion);opacity:.94;
+  left:50%;top:50%;transform:translate(-50%,-64%);
+  box-shadow:0 30px 80px -30px rgba(184,64,42,.55);
+}
+.hero-art .ring-a{
+  position:absolute;width:clamp(240px,34vw,470px);aspect-ratio:1;border-radius:50%;
+  border:1px solid rgba(25,22,18,.18);left:50%;top:50%;transform:translate(-50%,-64%);
+}
+.hero-art .ring-b{
+  position:absolute;width:clamp(300px,42vw,580px);aspect-ratio:1;border-radius:50%;
+  border:1px dashed rgba(25,22,18,.12);left:50%;top:50%;transform:translate(-50%,-64%);
+}
+.hero-vase{
+  position:relative;z-index:3;height:100%;width:auto;max-width:100%;
+  filter:drop-shadow(0 26px 30px rgba(40,20,10,.16));
+  will-change:transform;transform-style:preserve-3d;
+}
+.hero-tag{
+  position:absolute;z-index:5;font-family:var(--mono);font-size:9px;letter-spacing:.2em;
+  color:var(--ink-2);background:rgba(242,237,227,.7);backdrop-filter:blur(6px);
+  border:1px solid var(--line);padding:6px 10px;border-radius:2px;white-space:nowrap;
+}
+.hero-tag.t1{left:2%;top:26%}
+.hero-tag.t2{right:0%;bottom:22%}
+.hero-tag .sq{display:inline-block;width:5px;height:5px;background:var(--cobalt);margin-right:6px;vertical-align:1px}
+.hero-tag.t2 .sq{background:var(--vermilion)}
+
+.hero-foot{
+  position:relative;z-index:3;width:100%;max-width:var(--maxw);margin:0 auto;
+  padding:0 var(--pad);display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+}
+.scroll-hint{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.28em;color:var(--muted)}
+.scroll-hint .bar{width:1px;height:44px;background:var(--line);position:relative;overflow:hidden}
+.scroll-hint .bar::after{content:"";position:absolute;left:0;top:-44px;width:1px;height:44px;background:var(--ink);animation:drop 2.6s var(--ease-2) infinite}
+@keyframes drop{0%{top:-44px}55%{top:44px}100%{top:44px}}
+.hero-vert{
+  writing-mode:vertical-rl;font-family:var(--mono);font-size:9px;letter-spacing:.4em;
+  color:var(--muted);height:132px;white-space:nowrap;line-height:1.4;
+}
+
+/* ============================================================
+   6. INTRO
+   ============================================================ */
+.intro{padding-top:clamp(70px,9vw,120px);padding-bottom:clamp(50px,7vw,90px)}
+.intro-grid{display:grid;grid-template-columns:120px 1fr;gap:clamp(20px,4vw,60px)}
+.intro-side{display:flex;flex-direction:column;gap:14px;padding-top:10px}
+.intro-num{font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.intro-side .cn{writing-mode:vertical-rl;font-size:13px;letter-spacing:.5em;color:var(--ink-2)}
+.intro-lead{
+  font-size:clamp(22px,2.7vw,38px);line-height:1.72;letter-spacing:.02em;
+  max-width:22em;font-weight:400;
+}
+.intro-lead .em{color:var(--vermilion)}
+.intro-lead .thin{color:var(--muted)}
+.intro-body{
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,60px);
+  margin-top:clamp(34px,5vw,60px);max-width:60em;
+}
+.intro-body p{font-size:14.5px;line-height:2.05;color:var(--ink-2);letter-spacing:.02em}
+.intro-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:clamp(40px,6vw,72px);
+  border-top:1px solid var(--line);padding-top:26px;
+}
+.stat b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.2vw,58px);line-height:1;letter-spacing:-.02em}
+.stat b i{font-style:normal;font-size:.4em;letter-spacing:.1em;color:var(--muted);margin-left:6px}
+.stat span{display:block;margin-top:12px;font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase}
+
+/* ============================================================
+   7. MARQUEE
+   ============================================================ */
+.marquee{
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  padding:16px 0;overflow:hidden;position:relative;background:rgba(233,226,211,.35);
+}
+.marquee-track{display:flex;width:max-content;animation:slide 46s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{
+  font-size:15px;letter-spacing:.24em;color:var(--ink-2);padding:0 26px;
+  display:flex;align-items:center;gap:26px;white-space:nowrap;
+}
+.marquee-track span::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--vermilion);opacity:.75}
+@keyframes slide{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+
+/* ============================================================
+   8. SECTION HEAD
+   ============================================================ */
+.sec-head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:30px;margin-bottom:clamp(40px,6vw,76px)}
+.sec-head .l{max-width:38em}
+.sec-title{
+  font-size:clamp(38px,6.4vw,86px);line-height:1.02;letter-spacing:.01em;font-weight:400;
+  margin-top:16px;
+}
+.sec-title em{font-style:normal;color:var(--vermilion)}
+.sec-desc{margin-top:20px;font-size:14px;line-height:2;color:var(--ink-2);max-width:34em;letter-spacing:.02em}
+.sec-side{text-align:right;padding-bottom:8px}
+.sec-side .big{font-family:var(--mono);font-size:clamp(40px,7vw,92px);line-height:.9;color:var(--paper-3);letter-spacing:-.04em}
+.sec-side .cap{font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--muted);margin-top:8px}
+
+/* ============================================================
+   9. TIMELINE
+   ============================================================ */
+.history{position:relative}
+.tl{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,5vw,90px);align-items:start}
+.tl-stage{position:sticky;top:11vh;height:78vh;display:flex;align-items:center;justify-content:center}
+.stage-inner{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.stage-glow{
+  position:absolute;width:76%;aspect-ratio:1;border-radius:50%;left:50%;top:50%;
+  transform:translate(-50%,-52%);
+  background:radial-gradient(circle,var(--era-glow,rgba(184,64,42,.20)) 0%,rgba(0,0,0,0) 68%);
+  transition:background 1s var(--ease);filter:blur(6px);
+}
+.stage-vessels{position:relative;width:100%;height:100%;display:grid;place-items:center}
+.stage-vessel{
+  position:absolute;inset:0;display:grid;place-items:center;
+  opacity:0;transform:scale(.92) translateY(14px);
+  transition:opacity .85s var(--ease),transform 1.1s var(--ease);
+  pointer-events:none;
+}
+.stage-vessel.on{opacity:1;transform:none}
+.stage-vessel svg{height:82%;width:auto;max-width:100%;filter:drop-shadow(0 30px 34px rgba(40,25,15,.14))}
+.stage-count{
+  position:absolute;left:0;top:6%;font-family:var(--mono);font-size:clamp(34px,4.4vw,60px);
+  line-height:1;letter-spacing:-.03em;color:var(--ink);z-index:4;
+}
+.stage-count span{font-size:.38em;color:var(--muted);letter-spacing:.06em}
+.stage-name{
+  position:absolute;left:0;bottom:7.6%;font-size:14px;
+  letter-spacing:.3em;color:var(--ink);z-index:4;
+}
+.stage-years{
+  position:absolute;left:0;bottom:4%;font-family:var(--mono);font-size:10px;
+  letter-spacing:.18em;color:var(--muted);z-index:4;
+}
+.stage-rail{position:absolute;left:0;top:calc(6% + 74px);display:flex;gap:7px;z-index:4}
+.stage-rail i{display:block;width:16px;height:1px;background:var(--line);transition:.5s var(--ease)}
+.stage-rail i.on{background:var(--vermilion);width:30px;height:2px}
+
+.tl-track{display:flex;flex-direction:column}
+.era{
+  min-height:76vh;display:flex;flex-direction:column;justify-content:center;
+  padding:5vh 0;position:relative;
+}
+.era{border-top:1px solid var(--line-2)}
+.era:first-child{border-top:0}
+.era-index{
+  font-family:var(--mono);font-size:10px;letter-spacing:.3em;color:var(--muted);
+  display:flex;align-items:center;gap:10px;margin-bottom:14px;
+}
+.era-index b{font-weight:400;color:var(--vermilion)}
+.era-index .ln{flex:0 0 26px;height:1px;background:var(--line)}
+.era h3{
+  font-size:clamp(24px,2.7vw,38px);line-height:1.24;font-weight:400;letter-spacing:.02em;
+  max-width:16em;
+}
+.era h3 small{
+  display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.26em;
+  color:var(--muted);margin-top:10px;font-weight:400;
+}
+.era p{
+  margin-top:16px;font-size:14px;line-height:2.1;color:var(--ink-2);
+  max-width:34em;letter-spacing:.015em;
+}
+.era .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tag{
+  font-size:11px;letter-spacing:.14em;color:var(--ink-2);
+  border:1px solid var(--line);border-radius:100px;padding:5px 12px;
+  transition:.4s var(--ease);
+}
+.era.on .tag{border-color:rgba(184,64,42,.35);color:var(--ink)}
+.era-art{display:none}
+
+/* mobile-only era art clones */
+.era-art svg{height:clamp(190px,52vw,260px);width:auto;margin:0 auto 22px;filter:drop-shadow(0 18px 22px rgba(40,25,15,.13))}
+
+/* ============================================================
+   10. LAB (dark)
+   ============================================================ */
+.lab{background:#131110;color:#f2ede3;overflow:hidden;position:relative}
+.lab::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:radial-gradient(70% 60% at 22% 42%,rgba(255,140,80,.10),transparent 70%);
+}
+.lab .kicker{color:rgba(242,237,227,.42)}
+.lab-grid{display:grid;grid-template-columns:.86fr 1.14fr;gap:clamp(24px,6vw,90px);align-items:center;position:relative;z-index:2}
+.lab-art{position:relative;height:clamp(400px,66vh,620px);display:grid;place-items:center}
+.lab-halo{
+  position:absolute;width:78%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,var(--halo,rgba(160,200,190,.34)),transparent 64%);
+  filter:blur(26px);transition:background .9s var(--ease);
+}
+.lab-vase{height:88%;width:auto;position:relative;z-index:2;filter:drop-shadow(0 40px 50px rgba(0,0,0,.55))}
+.lab-halo{transition:background .9s var(--ease),opacity .6s}
+.lab-temp{
+  position:absolute;right:2%;bottom:1%;font-family:var(--mono);font-size:11px;
+  letter-spacing:.16em;color:rgba(242,237,227,.55);z-index:3;
+}
+.lab-temp b{font-size:26px;font-weight:400;color:#f2ede3;letter-spacing:-.01em;margin-right:4px}
+.lab-copy h2{
+  font-size:clamp(46px,7.6vw,104px);line-height:.95;font-weight:400;letter-spacing:.04em;
+  margin:18px 0 0;
+}
+.lab-copy h2 em{font-style:normal;color:var(--coral)}
+.lab-copy .lead{
+  margin-top:24px;font-size:14px;line-height:2.1;color:rgba(242,237,227,.66);
+  max-width:30em;letter-spacing:.02em;
+}
+.glaze-list{display:flex;flex-wrap:wrap;gap:10px;margin-top:clamp(28px,4vw,44px)}
+.glaze{
+  display:flex;align-items:center;gap:10px;padding:9px 16px 9px 11px;
+  border:1px solid rgba(242,237,227,.16);border-radius:100px;
+  font-size:12.5px;letter-spacing:.12em;color:rgba(242,237,227,.72);
+  transition:.45s var(--ease);
+}
+.glaze .dot{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 -3px 5px rgba(0,0,0,.35),inset 0 2px 3px rgba(255,255,255,.5);transition:.4s}
+.glaze:hover{border-color:rgba(242,237,227,.4);color:#f2ede3;transform:translateY(-2px)}
+.glaze.on{border-color:#f2ede3;color:#131110;background:#f2ede3}
+.glaze.on .dot{transform:scale(1.05)}
+.glaze-poem{
+  margin-top:clamp(30px,4vw,46px);padding-top:22px;border-top:1px solid rgba(242,237,227,.14);
+  font-size:clamp(16px,1.6vw,21px);letter-spacing:.16em;color:#f2ede3;min-height:2em;
+}
+.glaze-poem small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.28em;color:rgba(242,237,227,.4);margin-top:10px}
+.lab-note{position:absolute;right:var(--pad);top:10%;writing-mode:vertical-rl;font-family:var(--mono);font-size:9px;letter-spacing:.4em;color:rgba(242,237,227,.26);z-index:2}
+
+/* ============================================================
+   11. MODERN
+   ============================================================ */
+.modern{background:#f6f2e9}
+.modern .sec-title{font-size:clamp(40px,7.4vw,100px)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,1.6vw,22px)}
+.card{
+  position:relative;border-radius:4px;overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;min-height:clamp(430px,46vw,560px);
+  transform-style:preserve-3d;transition:transform .6s var(--ease),box-shadow .6s var(--ease);
+  box-shadow:0 1px 0 rgba(25,22,18,.08);
+  will-change:transform;
+}
+.card:hover{box-shadow:0 30px 60px -30px rgba(25,22,18,.35)}
+.card-top{
+  position:relative;flex:1;display:grid;place-items:center;overflow:hidden;
+  background:var(--bg);
+}
+.card-top .art{width:78%;max-width:300px;transition:transform .8s var(--ease)}
+.card:hover .card-top .art{transform:translateY(-8px) scale(1.04)}
+.card-idx{
+  position:absolute;left:16px;top:14px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.24em;color:var(--fg);opacity:.6;
+}
+.card-type{
+  position:absolute;right:14px;top:12px;font-family:var(--mono);font-size:8.5px;
+  letter-spacing:.22em;color:var(--fg);opacity:.55;text-align:right;line-height:1.5;
+}
+.card-badge{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  font-size:10px;letter-spacing:.24em;padding:5px 12px;border-radius:100px;
+  background:var(--fg);color:var(--bg);opacity:0;translate:0 8px;
+  transition:.5s var(--ease);white-space:nowrap;
+}
+.card:hover .card-badge{opacity:1;translate:0 0}
+.card-body{padding:22px 22px 26px;background:#fff;border-top:1px solid rgba(25,22,18,.08)}
+.card-body h3{font-size:clamp(19px,1.7vw,24px);font-weight:400;letter-spacing:.06em;display:flex;align-items:baseline;gap:10px}
+.card-body h3 i{font-style:normal;font-family:var(--mono);font-size:9px;letter-spacing:.2em;color:var(--muted)}
+.card-body p{margin-top:10px;font-size:13px;line-height:1.95;color:var(--ink-2);letter-spacing:.01em}
+.card-body .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.card-body .tags span{font-size:10px;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:100px}
+
+.card.c1{--bg:#c9b8ff;--fg:#241a3d}
+.card.c2{--bg:#d8f24b;--fg:#1b2410}
+.card.c3{--bg:#151412;--fg:#f2ede3}
+
+.modern-foot{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+  margin-top:clamp(30px,4vw,50px);padding-top:24px;border-top:1px solid var(--line);
+}
+.modern-foot p{font-size:13px;color:var(--ink-2);line-height:1.9;max-width:34em}
+.modern-foot .k{font-family:var(--mono);font-size:9px;letter-spacing:.28em;color:var(--muted);text-align:right;white-space:nowrap}
+
+/* ============================================================
+   12. OUTRO
+   ============================================================ */
+.outro{padding:clamp(90px,13vw,170px) 0 clamp(60px,8vw,100px);text-align:center;position:relative;overflow:hidden}
+.outro .huge{
+  font-size:clamp(140px,27vw,380px);line-height:1;letter-spacing:.04em;
+  color:transparent;-webkit-text-stroke:1px rgba(25,22,18,.22);
+  position:relative;z-index:1;user-select:none;
+}
+.outro .quote{
+  position:relative;z-index:2;margin-top:clamp(2px,1.4vw,18px);
+  text-shadow:0 0 22px var(--paper),0 0 44px var(--paper),0 0 10px var(--paper);
+  font-size:clamp(17px,2vw,26px);letter-spacing:.22em;line-height:2;
+}
+.outro .quote span{display:block;color:var(--muted);font-size:.62em;letter-spacing:.32em;margin-top:14px}
+.outro .sig{margin-top:44px;display:inline-flex;align-items:center;gap:12px;font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--muted)}
+
+/* ============================================================
+   13. FOOTER
+   ============================================================ */
+.foot{border-top:1px solid var(--line);padding:34px 0 46px}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.foot-l{display:flex;align-items:center;gap:12px}
+.foot-l .seal{width:26px;height:26px;font-size:13px}
+.foot-l span{font-size:12px;letter-spacing:.2em;color:var(--ink-2)}
+.foot-r{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--muted);text-align:right;line-height:2}
+
+/* ============================================================
+   14. RESPONSIVE
+   ============================================================ */
+@media (max-width:1080px){
+  .hero-inner{grid-template-columns:1fr;gap:0}
+  .hero{min-height:auto;padding-top:clamp(104px,13vh,140px);padding-bottom:44px}
+  .hero-art{position:relative;right:auto;top:auto;transform:none;width:100%;
+    height:clamp(320px,50vh,470px);opacity:1;z-index:1;margin-top:14px}
+  .hero-copy{max-width:100%}
+  .hero-note,.hero-meta{max-width:100%}
+  .hero-tag{display:none}
+  .tl{grid-template-columns:1fr;gap:0}
+  .tl-stage{display:none}
+  .era-art{display:block}
+  .era::before{display:none}
+  .era{min-height:0;padding:clamp(30px,6vw,54px) 0;border-bottom:1px solid var(--line-2)}
+  .era:last-child{border-bottom:0}
+  .era p{max-width:none}
+  .cards{grid-template-columns:1fr;gap:16px}
+  .card{min-height:0;flex-direction:row}
+  .card-top{flex:0 0 42%;min-height:260px}
+  .card-body{flex:1;display:flex;flex-direction:column;justify-content:center}
+  .card-badge{display:none}
+  .lab-grid{grid-template-columns:1fr;gap:10px}
+  .lab-art{height:clamp(300px,46vh,420px)}
+  .lab-note{display:none}
+}
+@media (max-width:820px){
+  :root{--pad:5vw}
+  .nav-links{display:none}
+  .nav-tag{display:none}
+  .intro-grid{grid-template-columns:1fr}
+  .intro-side{flex-direction:row;align-items:center;gap:16px}
+  .intro-side .cn{writing-mode:horizontal-tb;letter-spacing:.3em;font-size:12px}
+  .intro-body{grid-template-columns:1fr;gap:16px}
+  .sec-head{grid-template-columns:1fr}
+  .sec-side{display:none}
+  .hero-copy{max-width:100%}
+  .hero-art{position:relative;right:auto;top:auto;transform:none;width:100%;height:clamp(300px,52vh,440px);opacity:1;margin-top:10px}
+  .hero{min-height:auto;padding-top:118px;padding-bottom:40px}
+  .hero-note,.hero-meta{max-width:100%}
+  .hero-foot{display:none}
+  .hero-tag{display:none}
+  .outro .huge{font-size:clamp(120px,34vw,220px)}
+  .lab-copy h2{font-size:clamp(44px,12vw,70px)}
+}
+@media (max-width:620px){
+  .hero-title{font-size:clamp(76px,23vw,120px)}
+  .hero-title .eng{display:none}
+  .intro-stats{grid-template-columns:1fr 1fr;gap:24px 16px}
+  .intro-stats .stat:last-child{grid-column:1/-1}
+  .card{flex-direction:column}
+  .card-top{flex:none;min-height:280px}
+  .card-body{padding:20px}
+  .marquee-track span{font-size:13px;padding:0 16px;gap:16px}
+  .era h3{font-size:clamp(22px,6.4vw,30px)}
+  .glaze-list{gap:8px}
+  .glaze{padding:8px 13px 8px 9px;font-size:11.5px}
+  .modern-foot{flex-direction:column;align-items:flex-start}
+  .modern-foot .k{text-align:left}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     SVG SPRITE — shared ceramic motifs (no external assets)
+     ============================================================ -->
+<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <g id="ptPetal">
+      <path d="M0,0 C-11,-7 -19,-22 -9,-33 C-1,-41 9,-33 9,-20 C9,-10 5,-3 0,0 Z"/>
+    </g>
+    <g id="ptPeony">
+      <use href="#ptPetal" transform="rotate(0)"/>
+      <use href="#ptPetal" transform="rotate(72)"/>
+      <use href="#ptPetal" transform="rotate(144)"/>
+      <use href="#ptPetal" transform="rotate(216)"/>
+      <use href="#ptPetal" transform="rotate(288)"/>
+      <use href="#ptPetal" transform="rotate(36) scale(.56)"/>
+      <use href="#ptPetal" transform="rotate(108) scale(.56)"/>
+      <use href="#ptPetal" transform="rotate(180) scale(.56)"/>
+      <use href="#ptPetal" transform="rotate(252) scale(.56)"/>
+      <use href="#ptPetal" transform="rotate(324) scale(.56)"/>
+      <circle r="5.5"/>
+    </g>
+    <g id="ptLeaf">
+      <path d="M0,0 C12,-7 26,-5 33,0 C26,5 12,7 0,0 Z"/>
+      <path d="M3,0 L29,0" fill="none" stroke-width="1" opacity=".55"/>
+    </g>
+    <g id="ptLotus">
+      <path d="M0,0 C-13,-12 -13,-37 0,-52 C13,-37 13,-12 0,0 Z"/>
+    </g>
+    <g id="ptLotusFlower">
+      <use href="#ptLotus" transform="rotate(0) scale(.5)"/>
+      <use href="#ptLotus" transform="rotate(60) scale(.5)"/>
+      <use href="#ptLotus" transform="rotate(120) scale(.5)"/>
+      <use href="#ptLotus" transform="rotate(180) scale(.5)"/>
+      <use href="#ptLotus" transform="rotate(240) scale(.5)"/>
+      <use href="#ptLotus" transform="rotate(300) scale(.5)"/>
+      <circle r="3.6"/>
+    </g>
+    <g id="ptBanana">
+      <path d="M0,0 C-7,-18 -6,-52 0,-70 C6,-52 7,-18 0,0 Z"/>
+      <path d="M0,-6 L0,-62" fill="none" stroke-width="1" opacity=".5"/>
+    </g>
+    <linearGradient id="edgeShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a2118" stop-opacity=".32"/>
+      <stop offset=".15" stop-color="#2a2118" stop-opacity=".05"/>
+      <stop offset=".5" stop-color="#2a2118" stop-opacity="0"/>
+      <stop offset=".85" stop-color="#2a2118" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#2a2118" stop-opacity=".34"/>
+    </linearGradient>
+    <linearGradient id="specular" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#fff" stop-opacity=".26"/>
+      <stop offset=".41" stop-color="#fff" stop-opacity=".44"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset=".62" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <g id="ptWave">
+      <path d="M0,0 C9,-13 22,-13 31,0 C22,13 9,13 0,0 Z" fill="none"/>
+    </g>
+  </defs>
+</svg>
+
+<div class="progress" id="progress"></div>
+
+<!-- ============================================================
+     NAV
+     ============================================================ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="陶瓷志 首页">
+      <span class="seal">陶</span>
+      <span class="brand-txt">
+        <span class="brand-cn">陶瓷志</span>
+        <span class="brand-en">CERAMIC NOTES</span>
+      </span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#intro">序</a>
+      <a href="#history">发展史</a>
+      <a href="#lab">窑变</a>
+      <a href="#modern">现代</a>
+      <a href="#end">结语</a>
+    </nav>
+    <div class="nav-right">
+      <span class="nav-tag">10000 YEARS · 泥与火</span>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="top">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="bg-ring" data-par="0.05"></div>
+    <div class="bg-ring r2" data-par="-0.04"></div>
+    <div class="bg-hair h1"></div>
+    <div class="bg-hair h2"></div>
+    <div class="bg-glow" data-par="0.03"></div>
+  </div>
+
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <p class="hero-eyebrow">CHINA · 陶瓷 · 泥与火的一万年</p>
+      <h1 class="hero-title">
+        <span class="ln"><em data-par="-0.018">陶</em><i class="dotmark" aria-hidden="true"></i></span>
+        <span class="ln"><em data-par="0.014">瓷</em><span class="eng">CHINESE CERAMICS</span></span>
+      </h1>
+      <p class="hero-note">泥土被手塑成器，<br>火替它决定了最终的模样。<br><b>从彩陶的旋涡，到青花的蓝。</b></p>
+      <div class="hero-meta">
+        <div><span class="k">Origin</span><span class="v">新石器 · 前 6000</span></div>
+        <div><span class="k">Peak</span><span class="v">宋 · 五大名窑</span></div>
+        <div><span class="k">Now</span><span class="v">当代 · 二次元陶瓷</span></div>
+      </div>
+    </div>
+
+    <div class="hero-art" id="heroArt">
+      <div class="sun" data-par="0.06" aria-hidden="true"></div>
+      <div class="ring-a" data-par="0.02" aria-hidden="true"></div>
+      <div class="ring-b" data-par="-0.02" aria-hidden="true"></div>
+
+      <!-- HERO VESSEL · 元青花缠枝莲梅瓶 (pure SVG) -->
+      <svg class="hero-vase" viewBox="0 0 400 560" role="img" aria-label="元代青花缠枝莲纹梅瓶">
+        <defs>
+          <path id="heroBody" d="M180,120 C179.7,122.2 179,127.2 178,133 C177,138.8 175.7,147.2 174,155 C172.3,162.8 170.7,171.7 168,180 C165.3,188.3 161.7,195.8 158,205 C154.3,214.2 150,225 146,235 C142,245 137.5,254.2 134,265 C130.5,275.8 127,288.3 125,300 C123,311.7 121.5,323.3 122,335 C122.5,346.7 125.3,358.3 128,370 C130.7,381.7 134.3,393.3 138,405 C141.7,416.7 146.3,429.2 150,440 C153.7,450.8 157.5,462 160,470 C162.5,478 164,483 165,488 C166,493 165.8,498 166,500 C166,507 234,507 234,500 C234.2,498 234,493 235,488 C236,483 237.5,478 240,470 C242.5,462 246.3,450.8 250,440 C253.7,429.2 258.3,416.7 262,405 C265.7,393.3 269.3,381.7 272,370 C274.7,358.3 277.5,346.7 278,335 C278.5,323.3 277,311.7 275,300 C273,288.3 269.5,275.8 266,265 C262.5,254.2 258,245 254,235 C250,225 245.7,214.2 242,205 C238.3,195.8 234.7,188.3 232,180 C229.3,171.7 227.7,162.8 226,155 C224.3,147.2 223,138.8 222,133 C221,127.2 220.3,122.2 220,120 Z"/>
+          <clipPath id="clipHero"><use href="#heroBody"/></clipPath>
+          <linearGradient id="heroShade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#5d4f3d" stop-opacity=".30"/>
+            <stop offset=".16" stop-color="#5d4f3d" stop-opacity="0"/>
+            <stop offset=".62" stop-color="#5d4f3d" stop-opacity="0"/>
+            <stop offset=".88" stop-color="#5d4f3d" stop-opacity=".10"/>
+            <stop offset="1" stop-color="#5d4f3d" stop-opacity=".26"/>
+          </linearGradient>
+          <linearGradient id="heroHi" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="cobalt" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2a4b9b"/>
+            <stop offset="1" stop-color="#16306f"/>
+          </linearGradient>
+        </defs>
+
+        <ellipse cx="200" cy="516" rx="92" ry="9" fill="#191612" opacity=".16"/>
+
+        <g clip-path="url(#clipHero)">
+          <rect x="60" y="80" width="280" height="440" fill="#f8f4ea"/>
+          <rect x="60" y="80" width="280" height="440" fill="url(#heroShade)"/>
+
+          <!-- 口沿回纹 -->
+          <g stroke="#1e3f8f" stroke-width="2.1" fill="none" opacity=".9">
+            <path d="M176,116 h10 v9 h-7 v-5 h4"/>
+            <path d="M190,116 h10 v9 h-7 v-5 h4"/>
+            <path d="M204,116 h10 v9 h-7 v-5 h4"/>
+            <path d="M218,116 h10 v9 h-7 v-5 h4"/>
+          </g>
+
+          <!-- 颈部蕉叶纹 -->
+          <g stroke="url(#cobalt)" stroke-width="2.2" fill="none" opacity=".95">
+            <use href="#ptBanana" transform="translate(186,198) scale(.8)"/>
+            <use href="#ptBanana" transform="translate(200,202) scale(.92)"/>
+            <use href="#ptBanana" transform="translate(214,198) scale(.8)"/>
+          </g>
+          <path d="M176,197 Q200,206 224,197" stroke="#1e3f8f" stroke-width="1.6" fill="none"/>
+
+          <!-- 肩部缠枝莲 -->
+          <g stroke="url(#cobalt)" stroke-width="2.3" fill="none">
+            <path d="M130,236 C150,246 168,228 186,236 C204,244 220,226 240,234 C258,241 266,236 272,232"/>
+            <use href="#ptLotusFlower" transform="translate(159,231) scale(.9)"/>
+            <use href="#ptLotusFlower" transform="translate(200,241) scale(1.02)"/>
+            <use href="#ptLotusFlower" transform="translate(244,229) scale(.86)"/>
+            <use href="#ptLeaf" transform="translate(174,248) rotate(16) scale(.5)"/>
+            <use href="#ptLeaf" transform="translate(228,246) rotate(164) scale(.5)"/>
+          </g>
+
+          <!-- 腹部缠枝牡丹 -->
+          <g stroke="url(#cobalt)" stroke-width="2.8" fill="none">
+            <path d="M118,296 C132,278 146,280 158,296 C170,312 184,314 196,300"/>
+            <path d="M212,300 C224,286 240,288 250,302 C260,316 272,318 282,306"/>
+            <path d="M120,356 C134,374 150,372 162,356 C174,340 190,340 202,356 C214,372 232,372 244,356 C256,342 268,344 278,356"/>
+            <path d="M136,318 c-9,10 -7,22 4,24"/>
+            <path d="M210,330 c9,-10 7,-22 -4,-24"/>
+            <path d="M168,382 c-10,8 -9,20 2,24"/>
+            <use href="#ptPeony" transform="translate(152,306) scale(.88)"/>
+            <use href="#ptPeony" transform="translate(238,316) scale(.94)"/>
+            <use href="#ptPeony" transform="translate(192,374) scale(.74)"/>
+            <use href="#ptPeony" transform="translate(272,352) scale(.46)"/>
+            <use href="#ptLeaf" transform="translate(176,292) rotate(26) scale(.68)"/>
+            <use href="#ptLeaf" transform="translate(214,382) rotate(196) scale(.64)"/>
+            <use href="#ptLeaf" transform="translate(140,372) rotate(152) scale(.56)"/>
+            <use href="#ptLeaf" transform="translate(258,292) rotate(-26) scale(.6)"/>
+            <use href="#ptLeaf" transform="translate(198,332) rotate(96) scale(.5)"/>
+            <use href="#ptLeaf" transform="translate(248,384) rotate(210) scale(.5)"/>
+          </g>
+          <g fill="#1e3f8f" opacity=".9">
+            <circle cx="168" cy="352" r="2.6"/><circle cx="214" cy="296" r="2.6"/>
+            <circle cx="252" cy="372" r="2.4"/><circle cx="132" cy="298" r="2.4"/>
+            <circle cx="200" cy="424" r="2.2"/>
+          </g>
+          <path d="M132,262 Q200,274 268,262" stroke="url(#cobalt)" stroke-width="2.4" fill="none"/>
+          <path d="M126,404 Q200,418 274,404" stroke="url(#cobalt)" stroke-width="2.4" fill="none"/>
+
+          <!-- 下腹莲瓣纹 -->
+          <g stroke="url(#cobalt)" stroke-width="2.2" fill="none">
+            <path d="M128,430 Q200,448 272,430"/>
+            <use href="#ptLotus" transform="translate(140,432) rotate(196) scale(.66)"/>
+            <use href="#ptLotus" transform="translate(164,437) rotate(186) scale(.72)"/>
+            <use href="#ptLotus" transform="translate(188,440) rotate(181) scale(.76)"/>
+            <use href="#ptLotus" transform="translate(212,440) rotate(179) scale(.76)"/>
+            <use href="#ptLotus" transform="translate(236,437) rotate(174) scale(.72)"/>
+            <use href="#ptLotus" transform="translate(260,432) rotate(164) scale(.66)"/>
+          </g>
+
+          <!-- 足部弦纹 -->
+          <g stroke="#1e3f8f" stroke-width="2.4" fill="none" opacity=".9">
+            <path d="M168,480 Q200,489 232,480"/>
+            <path d="M166,492 Q200,501 234,492"/>
+          </g>
+
+          <!-- 釉面高光 -->
+          <use href="#heroBody" fill="url(#specular)" opacity=".45"/>
+          <rect x="176" y="100" width="14" height="420" fill="url(#heroHi)" opacity=".22"/>
+        </g>
+
+        <!-- 口沿 -->
+        <ellipse cx="200" cy="120" rx="20" ry="5.6" fill="#e8e1d1" stroke="#1e3f8f" stroke-width="2"/>
+        <ellipse cx="200" cy="120" rx="12.5" ry="3.1" fill="#cfc5b0"/>
+        <!-- 足端 -->
+        <path d="M166,500 Q200,509 234,500" fill="none" stroke="#1e3f8f" stroke-width="2.4"/>
+      </svg>
+
+      <span class="hero-tag t1"><i class="sq"></i>青花 · 缠枝牡丹</span>
+      <span class="hero-tag t2"><i class="sq"></i>元 · 景德镇窑</span>
+    </div>
+  </div>
+
+  <div class="hero-foot">
+    <div class="scroll-hint"><span class="bar"></span><span>SCROLL TO FIRE</span></div>
+    <div class="hero-vert">器以载道 · 釉以见心</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     INTRO
+     ============================================================ -->
+<section class="sec intro" id="intro">
+  <div class="wrap">
+    <div class="intro-grid">
+      <div class="intro-side rv">
+        <span class="intro-num">01 / 序</span>
+        <span class="cn">泥火手</span>
+      </div>
+      <div>
+        <p class="intro-lead rv">
+          一万年前，一只手把湿泥按在<em>转盘</em>上，<br>
+          转出了<span class="thin">第一道弧线</span>。
+        </p>
+        <div class="intro-body">
+          <p class="rv" data-d="1">此后每一次入窑，都是一场与火的赌博。赌赢了，叫瓷器；赌输了，叫经验。中国是瓷的故乡——从新石器时代的彩陶，到商周的原始青瓷，再到宋人「雨过天青云破处」的天青釉、元人笔下的一抹钴蓝，泥土被反复淘洗、拉坯、施釉，在 1300 度的窑火里完成最后一次蜕变。</p>
+          <p class="rv" data-d="2">瓷器从来不只是器物。它是一整套关于「留白」的审美：器型要给纹样喘息的空间，釉色要留一条流动的缝隙，连残缺的开片，也被命名为「冰裂」。这种克制与余韵，恰好是这个时代最稀缺的东西。</p>
+        </div>
+        <div class="intro-stats rv" data-d="3">
+          <div class="stat"><b>4000<i>年</i></b><span>Continuous Kiln Fire</span></div>
+          <div class="stat"><b>1300<i>°C</i></b><span>Porcelain Temperature</span></div>
+          <div class="stat"><b>72<i>道</i></b><span>Craft Procedures</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MARQUEE
+     ============================================================ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span>彩陶</span><span>黑陶</span><span>原始青瓷</span><span>越窑秘色</span><span>汝窑天青</span><span>哥窑冰裂</span><span>钧窑窑变</span><span>定窑白瓷</span><span>元青花</span><span>斗彩</span><span>粉彩</span><span>珐琅彩</span><span>郎窑红</span><span>德化白</span>
+    <span>彩陶</span><span>黑陶</span><span>原始青瓷</span><span>越窑秘色</span><span>汝窑天青</span><span>哥窑冰裂</span><span>钧窑窑变</span><span>定窑白瓷</span><span>元青花</span><span>斗彩</span><span>粉彩</span><span>珐琅彩</span><span>郎窑红</span><span>德化白</span>
+  </div>
+</div>
+<section class="sec history" id="history">
+<div class="wrap">
+  <div class="sec-head">
+    <div class="l">
+      <span class="kicker rv">02 — CHRONICLE / 陶瓷发展史</span>
+      <h2 class="sec-title rv" data-d="1">从旋涡，<em>到青花</em></h2>
+      <p class="sec-desc rv" data-d="2">六件器物，四千年。器型在变，火候在变，唯一没变的是那条线——从泥土里拉出来，又被留在釉面下的弧。向下滚动，釉色会一层层烧上来。</p>
+    </div>
+    <div class="sec-side rv" data-d="2">
+      <div class="big">06</div>
+      <div class="cap">PERIODS · 窑口与年代</div>
+    </div>
+  </div>
+
+  <div class="tl">
+    <!-- STICKY STAGE -->
+    <aside class="tl-stage" aria-hidden="true">
+      <div class="stage-inner">
+        <div class="stage-glow" id="stageGlow"></div>
+        <div class="stage-vessels" id="stageVessels">
+
+          <!-- 01 彩陶 -->
+          <div class="stage-vessel on" data-i="0">
+            <svg viewBox="0 0 400 560" role="img" aria-label="新石器时代 彩陶旋涡纹瓮">
+              <defs>
+                <path id="body1" d="M160,150 C159,152.7 156,159.3 154,166 C152,172.7 151.7,181 148,190 C144.3,199 138.7,209.2 132,220 C125.3,230.8 115.3,242.5 108,255 C100.7,267.5 92.7,281.7 88,295 C83.3,308.3 80.7,321.7 80,335 C79.3,348.3 80.7,361.7 84,375 C87.3,388.3 94,402.5 100,415 C106,427.5 113.7,439.5 120,450 C126.3,460.5 134.3,469.7 138,478 C141.7,486.3 141.3,496.3 142,500 C142,507 258,507 258,500 C258.7,496.3 258.3,486.3 262,478 C265.7,469.7 273.7,460.5 280,450 C286.3,439.5 294,427.5 300,415 C306,402.5 312.7,388.3 316,375 C319.3,361.7 320.7,348.3 320,335 C319.3,321.7 316.7,308.3 312,295 C307.3,281.7 299.3,267.5 292,255 C284.7,242.5 274.7,230.8 268,220 C261.3,209.2 255.7,199 252,190 C248.3,181 248,172.7 246,166 C244,159.3 241,152.7 240,150 Z"/>
+                <clipPath id="clip1"><use href="#body1"/></clipPath>
+                <linearGradient id="gz1" gradientUnits="userSpaceOnUse" x1="80" y1="150" x2="320" y2="505">
+                  <stop offset="0" stop-color="#d18a60"/><stop offset=".42" stop-color="#bc6c45"/><stop offset="1" stop-color="#8f4324"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="514" rx="106" ry="9" fill="#191612" opacity=".15"/>
+              <g clip-path="url(#clip1)">
+                <use href="#body1" fill="url(#gz1)"/>
+                <use href="#body1" fill="url(#edgeShade)" opacity=".85"/>
+                <rect x="140" y="150" width="120" height="9" fill="#2a1912" opacity=".9"/>
+                <rect x="150" y="163" width="100" height="2.6" fill="#2a1912" opacity=".8"/>
+                <g stroke="#2a1912" stroke-width="2.4" opacity=".92" stroke-linecap="round">
+                  <path d="M158,173 v12"/><path d="M170,173 v12"/><path d="M182,173 v12"/><path d="M194,173 v12"/>
+                  <path d="M206,173 v12"/><path d="M218,173 v12"/><path d="M230,173 v12"/><path d="M242,173 v12"/>
+                </g>
+                <path d="M92,230 q9,-14 18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0" fill="none" stroke="#2a1912" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M92,248 q9,-14 18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0 t18,0" fill="none" stroke="#2a1912" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+                <g fill="none" stroke="#241410" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path transform="translate(142,334)" d="M6.0,0.0 L6.4,1.1 L6.5,2.2 L6.5,3.5 L6.2,4.7 L5.6,6.0 L4.8,7.2 L3.7,8.3 L2.4,9.2 L0.9,10.0 L-0.7,10.4 L-2.5,10.6 L-4.4,10.4 L-6.3,10.0 L-8.1,9.1 L-9.8,8.0 L-11.4,6.5 L-12.7,4.7 L-13.8,2.6 L-14.4,0.4 L-14.7,-2.1 L-14.6,-4.6 L-14.1,-7.1 L-13.1,-9.6 L-11.7,-11.9 L-9.8,-14.0 L-7.6,-15.8 L-5.0,-17.3 L-2.2,-18.3 L0.9,-18.9 L4.0,-18.9 L7.2,-18.4 L10.4,-17.4 L13.3,-15.8 L16.1,-13.7 L18.5,-11.1 L20.5,-8.1 L21.9,-4.7 L22.9,-1.1 L23.2,2.7 L22.9,6.6 L21.9,10.4 L20.3,14.1 L18.0,17.5 L15.2,20.6 L11.8,23.2 L8.0,25.2 L3.8,26.6 L-0.6,27.3 L-5.1,27.3 L-9.7,26.5 L-14.1,25.0 L-18.2,22.7 L-22.0,19.7 L-25.3,16.1 L-28.0,11.9 L-30.0,7.3 L-31.2,2.3 L-31.6,-2.9 L-31.2,-8.1 L-29.8,-13.3 L-27.6,-18.2 L-24.6,-22.8 L-20.8,-26.9 L-16.4,-30.3 L-11.4,-33.0 L-5.9,-34.8 L-0.1,-35.8 L5.8,-35.8 L11.7,-34.8 L17.4,-32.8 L22.8,-29.8 L27.7,-26.0 L31.9,-21.4 L35.4,-16.1 L38.0,-10.2 L39.6,-3.9 L40.1,2.7 L39.6,9.3 L38.0,15.8 L35.2,22.0 L31.5,27.8 L26.8,32.9 L21.3,37.2 L15.1,40.6 L8.4,43.0 L1.2,44.2 L-6.1,44.3 L-13.3,43.1 L-20.4,40.7 L-27.0,37.2"/>
+                  <path transform="translate(262,334) scale(-1,1)" d="M6.0,0.0 L6.4,1.1 L6.5,2.2 L6.5,3.5 L6.2,4.7 L5.6,6.0 L4.8,7.2 L3.7,8.3 L2.4,9.2 L0.9,10.0 L-0.7,10.4 L-2.5,10.6 L-4.4,10.4 L-6.3,10.0 L-8.1,9.1 L-9.8,8.0 L-11.4,6.5 L-12.7,4.7 L-13.8,2.6 L-14.4,0.4 L-14.7,-2.1 L-14.6,-4.6 L-14.1,-7.1 L-13.1,-9.6 L-11.7,-11.9 L-9.8,-14.0 L-7.6,-15.8 L-5.0,-17.3 L-2.2,-18.3 L0.9,-18.9 L4.0,-18.9 L7.2,-18.4 L10.4,-17.4 L13.3,-15.8 L16.1,-13.7 L18.5,-11.1 L20.5,-8.1 L21.9,-4.7 L22.9,-1.1 L23.2,2.7 L22.9,6.6 L21.9,10.4 L20.3,14.1 L18.0,17.5 L15.2,20.6 L11.8,23.2 L8.0,25.2 L3.8,26.6 L-0.6,27.3 L-5.1,27.3 L-9.7,26.5 L-14.1,25.0 L-18.2,22.7 L-22.0,19.7 L-25.3,16.1 L-28.0,11.9 L-30.0,7.3 L-31.2,2.3 L-31.6,-2.9 L-31.2,-8.1 L-29.8,-13.3 L-27.6,-18.2 L-24.6,-22.8 L-20.8,-26.9 L-16.4,-30.3 L-11.4,-33.0 L-5.9,-34.8 L-0.1,-35.8 L5.8,-35.8 L11.7,-34.8 L17.4,-32.8 L22.8,-29.8 L27.7,-26.0 L31.9,-21.4 L35.4,-16.1 L38.0,-10.2 L39.6,-3.9 L40.1,2.7 L39.6,9.3 L38.0,15.8 L35.2,22.0 L31.5,27.8 L26.8,32.9 L21.3,37.2 L15.1,40.6 L8.4,43.0 L1.2,44.2 L-6.1,44.3 L-13.3,43.1 L-20.4,40.7 L-27.0,37.2"/>
+                </g>
+                <circle cx="142" cy="334" r="3.2" fill="#241410"/><circle cx="262" cy="334" r="3.2" fill="#241410"/>
+                <circle cx="200" cy="316" r="2.4" fill="#241410"/><circle cx="200" cy="340" r="2.4" fill="#241410"/><circle cx="200" cy="364" r="2.4" fill="#241410"/>
+                <g fill="none" stroke="#2a1912" stroke-width="4" stroke-linecap="round" opacity=".9">
+                  <path d="M118,424 Q200,436 282,424"/>
+                  <path d="M112,444 Q200,458 288,444"/>
+                  <path d="M110,464 Q200,480 290,464"/>
+                </g>
+                <g stroke="#2a1912" stroke-width="3" fill="none" opacity=".85">
+                  <path d="M126,470 l8,14 l8,-14"/><path d="M150,476 l8,14 l8,-14"/><path d="M174,480 l8,14 l8,-14"/>
+                  <path d="M198,482 l8,14 l8,-14"/><path d="M222,480 l8,14 l8,-14"/><path d="M246,476 l8,14 l8,-14"/><path d="M270,470 l8,14 l8,-14"/>
+                </g>
+              </g>
+              <ellipse cx="200" cy="150" rx="40" ry="9.2" fill="#b15732" stroke="#2a1912" stroke-width="3"/>
+              <ellipse cx="200" cy="150" rx="28" ry="5.6" fill="#7d3620"/>
+            </svg>
+          </div>
+
+          <!-- 02 原始青瓷 -->
+          <div class="stage-vessel" data-i="1">
+            <svg viewBox="0 0 400 560" role="img" aria-label="商周 原始青瓷弦纹尊">
+              <defs>
+                <path id="body2" d="M146,150 C146.7,152.5 149,159.2 150,165 C151,170.8 153,177.5 152,185 C151,192.5 148,200.8 144,210 C140,219.2 133.3,228.3 128,240 C122.7,251.7 115.7,265.8 112,280 C108.3,294.2 106.3,310 106,325 C105.7,340 107.7,355 110,370 C112.3,385 116.7,400.8 120,415 C123.3,429.2 127.3,443.8 130,455 C132.7,466.2 134.3,474.5 136,482 C137.7,489.5 139.3,497 140,500 C140,507 260,507 260,500 C260.7,497 262.3,489.5 264,482 C265.7,474.5 267.3,466.2 270,455 C272.7,443.8 276.7,429.2 280,415 C283.3,400.8 287.7,385 290,370 C292.3,355 294.3,340 294,325 C293.7,310 291.7,294.2 288,280 C284.3,265.8 277.3,251.7 272,240 C266.7,228.3 260,219.2 256,210 C252,200.8 249,192.5 248,185 C247,177.5 249,170.8 250,165 C251,159.2 253.3,152.5 254,150 Z"/>
+                <clipPath id="clip2"><use href="#body2"/></clipPath>
+                <linearGradient id="gz2" gradientUnits="userSpaceOnUse" x1="106" y1="150" x2="294" y2="505">
+                  <stop offset="0" stop-color="#a8b184"/><stop offset=".3" stop-color="#8c9869"/><stop offset=".66" stop-color="#74815a"/><stop offset="1" stop-color="#56613e"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="514" rx="90" ry="8" fill="#191612" opacity=".15"/>
+              <g clip-path="url(#clip2)">
+                <use href="#body2" fill="url(#gz2)"/>
+                <use href="#body2" fill="url(#edgeShade)" opacity=".9"/>
+                <use href="#body2" fill="url(#specular)" opacity=".3"/>
+                <g fill="#c3cb9f" opacity=".10">
+                  <circle cx="150" cy="300" r="26"/><circle cx="250" cy="352" r="20"/>
+                  <circle cx="180" cy="410" r="24"/><circle cx="230" cy="238" r="17"/>
+                  <circle cx="134" cy="392" r="15"/><circle cx="266" cy="292" r="13"/>
+                </g>
+                <g fill="#4b5633" opacity=".16">
+                  <circle cx="196" cy="276" r="10"/><circle cx="168" cy="360" r="8"/>
+                  <circle cx="240" cy="416" r="9"/><circle cx="212" cy="196" r="6"/>
+                </g>
+                <g fill="none" stroke="#3f4a2c" stroke-width="3.4" opacity=".62">
+                  <path d="M140,196 Q200,206 260,196"/>
+                  <path d="M132,214 Q200,226 268,214"/>
+                  <path d="M118,258 Q200,272 282,258"/>
+                  <path d="M112,300 Q200,314 288,300"/>
+                  <path d="M108,342 Q200,356 292,342"/>
+                  <path d="M110,388 Q200,402 290,388"/>
+                  <path d="M118,432 Q200,446 282,432"/>
+                  <path d="M126,470 Q200,482 274,470"/>
+                </g>
+                <g stroke="#3f4a2c" stroke-width="2.6" opacity=".45">
+                  <path d="M148,232 v22"/><path d="M160,234 v22"/><path d="M172,235 v22"/><path d="M184,236 v22"/>
+                  <path d="M196,236 v22"/><path d="M208,236 v22"/><path d="M220,235 v22"/><path d="M232,234 v22"/>
+                  <path d="M244,232 v22"/><path d="M256,230 v22"/>
+                </g>
+                <rect x="100" y="486" width="200" height="20" fill="#b5a382"/>
+                <rect x="100" y="486" width="200" height="20" fill="url(#gz2)" opacity=".45"/>
+                <g fill="none" stroke="#8e8264" stroke-width="2"><path d="M118,492 Q200,504 282,492"/></g>
+              </g>
+              <ellipse cx="200" cy="150" rx="54" ry="10.5" fill="#7d8a5c" stroke="#3f4a2c" stroke-width="2.6"/>
+              <ellipse cx="200" cy="150" rx="41" ry="6.6" fill="#4a5334"/>
+            </svg>
+          </div>
+
+          <!-- 03 唐 秘色瓷 -->
+          <div class="stage-vessel" data-i="2">
+            <svg viewBox="0 0 400 560" role="img" aria-label="唐代 越窑秘色瓷刻花执壶">
+              <defs>
+                <path id="body3" d="M174,150 C174.5,152.7 176.2,160.2 177,166 C177.8,171.8 179.5,178.5 179,185 C178.5,191.5 177.5,197.5 174,205 C170.5,212.5 163.7,221.2 158,230 C152.3,238.8 144.7,248 140,258 C135.3,268 132.3,278 130,290 C127.7,302 126,316.7 126,330 C126,343.3 127.7,356.7 130,370 C132.3,383.3 137,396.7 140,410 C143,423.3 146,438.3 148,450 C150,461.7 151.2,471.7 152,480 C152.8,488.3 152.8,496.7 153,500 C153,507 247,507 247,500 C247.2,496.7 247.2,488.3 248,480 C248.8,471.7 250,461.7 252,450 C254,438.3 257,423.3 260,410 C263,396.7 267.7,383.3 270,370 C272.3,356.7 274,343.3 274,330 C274,316.7 272.3,302 270,290 C267.7,278 264.7,268 260,258 C255.3,248 247.7,238.8 242,230 C236.3,221.2 229.5,212.5 226,205 C222.5,197.5 221.5,191.5 221,185 C220.5,178.5 222.2,171.8 223,166 C223.8,160.2 225.5,152.7 226,150 Z"/>
+                <clipPath id="clip3"><use href="#body3"/></clipPath>
+                <linearGradient id="gz3" gradientUnits="userSpaceOnUse" x1="110" y1="160" x2="300" y2="505">
+                  <stop offset="0" stop-color="#d8e5dd"/><stop offset=".32" stop-color="#b6cec4"/><stop offset=".68" stop-color="#93b3a7"/><stop offset="1" stop-color="#6f9287"/>
+                </linearGradient>
+                <linearGradient id="gz3b" gradientUnits="userSpaceOnUse" x1="70" y1="170" x2="120" y2="270">
+                  <stop offset="0" stop-color="#c4d8ce"/><stop offset="1" stop-color="#7fa094"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="514" rx="90" ry="8" fill="#191612" opacity=".15"/>
+
+              <!-- handle -->
+              <path d="M256,262 C302,266 322,304 310,340 C300,370 280,382 260,384" fill="none" stroke="#7c9c90" stroke-width="15" stroke-linecap="round"/>
+              <path d="M256,262 C302,266 322,304 310,340 C300,370 280,382 260,384" fill="none" stroke="url(#gz3)" stroke-width="11" stroke-linecap="round"/>
+              <path d="M268,274 C296,282 306,306 300,330" fill="none" stroke="#e5efe9" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+
+              <g clip-path="url(#clip3)">
+                <use href="#body3" fill="url(#gz3)"/>
+                <use href="#body3" fill="url(#edgeShade)"/>
+                <use href="#body3" fill="url(#specular)"/>
+                <!-- 出筋 -->
+                <g fill="none" stroke="#7d9c90" stroke-width="1.6" opacity=".45">
+                  <path d="M154,250 C148,300 148,360 156,420"/>
+                  <path d="M172,238 C166,300 166,370 172,440"/>
+                  <path d="M192,234 C188,300 188,380 192,460"/>
+                  <path d="M212,234 C216,300 216,380 212,460"/>
+                  <path d="M232,238 C238,300 238,370 232,440"/>
+                  <path d="M250,250 C256,300 256,360 248,420"/>
+                </g>
+                <!-- 刻花莲瓣 -->
+                <g fill="none" stroke="#5f8276" stroke-width="1.8" opacity=".55">
+                  <path d="M124,392 Q200,406 276,392"/>
+                  <use href="#ptLotus" transform="translate(138,396) rotate(190) scale(.62)"/>
+                  <use href="#ptLotus" transform="translate(162,402) rotate(184) scale(.68)"/>
+                  <use href="#ptLotus" transform="translate(186,406) rotate(180) scale(.72)"/>
+                  <use href="#ptLotus" transform="translate(214,406) rotate(180) scale(.72)"/>
+                  <use href="#ptLotus" transform="translate(238,402) rotate(176) scale(.68)"/>
+                  <use href="#ptLotus" transform="translate(262,396) rotate(170) scale(.62)"/>
+                </g>
+                <g fill="none" stroke="#5f8276" stroke-width="2.2" opacity=".5">
+                  <path d="M124,282 Q200,294 276,282"/>
+                  <path d="M118,466 Q200,480 282,466"/>
+                </g>
+                <rect x="150" y="492" width="100" height="16" fill="#c9b89c" opacity=".9"/>
+                <rect x="150" y="492" width="100" height="16" fill="url(#gz3)" opacity=".35"/>
+              </g>
+
+              <!-- spout -->
+              <path d="M150,292 C126,274 106,242 96,208 C91,192 106,184 114,196 C128,220 144,242 166,260 Z" fill="url(#gz3b)"/>
+              <ellipse cx="105" cy="198" rx="11" ry="6" fill="#5f8276" transform="rotate(-44 105 198)"/>
+              <path d="M152,290 C134,272 118,246 110,220" fill="none" stroke="#e5efe9" stroke-width="2" opacity=".5"/>
+
+              <ellipse cx="200" cy="160" rx="30" ry="7.4" fill="#93b3a7" stroke="#5f8276" stroke-width="2.4"/>
+              <ellipse cx="200" cy="160" rx="21" ry="4.6" fill="#587c70"/>
+            </svg>
+          </div>
+
+          <!-- 04 宋 汝窑 -->
+          <div class="stage-vessel" data-i="3">
+            <svg viewBox="0 0 400 560" role="img" aria-label="北宋 汝窑天青釉冰裂纹胆瓶">
+              <defs>
+                <path id="body4" d="M186,110 C185.8,112.3 185.5,118.2 185,124 C184.5,129.8 183.7,136.5 183,145 C182.3,153.5 182,165 181,175 C180,185 178.5,195 177,205 C175.5,215 173.8,225 172,235 C170.2,245 168.3,255 166,265 C163.7,275 161,285 158,295 C155,305 151,315 148,325 C145,335 142,344.2 140,355 C138,365.8 135.7,378.3 136,390 C136.3,401.7 139.3,413.7 142,425 C144.7,436.3 149.5,448.5 152,458 C154.5,467.5 155.7,475 157,482 C158.3,489 159.5,497 160,500 C160,507 240,507 240,500 C240.5,497 241.7,489 243,482 C244.3,475 245.5,467.5 248,458 C250.5,448.5 255.3,436.3 258,425 C260.7,413.7 263.7,401.7 264,390 C264.3,378.3 262,365.8 260,355 C258,344.2 255,335 252,325 C249,315 245,305 242,295 C239,285 236.3,275 234,265 C231.7,255 229.8,245 228,235 C226.2,225 224.5,215 223,205 C221.5,195 220,185 219,175 C218,165 217.7,153.5 217,145 C216.3,136.5 215.5,129.8 215,124 C214.5,118.2 214.2,112.3 214,110 Z"/>
+                <clipPath id="clip4"><use href="#body4"/></clipPath>
+                <linearGradient id="gz4" gradientUnits="userSpaceOnUse" x1="136" y1="110" x2="264" y2="505">
+                  <stop offset="0" stop-color="#d3e2db"/><stop offset=".28" stop-color="#bcd2c9"/><stop offset=".62" stop-color="#a3bdb2"/><stop offset="1" stop-color="#8aa79b"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="514" rx="66" ry="7" fill="#191612" opacity=".15"/>
+              <g clip-path="url(#clip4)">
+                <use href="#body4" fill="url(#gz4)"/>
+                <use href="#body4" fill="url(#edgeShade)"/>
+                <use href="#body4" fill="url(#specular)"/>
+                <g fill="none" stroke="#6d8a7f" stroke-width=".8" opacity=".6">
+                  <path d="M109,119 L160,121 M124,162 L156,172 M124,162 L118,217 M118,217 L161,209 M118,217 L105,263 M105,263 L158,260 M105,263 L106,307 M106,307 L153,309 M106,307 L109,349 M109,349 L171,356 M109,349 L107,401 M107,401 L152,396 M107,401 L122,449 M122,449 L168,447 M122,449 L116,497 M116,497 L157,496 M160,121 L208,118 M160,121 L156,172 M156,172 L194,163 M156,172 L161,209 M156,172 L199,207 M161,209 L199,207 M158,260 L153,309 M153,309 L171,356 M153,309 L210,361 M171,356 L210,361 M171,356 L152,396 M152,396 L168,447 M168,447 L195,452 M168,447 L157,496 M157,496 L189,506 M208,118 L244,123 M208,118 L194,163 M194,163 L234,172 M194,163 L199,207 M199,207 L237,221 M199,207 L192,260 M192,260 L251,262 M192,260 L205,311 M205,311 L240,311 M205,311 L210,361 M210,361 L251,355 M210,361 L190,396 M190,396 L230,406 M190,396 L195,452 M195,452 L251,454 M195,452 L189,506 M189,506 L241,491 M244,123 L234,172 M234,172 L237,221 M234,172 L270,215 M237,221 L270,215 M237,221 L251,262 M251,262 L240,311 M240,311 L290,308 M240,311 L251,355 M251,355 L280,354 M251,355 L230,406 M230,406 L279,411 M230,406 L251,454 M251,454 L241,491 M241,491 L285,502 M276,118 L274,161 M274,161 L270,215 M270,215 L270,258 M270,258 L290,308 M290,308 L280,354 M280,354 L279,411 M279,411 L269,456 M269,456 L285,502"/>
+                </g>
+                <g fill="none" stroke="#8ea99d" stroke-width=".9" opacity=".38">
+                  <path d="M170,150 L186,168 L176,186"/>
+                  <path d="M214,152 L204,176 L216,194"/>
+                  <path d="M190,250 L206,262"/>
+                </g>
+                <rect x="150" y="488" width="100" height="20" fill="#c2ae90"/>
+                <rect x="150" y="488" width="100" height="20" fill="url(#gz4)" opacity=".5"/>
+                <path d="M160,494 Q200,502 240,494" fill="none" stroke="#a89373" stroke-width="2.2"/>
+              </g>
+              <ellipse cx="200" cy="110" rx="14" ry="4.2" fill="#9dbab0" stroke="#6d8a7f" stroke-width="1.8"/>
+              <ellipse cx="200" cy="110" rx="8" ry="2.4" fill="#54736a"/>
+            </svg>
+          </div>
+
+          <!-- 05 元青花 -->
+          <div class="stage-vessel" data-i="4">
+            <svg viewBox="0 0 400 560" role="img" aria-label="元代 青花缠枝莲纹梅瓶">
+              <defs>
+                <path id="body5" d="M180,120 C179.7,122.2 179,127.2 178,133 C177,138.8 175.7,147.2 174,155 C172.3,162.8 170.7,171.7 168,180 C165.3,188.3 161.7,195.8 158,205 C154.3,214.2 150,225 146,235 C142,245 137.5,254.2 134,265 C130.5,275.8 127,288.3 125,300 C123,311.7 121.5,323.3 122,335 C122.5,346.7 125.3,358.3 128,370 C130.7,381.7 134.3,393.3 138,405 C141.7,416.7 146.3,429.2 150,440 C153.7,450.8 157.5,462 160,470 C162.5,478 164,483 165,488 C166,493 165.8,498 166,500 C166,507 234,507 234,500 C234.2,498 234,493 235,488 C236,483 237.5,478 240,470 C242.5,462 246.3,450.8 250,440 C253.7,429.2 258.3,416.7 262,405 C265.7,393.3 269.3,381.7 272,370 C274.7,358.3 277.5,346.7 278,335 C278.5,323.3 277,311.7 275,300 C273,288.3 269.5,275.8 266,265 C262.5,254.2 258,245 254,235 C250,225 245.7,214.2 242,205 C238.3,195.8 234.7,188.3 232,180 C229.3,171.7 227.7,162.8 226,155 C224.3,147.2 223,138.8 222,133 C221,127.2 220.3,122.2 220,120 Z"/>
+                <clipPath id="clip5"><use href="#body5"/></clipPath>
+                <linearGradient id="gz5" gradientUnits="userSpaceOnUse" x1="122" y1="120" x2="278" y2="505">
+                  <stop offset="0" stop-color="#fdfaf1"/><stop offset=".45" stop-color="#f6f1e2"/><stop offset="1" stop-color="#e6dfcc"/>
+                </linearGradient>
+                <linearGradient id="cz" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="500">
+                  <stop offset="0" stop-color="#2b4d9e"/><stop offset="1" stop-color="#152e6b"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="514" rx="86" ry="8" fill="#191612" opacity=".15"/>
+              <g clip-path="url(#clip5)">
+                <use href="#body5" fill="url(#gz5)"/>
+                <use href="#body5" fill="url(#edgeShade)"/>
+                <use href="#body5" fill="url(#specular)"/>
+                <g stroke="url(#cz)" fill="none" stroke-width="2.4">
+                  <path d="M176,116 h9 v8 h-6 v-4 h3"/>
+                  <path d="M188,116 h9 v8 h-6 v-4 h3"/>
+                  <path d="M200,116 h9 v8 h-6 v-4 h3"/>
+                  <path d="M212,116 h9 v8 h-6 v-4 h3"/>
+                </g>
+                <g stroke="url(#cz)" stroke-width="2.2" fill="none">
+                  <use href="#ptBanana" transform="translate(188,198) scale(.58)"/>
+                  <use href="#ptBanana" transform="translate(200,202) scale(.68)"/>
+                  <use href="#ptBanana" transform="translate(212,198) scale(.58)"/>
+                  <path d="M176,200 Q200,209 224,200"/>
+                </g>
+                <g stroke="url(#cz)" stroke-width="2.4" fill="none">
+                  <path d="M128,240 C150,250 168,230 190,238 C212,246 228,226 246,234 C262,241 268,236 274,232"/>
+                  <use href="#ptLotusFlower" transform="translate(157,235) scale(.9)"/>
+                  <use href="#ptLotusFlower" transform="translate(200,245) scale(1.06)"/>
+                  <use href="#ptLotusFlower" transform="translate(245,233) scale(.88)"/>
+                  <use href="#ptLeaf" transform="translate(174,252) rotate(14) scale(.5)"/>
+                  <use href="#ptLeaf" transform="translate(228,250) rotate(166) scale(.5)"/>
+                </g>
+                <g stroke="url(#cz)" stroke-width="2.7" fill="none">
+                  <path d="M116,320 C130,302 140,298 152,302"/>
+                  <path d="M156,356 C168,368 186,362 194,346 C202,330 218,328 228,340 C238,352 256,354 268,342"/>
+                  <path d="M126,366 C136,382 152,386 162,376"/>
+                  <use href="#ptLotusFlower" transform="translate(148,318) scale(1.2)"/>
+                  <use href="#ptLotusFlower" transform="translate(234,334) scale(1.3)"/>
+                  <use href="#ptLotusFlower" transform="translate(186,392) scale(.9)"/>
+                  <use href="#ptLeaf" transform="translate(176,304) rotate(22) scale(.62)"/>
+                  <use href="#ptLeaf" transform="translate(216,394) rotate(192) scale(.6)"/>
+                  <use href="#ptLeaf" transform="translate(134,372) rotate(146) scale(.52)"/>
+                  <use href="#ptLeaf" transform="translate(258,302) rotate(-24) scale(.55)"/>
+                </g>
+                <g stroke="url(#cz)" stroke-width="2.2" fill="none" opacity=".9">
+                  <path d="M150,432 Q200,444 250,432"/>
+                  <use href="#ptLotus" transform="translate(156,434) rotate(194) scale(.6)"/>
+                  <use href="#ptLotus" transform="translate(178,439) rotate(185) scale(.66)"/>
+                  <use href="#ptLotus" transform="translate(200,442) rotate(180) scale(.7)"/>
+                  <use href="#ptLotus" transform="translate(222,439) rotate(175) scale(.66)"/>
+                  <use href="#ptLotus" transform="translate(244,434) rotate(166) scale(.6)"/>
+                </g>
+                <g stroke="url(#cz)" stroke-width="2.2" fill="none">
+                  <path d="M168,482 Q200,491 232,482"/>
+                  <path d="M166,494 Q200,503 234,494"/>
+                </g>
+              </g>
+              <ellipse cx="200" cy="120" rx="20" ry="5.4" fill="#efe8d8" stroke="#1e3f8f" stroke-width="2"/>
+              <ellipse cx="200" cy="120" rx="12" ry="3" fill="#c8bda6"/>
+              <path d="M166,500 Q200,509 234,500" fill="none" stroke="#1e3f8f" stroke-width="2.2"/>
+            </svg>
+          </div>
+
+          <!-- 06 清 粉彩 -->
+          <div class="stage-vessel" data-i="5">
+            <svg viewBox="0 0 400 560" role="img" aria-label="清代 粉彩花卉纹玉壶春瓶">
+              <defs>
+                <path id="body6" d="M158,105 C158.7,107.2 160,112.2 162,118 C164,123.8 168,132.2 170,140 C172,147.8 173.3,156.7 174,165 C174.7,173.3 175,181.7 174,190 C173,198.3 170.7,205.8 168,215 C165.3,224.2 161.7,234.2 158,245 C154.3,255.8 149.7,268.3 146,280 C142.3,291.7 138.7,303.3 136,315 C133.3,326.7 130.7,338.3 130,350 C129.3,361.7 130.3,373.3 132,385 C133.7,396.7 137,408.8 140,420 C143,431.2 147.2,442.3 150,452 C152.8,461.7 155,470 157,478 C159,486 161.2,496.3 162,500 C162,507 238,507 238,500 C238.8,496.3 241,486 243,478 C245,470 247.2,461.7 250,452 C252.8,442.3 257,431.2 260,420 C263,408.8 266.3,396.7 268,385 C269.7,373.3 270.7,361.7 270,350 C269.3,338.3 266.7,326.7 264,315 C261.3,303.3 257.7,291.7 254,280 C250.3,268.3 245.7,255.8 242,245 C238.3,234.2 234.7,224.2 232,215 C229.3,205.8 227,198.3 226,190 C225,181.7 225.3,173.3 226,165 C226.7,156.7 228,147.8 230,140 C232,132.2 236,123.8 238,118 C240,112.2 241.3,107.2 242,105 Z"/>
+                <clipPath id="clip6"><use href="#body6"/></clipPath>
+                <linearGradient id="gz6" gradientUnits="userSpaceOnUse" x1="130" y1="105" x2="270" y2="505">
+                  <stop offset="0" stop-color="#fffdf6"/><stop offset=".5" stop-color="#fbf7ec"/><stop offset="1" stop-color="#eee8d8"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="200" cy="514" rx="82" ry="8" fill="#191612" opacity=".15"/>
+              <g clip-path="url(#clip6)">
+                <use href="#body6" fill="url(#gz6)"/>
+                <use href="#body6" fill="url(#edgeShade)"/>
+                <use href="#body6" fill="url(#specular)"/>
+                <!-- 金彩回纹 -->
+                <g stroke="#b08d4a" stroke-width="1.5" fill="none">
+                  <path d="M172,114 h8 v7 h-5 v-3 h2.5"/>
+                  <path d="M183,114 h8 v7 h-5 v-3 h2.5"/>
+                  <path d="M194,114 h8 v7 h-5 v-3 h2.5"/>
+                  <path d="M205,114 h8 v7 h-5 v-3 h2.5"/>
+                  <path d="M216,114 h8 v7 h-5 v-3 h2.5"/>
+                  <path d="M168,126 Q200,133 232,126"/>
+                </g>
+                <!-- 枝干 -->
+                <g stroke="#6b7f52" stroke-width="1.7" fill="none">
+                  <path d="M152,250 C168,268 178,280 190,300 C202,320 214,330 230,336 C244,341 254,352 258,366"/>
+                  <path d="M186,296 C176,310 164,320 150,326"/>
+                  <path d="M222,324 C232,310 246,300 258,296"/>
+                  <path d="M196,372 C206,388 218,396 232,400"/>
+                </g>
+                <!-- 叶片 -->
+                <g fill="#8aa86e" stroke="#587144" stroke-width="1.1">
+                  <use href="#ptLeaf" transform="translate(168,268) rotate(38) scale(.72)"/>
+                  <use href="#ptLeaf" transform="translate(206,318) rotate(196) scale(.66)"/>
+                  <use href="#ptLeaf" transform="translate(158,318) rotate(158) scale(.6)"/>
+                  <use href="#ptLeaf" transform="translate(248,306) rotate(-26) scale(.62)"/>
+                  <use href="#ptLeaf" transform="translate(184,380) rotate(30) scale(.62)"/>
+                  <use href="#ptLeaf" transform="translate(236,388) rotate(206) scale(.58)"/>
+                  <use href="#ptLeaf" transform="translate(150,244) rotate(-34) scale(.54)"/>
+                  <use href="#ptLeaf" transform="translate(178,336) rotate(122) scale(.5)"/>
+                  <use href="#ptLeaf" transform="translate(234,286) rotate(38) scale(.46)"/>
+                  <use href="#ptLeaf" transform="translate(214,372) rotate(208) scale(.44)"/>
+                </g>
+                <!-- 粉彩牡丹 -->
+                <g fill="#e2a3b8" stroke="#a8637d" stroke-width="1.3">
+                  <use href="#ptPeony" transform="translate(192,286) scale(.8)"/>
+                  <use href="#ptPeony" transform="translate(238,344) scale(.66)"/>
+                  <use href="#ptPeony" transform="translate(158,306) scale(.46)"/>
+                  <use href="#ptPeony" transform="translate(228,252) scale(.54)"/>
+                  <use href="#ptPeony" transform="translate(204,398) scale(.44)"/>
+                </g>
+                <g fill="#f6d98f" stroke="#c99b3e" stroke-width="1.1">
+                  <circle cx="192" cy="286" r="5"/>
+                  <circle cx="240" cy="346" r="4"/>
+                </g>
+                <!-- 小黄花 -->
+                <g fill="#f2c85a" stroke="#c79a3d" stroke-width="1">
+                  <circle cx="214" cy="404" r="5.5"/><circle cx="224" cy="396" r="4.6"/><circle cx="204" cy="397" r="4.2"/>
+                  <circle cx="232" cy="404" r="3.8"/>
+                </g>
+                <!-- 足部莲瓣 -->
+                <g fill="#9cb87f" stroke="#5c7548" stroke-width="1.2" opacity=".95">
+                  <use href="#ptLotus" transform="translate(154,440) rotate(196) scale(.55)"/>
+                  <use href="#ptLotus" transform="translate(174,444) rotate(186) scale(.6)"/>
+                  <use href="#ptLotus" transform="translate(194,447) rotate(180) scale(.64)"/>
+                  <use href="#ptLotus" transform="translate(214,447) rotate(174) scale(.62)"/>
+                  <use href="#ptLotus" transform="translate(234,443) rotate(164) scale(.58)"/>
+                </g>
+                <g stroke="#b08d4a" stroke-width="1.6" fill="none" opacity=".9">
+                  <path d="M150,432 Q200,444 250,432"/>
+                  <path d="M160,488 Q200,497 240,488"/>
+                </g>
+              </g>
+              <ellipse cx="200" cy="105" rx="42" ry="9" fill="#f4eedd" stroke="#b08d4a" stroke-width="2.2"/>
+              <ellipse cx="200" cy="105" rx="31" ry="6" fill="#cbb98f"/>
+              <path d="M160,500 Q200,510 240,500" fill="none" stroke="#b08d4a" stroke-width="2"/>
+            </svg>
+          </div>
+
+        </div>
+        <div class="stage-count" id="stageCount">01<span>/06</span></div>
+        <div class="stage-name" id="stageName">彩陶 · 旋涡</div>
+        <div class="stage-years" id="stageYears">约 前 6000 — 前 2000</div>
+        <div class="stage-rail" id="stageRail">
+          <i class="on"></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ERA CARDS -->
+    <div class="tl-track" id="track">
+      <article class="era on" data-i="0" data-glow="rgba(191,106,69,.22)">
+        <div class="era-art" aria-hidden="true"></div>
+        <div class="era-index"><b>01</b><span class="ln"></span>NEOLITHIC · 前 6000</div>
+        <h3>旋涡与鱼纹<small>YANGSHAO / MAJIAYAO</small></h3>
+        <p>黄河的泥被水冲得极细。仰韶与马家窑的先民把矿物颜料磨进陶土，画出旋涡、水波与鱼。那些线条不是为了好看，而是对河流的模仿——他们把整条黄河，画进了一只罐子里。</p>
+        <div class="tags"><span class="tag">慢轮手制</span><span class="tag">矿物彩绘</span><span class="tag">900°C 氧化焰</span></div>
+      </article>
+
+      <article class="era" data-i="1" data-glow="rgba(140,152,105,.22)">
+        <div class="era-art" aria-hidden="true"></div>
+        <div class="era-index"><b>02</b><span class="ln"></span>SHANG–ZHOU · 前 1600</div>
+        <h3>第一层釉<small>PROTO-PORCELAIN</small></h3>
+        <p>商周时期，窑温第一次稳定越过 1200 度。草木灰落在器坯上，熔化、流淌、结壳——中国人第一次看见「釉」。它粗糙、不匀、只施到腰部，却是瓷的起点：从陶到瓷，差的从来不是土，而是火。</p>
+        <div class="tags"><span class="tag">龙窑</span><span class="tag">灰釉</span><span class="tag">1200°C 以上</span></div>
+      </article>
+
+      <article class="era" data-i="2" data-glow="rgba(140,175,163,.22)">
+        <div class="era-art" aria-hidden="true"></div>
+        <div class="era-index"><b>03</b><span class="ln"></span>TANG · 618 — 907</div>
+        <h3>千峰翠色<small>YUE WARE · MISE</small></h3>
+        <p>唐人饮茶，偏爱青瓷，说越窑「如冰似玉」。陆羽在《茶经》里把它排在邢窑白瓷之上。秘色瓷的釉里藏一点灰绿，像雨后的远山——那是中国美学第一次，把「淡」当成高级。</p>
+        <div class="tags"><span class="tag">越窑</span><span class="tag">秘色瓷</span><span class="tag">南青北白</span></div>
+      </article>
+
+      <article class="era" data-i="3" data-glow="rgba(160,196,186,.22)">
+        <div class="era-art" aria-hidden="true"></div>
+        <div class="era-index"><b>04</b><span class="ln"></span>SONG · 960 — 1279</div>
+        <h3>雨过天青<small>RU · GUAN · GE · DING · JUN</small></h3>
+        <p>宋人不爱繁复。汝窑的釉色要等一场雨，哥窑把「缺陷」开成了名字，钧窑干脆让窑火自己作画。这是中国陶瓷的顶点，也是「留白」第一次成为一门手艺。</p>
+        <div class="tags"><span class="tag">五大名窑</span><span class="tag">天青釉</span><span class="tag">冰裂纹</span></div>
+      </article>
+
+      <article class="era" data-i="4" data-glow="rgba(30,63,143,.20)">
+        <div class="era-art" aria-hidden="true"></div>
+        <div class="era-index"><b>05</b><span class="ln"></span>YUAN · 1271 — 1368</div>
+        <h3>一抹钴蓝<small>BLUE AND WHITE</small></h3>
+        <p>蒙古人把波斯的钴料带到了景德镇。白胎上第一次出现如此浓烈的蓝，缠枝牡丹层层叠叠铺满瓶身，密不透风。它后来沿着海路去了中东、东非与欧洲——中国的颜色，成了世界的颜色。</p>
+        <div class="tags"><span class="tag">苏麻离青</span><span class="tag">景德镇</span><span class="tag">海上丝路</span></div>
+      </article>
+
+      <article class="era" data-i="5" data-glow="rgba(217,143,168,.22)">
+        <div class="era-art" aria-hidden="true"></div>
+        <div class="era-index"><b>06</b><span class="ln"></span>MING–QING · 1368 — 1912</div>
+        <h3>釉上开花<small>DOUCAI · FAMILLE ROSE</small></h3>
+        <p>明代用「斗彩」把釉下青花与釉上彩拼在一起，清代把西洋珐琅料引进御窑。红、绿、黄、紫层层叠烧，一件器物要进窑三次。繁复到极致之后，瓷器开始走向另一种可能——今天。</p>
+        <div class="tags"><span class="tag">斗彩</span><span class="tag">粉彩</span><span class="tag">珐琅彩</span></div>
+      </article>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ============================================================
+     LAB · 窑变
+     ============================================================ -->
+<section class="sec lab" id="lab" style="--g1:#b9d3cb;--g2:#8fb0a6;--g3:#6f958c;--halo:rgba(150,200,190,.30)">
+  <div class="wrap lab-grid">
+    <div class="lab-art rv">
+      <div class="lab-halo"></div>
+      <svg class="lab-vase" viewBox="0 0 400 560" role="img" aria-label="窑变釉玉壶春瓶">
+        <defs>
+          <path id="bodyLab" d="M158,105 C158.7,107.2 160,112.2 162,118 C164,123.8 168,132.2 170,140 C172,147.8 173.3,156.7 174,165 C174.7,173.3 175,181.7 174,190 C173,198.3 170.7,205.8 168,215 C165.3,224.2 161.7,234.2 158,245 C154.3,255.8 149.7,268.3 146,280 C142.3,291.7 138.7,303.3 136,315 C133.3,326.7 130.7,338.3 130,350 C129.3,361.7 130.3,373.3 132,385 C133.7,396.7 137,408.8 140,420 C143,431.2 147.2,442.3 150,452 C152.8,461.7 155,470 157,478 C159,486 161.2,496.3 162,500 C162,507 238,507 238,500 C238.8,496.3 241,486 243,478 C245,470 247.2,461.7 250,452 C252.8,442.3 257,431.2 260,420 C263,408.8 266.3,396.7 268,385 C269.7,373.3 270.7,361.7 270,350 C269.3,338.3 266.7,326.7 264,315 C261.3,303.3 257.7,291.7 254,280 C250.3,268.3 245.7,255.8 242,245 C238.3,234.2 234.7,224.2 232,215 C229.3,205.8 227,198.3 226,190 C225,181.7 225.3,173.3 226,165 C226.7,156.7 228,147.8 230,140 C232,132.2 236,123.8 238,118 C240,112.2 241.3,107.2 242,105 Z"/>
+          <clipPath id="clipLab"><use href="#bodyLab"/></clipPath>
+          <linearGradient id="glab" gradientUnits="userSpaceOnUse" x1="130" y1="105" x2="270" y2="505">
+            <stop offset="0" style="stop-color:var(--g3);transition:stop-color .7s ease"/>
+            <stop offset=".3" style="stop-color:var(--g2);transition:stop-color .7s ease"/>
+            <stop offset=".55" style="stop-color:var(--g1);transition:stop-color .7s ease"/>
+            <stop offset=".78" style="stop-color:var(--g2);transition:stop-color .7s ease"/>
+            <stop offset="1" style="stop-color:var(--g3);transition:stop-color .7s ease"/>
+          </linearGradient>
+          <linearGradient id="glabEdge" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#000" stop-opacity=".34"/>
+            <stop offset=".15" stop-color="#000" stop-opacity="0"/>
+            <stop offset=".72" stop-color="#000" stop-opacity="0"/>
+            <stop offset="1" stop-color="#000" stop-opacity=".38"/>
+          </linearGradient>
+          <linearGradient id="glabHi" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity=".62"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="200" cy="516" rx="80" ry="8" fill="#000" opacity=".45"/>
+        <g clip-path="url(#clipLab)">
+          <use href="#bodyLab" fill="url(#glab)"/>
+          <rect x="120" y="100" width="160" height="410" fill="url(#glabEdge)"/>
+          <rect x="161" y="110" width="34" height="400" fill="url(#glabHi)" opacity=".2"/>
+          <ellipse cx="214" cy="250" rx="16" ry="90" fill="#fff" opacity=".07"/>
+          <!-- 釉流 -->
+</g>
+        <ellipse cx="200" cy="105" rx="42" ry="9" fill="#000" opacity=".35"/>
+        <ellipse cx="200" cy="105" rx="42" ry="9" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.6"/>
+        <path d="M160,500 Q200,510 240,500" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="2"/>
+        <!-- 窑火 -->
+        <circle cx="200" cy="300" r="150" fill="none" stroke="#fff" stroke-opacity=".06" stroke-dasharray="1 9"/>
+      </svg>
+      <div class="lab-temp"><b id="labTemp">1280</b>°C · 还原焰</div>
+    </div>
+
+    <div class="lab-copy">
+      <span class="kicker rv">03 — KILN / 窑变</span>
+      <h2 class="rv" data-d="1">一窑<em>万彩</em></h2>
+      <p class="lead rv" data-d="2">同一件坯，同一炉火，在窑里差一寸位置，颜色就差一整个色系。古人把这叫「窑变」——不可控，也不打算控制。点下面的釉色，看它换一种命。</p>
+
+      <div class="glaze-list rv" data-d="2" id="glazeList" role="group" aria-label="选择釉色">
+        <button class="glaze on" data-g1="#b9d3cb" data-g2="#8fb0a6" data-g3="#6f958c" data-temp="1280" data-halo="rgba(150,200,190,.30)" data-poem="雨过天青云破处，这般颜色做将来。" data-src="— 汝窑 · 天青">
+          <span class="dot" style="--c:#a9c9c0"></span>天青
+        </button>
+        <button class="glaze" data-g1="#8fae86" data-g2="#5e8a63" data-g3="#3d6248" data-temp="1300" data-halo="rgba(110,170,130,.30)" data-poem="如青梅初熟，酸里带一点涩。" data-src="— 龙泉窑 · 梅子青">
+          <span class="dot" style="--c:#6e9a70"></span>梅子青
+        </button>
+        <button class="glaze" data-g1="#b8452f" data-g2="#8c2a1d" data-g3="#531008" data-temp="1320" data-halo="rgba(200,70,50,.32)" data-poem="千窑一宝，十窑九不成。" data-src="— 郎窑 · 霁红">
+          <span class="dot" style="--c:#a33a26"></span>霁红
+        </button>
+        <button class="glaze" data-g1="#eef2f3" data-g2="#cdd7dd" data-g3="#a9b7c0" data-temp="1260" data-halo="rgba(215,228,238,.30)" data-poem="月下素心，不着一色。" data-src="— 定窑 · 月白">
+          <span class="dot" style="--c:#dde5e9"></span>月白
+        </button>
+        <button class="glaze" data-g1="#9a6cbd" data-g2="#6a3f8e" data-g3="#3a2058" data-temp="1340" data-halo="rgba(150,100,210,.32)" data-poem="入窑一色，出窑万彩。" data-src="— 钧窑 · 窑变">
+          <span class="dot" style="--c:#7a4d9e"></span>窑变紫
+        </button>
+      </div>
+
+      <blockquote class="glaze-poem rv" data-d="3" id="glazePoem">
+        <span id="poemText">雨过天青云破处，这般颜色做将来。</span>
+        <small id="poemSrc">— 汝窑 · 天青</small>
+      </blockquote>
+    </div>
+  </div>
+  <div class="lab-note">FIRE · GLAZE · CHANCE</div>
+</section>
+
+<!-- ============================================================
+     MODERN
+     ============================================================ -->
+<section class="sec modern" id="modern">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="l">
+        <span class="kicker rv">04 — NOW / 现代陶瓷</span>
+        <h2 class="sec-title rv" data-d="1">今天的<em>泥土</em></h2>
+        <p class="sec-desc rv" data-d="2">窑还在烧，只是看瓷的人换了。有人把角色画进釉下彩，有人把器型压成八厘米的潮玩，也有人干脆让泥自己塌下去。传统没有断，它只是被重新捏了一遍。</p>
+      </div>
+      <div class="sec-side rv" data-d="2">
+        <div class="big">03</div>
+        <div class="cap">SCENES · 当代的三个出口</div>
+      </div>
+    </div>
+
+    <div class="cards">
+
+      <!-- CARD 1 · 二次元陶瓷 -->
+      <article class="card c1 rv">
+        <div class="card-top">
+          <span class="card-idx">01</span>
+          <span class="card-type">FIGURINE<br>UNDER-GLAZE</span>
+          <svg class="art" viewBox="0 0 320 320" role="img" aria-label="二次元陶瓷手办插画">
+            <defs>
+              <linearGradient id="mF" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f4faf6"/><stop offset=".5" stop-color="#d6e8df"/><stop offset="1" stop-color="#a9c9bd"/>
+              </linearGradient>
+              <linearGradient id="mH" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#6b9a90"/><stop offset="1" stop-color="#2c4b48"/>
+              </linearGradient>
+              <linearGradient id="mB" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#e2704c"/><stop offset="1" stop-color="#a33720"/>
+              </linearGradient>
+            </defs>
+            <circle cx="160" cy="152" r="116" fill="#ffffff" opacity=".22"/>
+            <circle cx="160" cy="152" r="116" fill="none" stroke="#241a3d" stroke-opacity=".16" stroke-dasharray="2 8"/>
+            <ellipse cx="160" cy="126" rx="80" ry="84" fill="url(#mH)"/>
+            <path d="M96,108 C64,124 54,168 66,206 C74,232 96,232 100,206 C104,178 90,152 96,124 Z" fill="url(#mH)"/>
+            <path d="M224,108 C256,124 266,168 254,206 C246,232 224,232 220,206 C216,178 230,152 224,124 Z" fill="url(#mH)"/>
+            <circle cx="160" cy="126" r="62" fill="url(#mF)"/>
+            <path d="M100,120 C102,72 128,54 160,54 C192,54 218,72 220,120 C210,100 196,88 178,84 C166,96 146,98 132,90 C118,96 108,106 100,120 Z" fill="url(#mH)"/>
+            <path d="M158,54 C163,32 180,20 190,26 C178,32 168,42 164,58 Z" fill="url(#mH)"/>
+            <g>
+              <ellipse cx="136" cy="130" rx="9.5" ry="12.5" fill="#241a3d"/>
+              <ellipse cx="184" cy="130" rx="9.5" ry="12.5" fill="#241a3d"/>
+              <circle cx="139" cy="124" r="3.4" fill="#fff"/>
+              <circle cx="187" cy="124" r="3.4" fill="#fff"/>
+              <circle cx="133" cy="136" r="1.7" fill="#8fd7c8"/>
+              <circle cx="181" cy="136" r="1.7" fill="#8fd7c8"/>
+            </g>
+            <ellipse cx="116" cy="148" rx="11" ry="5.4" fill="#f0a0a0" opacity=".6"/>
+            <ellipse cx="204" cy="148" rx="11" ry="5.4" fill="#f0a0a0" opacity=".6"/>
+            <path d="M154,150 q6,6 12,0" stroke="#7a3a45" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M132,186 C132,180 188,180 188,186 L198,258 C198,268 122,268 122,258 Z" fill="url(#mF)"/>
+            <path d="M146,186 L160,204 L174,186" fill="none" stroke="#8fb3a8" stroke-width="2.4"/>
+            <circle cx="124" cy="220" r="10.5" fill="url(#mF)"/>
+            <circle cx="196" cy="220" r="10.5" fill="url(#mF)"/>
+            <rect x="98" y="258" width="124" height="24" rx="12" fill="url(#mB)"/>
+            <ellipse cx="160" cy="258" rx="62" ry="13" fill="#eab6a4" opacity=".6"/>
+            <ellipse cx="133" cy="102" rx="11" ry="17" fill="#fff" opacity=".33" transform="rotate(-18 133 102)"/>
+            <path d="M52,84 l4,10 10,4 -10,4 -4,10 -4,-10 -10,-4 10,-4z" fill="#f7f2e8"/>
+            <path d="M266,192 l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3z" fill="#f7f2e8"/>
+          </svg>
+          <span class="card-badge">角色 → 釉下彩 → 1300°C</span>
+        </div>
+        <div class="card-body">
+          <h3>次元釉 <i>ANIME</i></h3>
+          <p>把纸片人烧成瓷。角色立绘转译成釉下彩，钴蓝与矾红被胎体吃进去，出窑后永不褪色——这大概是唯一能传家的「痛包」。</p>
+          <div class="tags"><span>二次元陶瓷</span><span>手办</span><span>釉下彩</span></div>
+        </div>
+      </article>
+
+      <!-- CARD 2 · 潮玩文创 -->
+      <article class="card c2 rv" data-d="1">
+        <div class="card-top">
+          <span class="card-idx">02</span>
+          <span class="card-type">BLIND BOX<br>STUDIO</span>
+          <svg class="art" viewBox="0 0 320 320" role="img" aria-label="潮玩文创陶瓷玩偶插画">
+            <defs>
+              <linearGradient id="tG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe08a"/><stop offset=".42" stop-color="#ffab5e"/><stop offset="1" stop-color="#f2542f"/>
+              </linearGradient>
+              <linearGradient id="tG2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#fff3c9"/><stop offset="1" stop-color="#ffb56b"/>
+              </linearGradient>
+            </defs>
+            <rect x="26" y="146" width="86" height="104" rx="5" fill="#f7f2e8" opacity=".62"/>
+            <rect x="26" y="146" width="86" height="104" rx="5" fill="none" stroke="#1b2410" stroke-opacity=".22" stroke-dasharray="4 4"/>
+            <text x="69" y="208" text-anchor="middle" font-family="serif" font-size="40" fill="#1b2410" opacity=".42">?</text>
+            <rect x="34" y="154" width="70" height="1" fill="#1b2410" opacity=".15"/>
+            <ellipse cx="170" cy="292" rx="86" ry="12" fill="#1b2410" opacity=".12"/>
+            <circle cx="120" cy="86" r="25" fill="url(#tG)"/>
+            <circle cx="212" cy="86" r="25" fill="url(#tG)"/>
+            <circle cx="120" cy="86" r="12" fill="#c33d20" opacity=".45"/>
+            <circle cx="212" cy="86" r="12" fill="#c33d20" opacity=".45"/>
+            <path d="M160,170 C200,170 216,192 216,220 C216,254 202,278 160,278 C118,278 104,254 104,220 C104,192 120,170 160,170 Z" fill="url(#tG)"/>
+            <circle cx="160" cy="128" r="60" fill="url(#tG)"/>
+            <ellipse cx="160" cy="128" rx="60" ry="60" fill="none" stroke="#c33d20" stroke-opacity=".14"/>
+            <ellipse cx="140" cy="126" rx="5.5" ry="7" fill="#2b2314"/>
+            <ellipse cx="180" cy="126" rx="5.5" ry="7" fill="#2b2314"/>
+            <path d="M152,144 C156,150 164,150 168,144" stroke="#2b2314" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <ellipse cx="160" cy="140" rx="4.4" ry="3.2" fill="#c33d20" opacity=".55"/>
+            <ellipse cx="130" cy="112" rx="14" ry="9" fill="#fff" opacity=".45" transform="rotate(-22 130 112)"/>
+            <ellipse cx="160" cy="196" rx="30" ry="16" fill="url(#tG2)" opacity=".55"/>
+            <path d="M104,220 C96,224 94,238 102,242" stroke="#c33d20" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>
+            <path d="M216,220 C224,224 226,238 218,242" stroke="#c33d20" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/>
+            <circle cx="160" cy="258" r="7" fill="#fff" opacity=".5"/>
+          </svg>
+          <span class="card-badge">8cm · 限量 300 体</span>
+        </div>
+        <div class="card-body">
+          <h3>窑趣 <i>DESIGNER TOY</i></h3>
+          <p>器型被压成八厘米。盲盒、IP 联名、城市限定，釉色成了抽中隐藏款的概率。老窑口第一次需要排队的，不是藏家，是二十岁的年轻人。</p>
+          <div class="tags"><span>潮玩文创</span><span>盲盒</span><span>IP 联名</span></div>
+        </div>
+      </article>
+
+      <!-- CARD 3 · 当代艺术瓷 -->
+      <article class="card c3 rv" data-d="2">
+        <div class="card-top">
+          <span class="card-idx">03</span>
+          <span class="card-type">ART<br>OBJECT</span>
+          <svg class="art" viewBox="0 0 320 340" role="img" aria-label="当代艺术瓷抽象雕塑插画">
+            <defs>
+              <linearGradient id="ch" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#2f3236"/>
+                <stop offset=".12" stop-color="#b3b8be"/>
+                <stop offset=".3" stop-color="#f8f9fa"/>
+                <stop offset=".46" stop-color="#8b9197"/>
+                <stop offset=".62" stop-color="#eaedef"/>
+                <stop offset=".8" stop-color="#5f646a"/>
+                <stop offset="1" stop-color="#26292d"/>
+              </linearGradient>
+              <path id="cv3" d="M160,42 C198,42 212,70 207,104 C202,138 220,156 217,192 C214,228 196,246 199,276 C201,296 188,308 160,308 C132,308 119,296 121,276 C124,246 106,228 103,192 C100,156 118,138 113,104 C108,70 122,42 160,42 Z"/>
+              <clipPath id="cv3c"><use href="#cv3"/></clipPath>
+              <clipPath id="cv3r"><rect x="196" y="0" width="140" height="340"/></clipPath>
+            </defs>
+            <g stroke="#f2ede3" stroke-opacity=".09" stroke-width="1">
+              <path d="M0,60 H320"/><path d="M0,130 H320"/><path d="M0,200 H320"/><path d="M0,270 H320"/>
+              <path d="M80,0 V340"/><path d="M160,0 V340"/><path d="M240,0 V340"/>
+            </g>
+            <ellipse cx="160" cy="306" rx="72" ry="10" fill="#000" opacity=".55"/>
+            <use href="#cv3" fill="url(#ch)"/>
+            <g transform="translate(18,7)">
+              <g clip-path="url(#cv3r)">
+                <use href="#cv3" fill="url(#ch)"/>
+                <use href="#cv3" fill="none" stroke="#ff5c3b" stroke-width="1.6" opacity=".75"/>
+              </g>
+            </g>
+            <rect x="193" y="0" width="21" height="340" fill="#151412"/>
+            <g clip-path="url(#cv3c)">
+              <rect x="194" y="0" width="2.4" height="340" fill="#d8f24b"/>
+            </g>
+            <path d="M251,86 l20,-11 l6,20 z" fill="#f2ede3" opacity=".13"/>
+          </svg>
+          <span class="card-badge">不完美 · 不可复制</span>
+        </div>
+        <div class="card-body">
+          <h3>无相 <i>CONTEMPORARY</i></h3>
+          <p>不再追求完美器型。艺术家让泥自己塌陷、让釉自己流淌，把「烧坏的那一件」放进美术馆。陶瓷从工艺回到材料本身，也从中国回到世界。</p>
+          <div class="tags"><span>当代艺术瓷</span><span>装置</span><span>观念</span></div>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="modern-foot rv">
+      <p>三件东西，共用同一套逻辑：泥、火、以及那一点控制不住的部分。前者可以被复制，后者才是价格。</p>
+      <div class="k">THE SAME CLAY ·<br>THREE DIFFERENT FUTURES</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     OUTRO
+     ============================================================ -->
+<section class="sec outro" id="end">
+  <div class="wrap">
+    <div class="huge rv" aria-hidden="true">器</div>
+    <div class="quote rv" data-d="1">
+      器以载道，火以见心。
+      <span>CLAY REMEMBERS THE HAND · FIRE DECIDES THE REST</span>
+    </div>
+    <div class="sig rv" data-d="2"><span>—</span> 一万年，仍在烧 <span>—</span></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div class="foot-l">
+      <span class="seal">陶</span>
+      <span>陶瓷志 · 从旋涡到青花</span>
+    </div>
+    <div class="foot-r">
+      全站图像为纯 SVG / CSS 手绘 · 无外部图片、字体与媒体资源<br>
+      CERAMIC NOTES — SINGLE FILE EDITION
+    </div>
+  </div>
+</footer>
+<script>
+(function () {
+  'use strict';
+
+  var d = document;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  /* ---------------------------------------------------------
+     NAV + SCROLL PROGRESS + PARALLAX
+     --------------------------------------------------------- */
+  var nav = d.getElementById('nav');
+  var progress = d.getElementById('progress');
+  var parEls = [].slice.call(d.querySelectorAll('[data-par]'));
+  var docH = 1;
+
+  function measure() {
+    docH = Math.max(1, d.documentElement.scrollHeight - window.innerHeight);
+  }
+  measure();
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+
+  function parallax(y) {
+    var lim = window.innerHeight * 1.15;
+    var yy = Math.min(y, lim);
+    for (var i = 0; i < parEls.length; i++) {
+      var el = parEls[i];
+      var sp = parseFloat(el.getAttribute('data-par')) || 0;
+      el.style.translate = '0px ' + (yy * sp).toFixed(2) + 'px';
+    }
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () {
+      var y = window.pageYOffset || d.documentElement.scrollTop || 0;
+      if (nav) nav.classList.toggle('scrolled', y > 20);
+      if (progress) progress.style.width = Math.min(100, (y / docH) * 100) + '%';
+      if (!reduce) parallax(y);
+      ticking = false;
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------------------------------------------------------
+     REVEAL ON SCROLL
+     --------------------------------------------------------- */
+  var rv = [].slice.call(d.querySelectorAll('.rv'));
+  if (reduce || !('IntersectionObserver' in window)) {
+    rv.forEach(function (el) { el.classList.add('in'); });
+  } else {
+    var rio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          rio.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    rv.forEach(function (el) { rio.observe(el); });
+  }
+
+  /* ---------------------------------------------------------
+     HERO VESSEL — pointer tilt
+     --------------------------------------------------------- */
+  var art = d.getElementById('heroArt');
+  var vase = art ? art.querySelector('.hero-vase') : null;
+  if (art && vase && fine && !reduce) {
+    art.style.perspective = '1100px';
+    var tiltTo = null;
+    art.addEventListener('pointermove', function (e) {
+      var r = art.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - 0.5;
+      var py = (e.clientY - r.top) / r.height - 0.5;
+      tiltTo = { rx: (-py * 7).toFixed(2), ry: (px * 10).toFixed(2), tx: (px * 8).toFixed(1), ty: (py * 5).toFixed(1) };
+      if (!art._raf) {
+        art._raf = requestAnimationFrame(function () {
+          art._raf = null;
+          if (!tiltTo) return;
+          vase.style.transform = 'rotateX(' + tiltTo.rx + 'deg) rotateY(' + tiltTo.ry + 'deg) translate3d(' + tiltTo.tx + 'px,' + tiltTo.ty + 'px,0)';
+        });
+      }
+    });
+    art.addEventListener('pointerleave', function () {
+      tiltTo = null;
+      vase.style.transform = '';
+    });
+  }
+
+  /* ---------------------------------------------------------
+     HISTORY TIMELINE
+     --------------------------------------------------------- */
+  var eras = [].slice.call(d.querySelectorAll('.era'));
+  var vessels = [].slice.call(d.querySelectorAll('.stage-vessel'));
+  var rail = d.getElementById('stageRail');
+  var glow = d.getElementById('stageGlow');
+  var countEl = d.getElementById('stageCount');
+  var nameEl = d.getElementById('stageName');
+  var yearsEl = d.getElementById('stageYears');
+
+  var NAMES = ['彩陶 · 旋涡', '青瓷 · 初釉', '秘色 · 千峰', '汝窑 · 天青', '青花 · 钴蓝', '粉彩 · 开花'];
+  var YEARS = ['约 前 6000 — 前 2000', '约 前 1600 — 前 221', '618 — 907', '960 — 1279', '1271 — 1368', '1368 — 1912'];
+  var cur = -1;
+
+  function setEra(i) {
+    if (i === cur || i < 0 || i >= eras.length) return;
+    cur = i;
+    for (var k = 0; k < vessels.length; k++) vessels[k].classList.toggle('on', k === i);
+    for (var m = 0; m < eras.length; m++) eras[m].classList.toggle('on', m === i);
+    if (countEl) countEl.innerHTML = ('0' + (i + 1)).slice(-2) + '<span>/06</span>';
+    if (nameEl) nameEl.textContent = NAMES[i];
+    if (yearsEl) yearsEl.textContent = YEARS[i];
+    if (rail) {
+      for (var n = 0; n < rail.children.length; n++) {
+        rail.children[n].classList.toggle('on', n === i);
+      }
+    }
+    if (glow) {
+      var g = eras[i].getAttribute('data-glow') || 'rgba(184,64,42,.2)';
+      glow.style.background = 'radial-gradient(circle,' + g + ' 0%, rgba(0,0,0,0) 68%)';
+    }
+  }
+
+  /* clone vessels into era cards for the stacked mobile layout */
+  /* Clone a vessel into the stacked mobile cards, with its own id namespace so
+     gradients / clip paths resolve even while the sticky stage is display:none. */
+  function namespaceSvg(svg, suffix) {
+    var map = {};
+    var els = svg.querySelectorAll('*');
+    var i, j, k, el, id;
+    for (i = 0; i < els.length; i++) {
+      id = els[i].getAttribute('id');
+      if (id) { map[id] = id + suffix; els[i].setAttribute('id', map[id]); }
+    }
+    for (j = 0; j < els.length; j++) {
+      el = els[j];
+      if (el.tagName === 'style') continue;
+      for (k = 0; k < el.attributes.length; k++) {
+        var a = el.attributes[k];
+        if (a.name === 'id' || a.value.indexOf('#') === -1) continue;
+        a.value = a.value.replace(/#([A-Za-z0-9_-]+)/g, function (m, name) {
+          return map[name] ? '#' + map[name] : m;
+        });
+      }
+    }
+    return svg;
+  }
+
+  eras.forEach(function (el, i) {
+    var box = el.querySelector('.era-art');
+    var src = vessels[i] ? vessels[i].querySelector('svg') : null;
+    if (box && src) {
+      var c = namespaceSvg(src.cloneNode(true), '-e' + i);
+      c.removeAttribute('class');
+      box.appendChild(c);
+    }
+  });
+
+  if ('IntersectionObserver' in window) {
+    var tio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) setEra(eras.indexOf(en.target));
+      });
+    }, { rootMargin: '-46% 0px -46% 0px', threshold: 0 });
+    eras.forEach(function (el) { tio.observe(el); });
+  } else {
+    setEra(0);
+  }
+
+  /* ---------------------------------------------------------
+     GLAZE LAB
+     --------------------------------------------------------- */
+  var lab = d.getElementById('lab');
+  var list = d.getElementById('glazeList');
+  var tempEl = d.getElementById('labTemp');
+  var poemText = d.getElementById('poemText');
+  var poemSrc = d.getElementById('poemSrc');
+
+  if (list) {
+    list.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.glaze') : null;
+      if (!btn) return;
+      [].slice.call(list.querySelectorAll('.glaze')).forEach(function (b) {
+        b.classList.toggle('on', b === btn);
+        b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+      });
+      lab.style.setProperty('--g1', btn.getAttribute('data-g1'));
+      lab.style.setProperty('--g2', btn.getAttribute('data-g2'));
+      lab.style.setProperty('--g3', btn.getAttribute('data-g3'));
+      lab.style.setProperty('--halo', btn.getAttribute('data-halo'));
+      if (tempEl) tempEl.textContent = btn.getAttribute('data-temp');
+      if (poemText) poemText.textContent = btn.getAttribute('data-poem');
+      if (poemSrc) poemSrc.textContent = btn.getAttribute('data-src');
+    });
+  }
+
+  /* ---------------------------------------------------------
+     MODERN CARDS — soft tilt
+     --------------------------------------------------------- */
+  if (fine && !reduce) {
+    [].slice.call(d.querySelectorAll('.card')).forEach(function (card) {
+      card.addEventListener('pointerenter', function () {
+        card.style.transition = 'transform .16s ease-out, box-shadow .5s var(--ease)';
+      });
+      card.addEventListener('pointermove', function (e) {
+        var r = card.getBoundingClientRect();
+        var px = (e.clientX - r.left) / r.width - 0.5;
+        var py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = 'perspective(1000px) rotateY(' + (px * 6).toFixed(2) + 'deg) rotateX(' + (-py * 6).toFixed(2) + 'deg) translateY(-6px)';
+      });
+      card.addEventListener('pointerleave', function () {
+        card.style.transition = 'transform .6s var(--ease), box-shadow .6s var(--ease)';
+        card.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
+     NAV — active section
+     --------------------------------------------------------- */
+  var links = [].slice.call(d.querySelectorAll('.nav-links a'));
+  var secMap = {};
+  links.forEach(function (a) {
+    var id = a.getAttribute('href');
+    if (id && id.charAt(0) === '#') secMap[id.slice(1)] = a;
+  });
+  var secs = [].slice.call(d.querySelectorAll('section[id]'));
+  if ('IntersectionObserver' in window) {
+    var sio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var a = secMap[en.target.id];
+        if (!a) return;
+        if (en.isIntersecting) {
+          links.forEach(function (l) { l.classList.remove('on'); });
+          a.classList.add('on');
+        }
+      });
+    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+    secs.forEach(function (s) { sio.observe(s); });
+  }
+
+  /* ---------------------------------------------------------
+     RESIZE — re-measure after fonts / images settle
+     --------------------------------------------------------- */
+  setTimeout(measure, 600);
+  onScroll();
+})();
+</script>
+</body>
+</html>

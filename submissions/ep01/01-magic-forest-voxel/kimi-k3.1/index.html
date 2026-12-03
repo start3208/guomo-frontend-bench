@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#eee8d2" />
+  <title>浮屿 · 魔法森林小屋</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #394a40;
+      --muted: #748174;
+      --glass: rgba(255, 252, 240, 0.52);
+      --glass-strong: rgba(255, 252, 240, 0.74);
+      --line: rgba(255, 255, 255, 0.52);
+      --shadow: rgba(71, 72, 52, 0.12);
+      --accent: #bf7b4f;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; }
+    body {
+      overflow: hidden;
+      font-family: ui-rounded, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 40%, rgba(255, 253, 224, 0.96) 0%, rgba(255, 248, 218, 0.28) 35%, transparent 60%),
+        radial-gradient(circle at 13% 86%, rgba(190, 216, 190, 0.68), transparent 38%),
+        linear-gradient(145deg, #dfe9d5 0%, #f2e8cd 48%, #edcfb4 100%);
+      transition: background 1.2s ease, color 0.8s ease;
+      -webkit-font-smoothing: antialiased;
+      touch-action: none;
+    }
+    body.night {
+      color-scheme: dark;
+      --ink: #e8e9db;
+      --muted: #a4b4b2;
+      --glass: rgba(23, 38, 55, 0.48);
+      --glass-strong: rgba(25, 40, 56, 0.72);
+      --line: rgba(190, 215, 220, 0.16);
+      --shadow: rgba(3, 10, 25, 0.24);
+      --accent: #efc787;
+      background:
+        radial-gradient(circle at 54% 37%, rgba(75, 103, 120, 0.42) 0%, transparent 43%),
+        radial-gradient(circle at 14% 84%, rgba(44, 88, 91, 0.4), transparent 40%),
+        linear-gradient(145deg, #11192d 0%, #192b41 52%, #294650 100%);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+      mix-blend-mode: soft-light;
+      z-index: 4;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      box-shadow: inset 0 0 150px rgba(75, 68, 44, 0.09);
+      z-index: 3;
+    }
+    #scene { position: fixed; inset: 0; z-index: 1; }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; outline: none; }
+    canvas:active { cursor: grabbing; }
+    .ui { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+    .topbar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 28px 32px;
+    }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark {
+      width: 43px; height: 43px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--glass);
+      box-shadow: 0 8px 26px var(--shadow);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .brand-mark svg { width: 24px; height: 24px; color: var(--accent); }
+    .brand h1 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: 0.12em; line-height: 1.25; }
+    .brand p { margin: 6px 0 0; color: var(--muted); font-size: 8px; font-weight: 650; letter-spacing: 0.24em; }
+    button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+    .glass-button {
+      pointer-events: auto;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      box-shadow: 0 8px 30px var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.5s ease, border-color 0.5s ease;
+    }
+    .glass-button:hover { transform: translateY(-2px); background: var(--glass-strong); }
+    .glass-button:active { transform: translateY(0) scale(0.97); }
+    .glass-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    #themeToggle {
+      display: flex; align-items: center; gap: 10px;
+      height: 44px; padding: 0 16px 0 9px;
+      border-radius: 999px;
+      font-size: 12px; letter-spacing: 0.08em;
+    }
+    .theme-orbit {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: grid; place-items: center;
+      color: #9a6b38;
+      background: rgba(255, 221, 150, 0.55);
+      transition: color 0.6s ease, background 0.6s ease, transform 0.6s ease;
+    }
+    .night .theme-orbit { color: #e2d6a8; background: rgba(124, 145, 180, 0.24); transform: rotate(24deg); }
+    .theme-orbit svg { width: 16px; height: 16px; }
+    .story { position: absolute; left: 34px; bottom: 31px; max-width: 285px; }
+    .story .chapter { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; color: var(--muted); font-size: 9px; letter-spacing: 0.23em; }
+    .story .chapter::before { content: ""; width: 22px; height: 1px; background: currentColor; opacity: 0.55; }
+    .story h2 { margin: 0 0 8px; font-family: "Songti SC", "STSong", serif; font-size: 19px; font-weight: 500; letter-spacing: 0.1em; }
+    .story p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.8; letter-spacing: 0.08em; }
+    .live { display: inline-flex; align-items: center; gap: 6px; margin-top: 13px; font-size: 9px; color: var(--muted); letter-spacing: 0.12em; }
+    .live-dot { width: 5px; height: 5px; border-radius: 50%; background: #7f9e71; box-shadow: 0 0 0 4px rgba(127,158,113,.12); }
+    .night .live-dot { background: #dfc68d; box-shadow: 0 0 0 4px rgba(223,198,141,.1); }
+    .hint {
+      position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 15px;
+      border: 1px solid var(--line); border-radius: 999px;
+      background: var(--glass); color: var(--muted);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      font-size: 10px; letter-spacing: 0.08em; white-space: nowrap;
+    }
+    .hint svg { width: 15px; height: 15px; }
+    .hint i { width: 1px; height: 10px; background: var(--muted); opacity: .25; }
+    .tools { position: absolute; right: 31px; bottom: 27px; display: flex; gap: 8px; }
+    .icon-button { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; }
+    .icon-button svg { width: 17px; height: 17px; }
+    .icon-button.active { color: var(--accent); background: var(--glass-strong); }
+    #toast {
+      position: absolute; left: 50%; top: 94px; transform: translate(-50%, -8px);
+      padding: 9px 15px; border-radius: 999px;
+      background: var(--glass-strong); border: 1px solid var(--line);
+      color: var(--muted); font-size: 11px; letter-spacing: .06em;
+      opacity: 0; transition: opacity .3s ease, transform .3s ease;
+      backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #loader {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 20px; color: #536352;
+      background: #eee9d6;
+      transition: opacity .7s ease, visibility .7s ease;
+    }
+    #loader.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-cubes { display: flex; align-items: flex-end; gap: 5px; height: 30px; }
+    .loader-cubes span { width: 12px; height: 12px; background: #88a379; animation: wake 1.1s ease-in-out infinite; }
+    .loader-cubes span:nth-child(2) { background: #c28a62; animation-delay: .15s; }
+    .loader-cubes span:nth-child(3) { background: #e0b66f; animation-delay: .3s; }
+    @keyframes wake { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-13px) rotate(12deg); } }
+    #loader p { margin: 0; font-size: 12px; letter-spacing: .18em; text-align: center; line-height: 2; padding: 0 24px; }
+    #loader small { color: #899184; font-size: 9px; letter-spacing: .22em; }
+    @media (max-width: 760px) {
+      .topbar { padding: 19px 18px; }
+      .brand { gap: 9px; }
+      .brand-mark { width: 38px; height: 38px; border-radius: 12px; }
+      .brand h1 { font-size: 16px; }
+      .brand p { font-size: 7px; letter-spacing: .16em; }
+      #themeToggle { height: 39px; padding-right: 12px; font-size: 10px; gap: 7px; }
+      .theme-orbit { width: 25px; height: 25px; }
+      .story { left: 20px; bottom: 82px; }
+      .story h2 { font-size: 15px; }
+      .story p, .story .chapter, .live { display: none; }
+      .hint { bottom: 22px; font-size: 9px; padding: 9px 12px; }
+      .tools { right: 18px; bottom: 72px; flex-direction: column; }
+      .icon-button { width: 38px; height: 38px; border-radius: 12px; }
+      #zoomIn, #zoomOut { display: none; }
+      body::after { box-shadow: inset 0 0 70px rgba(75, 68, 44, 0.08); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+      .loader-cubes span { animation-duration: 2s; }
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <main id="scene" aria-label="可拖拽旋转的漂浮魔法森林小屋三维场景"></main>
+  <div class="ui">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 21V9M12 15c-5.5 0-8-2.8-8-8 5.5 0 8 2.8 8 8Zm0-3c0-5.5 2.8-8 8-8 0 5.5-2.8 8-8 8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div><h1>浮屿 · 魔法森林</h1><p>A LITTLE WORLD, A LITTLE WONDER</p></div>
+      </div>
+      <button id="themeToggle" class="glass-button" type="button" aria-label="切换到夜晚" aria-pressed="false">
+        <span class="theme-orbit" aria-hidden="true">
+          <svg id="themeIcon" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </span>
+        <span id="themeLabel">夜晚模式</span>
+      </button>
+    </header>
+    <section class="story" aria-label="场景介绍">
+      <div class="chapter">FOREST NOTES &nbsp; / &nbsp; 001</div>
+      <h2>在云朵之上，留一盏灯。</h2>
+      <p>溪水穿过森林，时间在这里放慢。<br/>愿你也能找到一小片安静。</p>
+      <div class="live"><span class="live-dot"></span><span id="statusText">微风正好 · 森林醒着</span></div>
+    </section>
+    <div class="hint" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none"><rect x="7" y="2.5" width="10" height="18" rx="5" stroke="currentColor" stroke-width="1.5"/><path d="M12 6v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>拖拽旋转</span><i></i><span>滚轮缩放</span>
+    </div>
+    <nav class="tools" aria-label="视角控制">
+      <button id="autoRotate" class="glass-button icon-button" type="button" title="自动环绕" aria-label="自动环绕" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.2 12a6.5 6.5 0 0 0-11-4.5L4 12m2 0a6.5 6.5 0 0 0 11 4.5L20 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </button>
+      <button id="resetView" class="glass-button icon-button" type="button" title="重置视角" aria-label="重置视角">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="zoomIn" class="glass-button icon-button" type="button" title="放大" aria-label="放大">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button id="zoomOut" class="glass-button icon-button" type="button" title="缩小" aria-label="缩小">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+    <div id="toast" role="status"></div>
+  </div>
+  <div id="loader" role="status">
+    <div class="loader-cubes"><span></span><span></span><span></span></div>
+    <p id="loaderText">正在唤醒森林…</p>
+    <small>GROWING A LITTLE WONDER</small>
+  </div>
+  <noscript>请开启 JavaScript，查看这片魔法森林。</noscript>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // All models are built here from cubes. The only network dependency is Three.js itself.
+    const container = document.getElementById('scene');
+    const loader = document.getElementById('loader');
+    const loaderText = document.getElementById('loaderText');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let seed = 0x6d2b79f5;
+    function random() {
+      seed |= 0;
+      seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    const between = (a, b) => a + (b - a) * random();
+    const choose = list => list[Math.floor(random() * list.length)];
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0xeadfc8, 35, 88);
+    const camera = new THREE.PerspectiveCamera(34, innerWidth / innerHeight, 0.1, 180);
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch (error) {
+      loaderText.textContent = '这片森林需要 WebGL，请换用支持硬件加速的浏览器。';
+      throw error;
+    }
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0x000000, 0);
+    container.appendChild(renderer.domElement);
+    renderer.domElement.setAttribute('aria-label', '漂浮的魔法森林小屋，拖拽旋转，滚轮缩放');
+    renderer.domElement.setAttribute('tabindex', '0');
+
+    const world = new THREE.Group();
+    scene.add(world);
+    const cubeGeometry = new THREE.BoxGeometry(1, 1, 1);
+    const dummy = new THREE.Object3D();
+    const tempColor = new THREE.Color();
+
+    // Daylight is broad and warm; only the sun casts shadows to keep the scene fast.
+    const hemi = new THREE.HemisphereLight(0xffedcf, 0x51645a, 1.65);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xffdfac, 3.25);
+    sun.position.set(-10, 20, 13);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -16;
+    sun.shadow.camera.right = 16;
+    sun.shadow.camera.top = 18;
+    sun.shadow.camera.bottom = -14;
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 60;
+    sun.shadow.bias = -0.00035;
+    sun.shadow.normalBias = 0.035;
+    sun.shadow.radius = 4;
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xb9d9cc, 1.05);
+    fill.position.set(12, 9, -12);
+    scene.add(fill);
+
+    const solidMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0 });
+    const glowMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.45, emissive: 0xffb84f, emissiveIntensity: 0.75
+    });
+    const magicMaterial = new THREE.MeshStandardMaterial({
+      color: 0xffffff, roughness: 0.38, emissive: 0x62cbbc, emissiveIntensity: 0.8
+    });
+    const batches = { solid: [], glow: [], magic: [] };
+
+    function voxel(x, y, z, sx, sy, sz, color, kind = 'solid', rx = 0, ry = 0, rz = 0) {
+      dummy.position.set(x, y, z);
+      dummy.scale.set(sx, sy, sz);
+      dummy.rotation.set(rx, ry, rz);
+      dummy.updateMatrix();
+      batches[kind].push({ matrix: dummy.matrix.clone(), color });
+    }
+
+    function buildBatch(kind, material, castShadow = true) {
+      const entries = batches[kind];
+      const mesh = new THREE.InstancedMesh(cubeGeometry, material, entries.length);
+      entries.forEach((entry, i) => {
+        mesh.setMatrixAt(i, entry.matrix);
+        mesh.setColorAt(i, tempColor.set(entry.color));
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      mesh.castShadow = castShadow;
+      mesh.receiveShadow = kind === 'solid';
+      mesh.computeBoundingSphere();
+      world.add(mesh);
+      return mesh;
+    }
+
+    const GROUND = 2.36;
+    const grassColors = [0x7f9e67, 0x8da972, 0x97b579, 0x78965f, 0xa2b87a];
+    const dirtColors = [0x87674d, 0x967355, 0x775b46, 0xa17b58];
+    const rockColors = [0x66665c, 0x737267, 0x5b625d, 0x7c796b, 0x555b56];
+    const waterCells = [];
+
+    function isWater(x, z) {
+      const pond = ((x - 2.7) / 2.45) ** 2 + ((z - 2.7) / 2.35) ** 2 < 1;
+      const channel = (x === 3 || x === 4) && z >= 3 && z <= 5;
+      return pond || channel;
+    }
+
+    // A stepped, irregular slice of earth with a tapered rocky underside.
+    for (let x = -7; x <= 7; x++) {
+      for (let z = -6; z <= 6; z++) {
+        const radial = (x / 7.25) ** 2 + (z / 5.75) ** 2;
+        const edge = 1 + Math.sin(x * 1.7 + z * 0.8) * 0.055 + Math.cos(z * 2.1 - x * 0.5) * 0.035;
+        const forcedChannel = (x === 3 || x === 4) && z === 5;
+        if (radial > edge && !forcedChannel) continue;
+        const wet = isWater(x, z);
+        if (wet) {
+          waterCells.push({ x, z, y: 2.12 + between(-0.012, 0.012), phase: between(0, Math.PI * 2) });
+        } else {
+          voxel(x, 2.12, z, 0.985, 0.48, 0.985, choose(grassColors));
+          if (random() < 0.14) {
+            voxel(x + between(-0.3, 0.3), 2.39, z + between(-0.3, 0.3), 0.24, 0.08, 0.24, 0xb3c58a);
+          }
+        }
+        const depth = 2 + Math.floor((1 - Math.min(radial, 1)) * 6 + random() * 2);
+        for (let layer = 0; layer < depth; layer++) {
+          const y = 1.45 - layer * 0.9;
+          const palette = layer < 2 ? dirtColors : rockColors;
+          const size = layer > 4 ? between(0.82, 0.98) : 0.975;
+          voxel(x + (layer > 4 ? between(-0.1, 0.1) : 0), y, z, size, 0.91, size, choose(palette));
+        }
+        if (radial > 0.66 && random() < 0.17 && !wet) {
+          const length = between(0.5, 1.8);
+          voxel(x, 1.85 - length / 2, z, 0.12, length, 0.12, 0x526f4d);
+          for (let n = 0; n < 3; n++) {
+            voxel(x + (n % 2 ? 0.13 : -0.12), 1.5 - n * length / 3, z, 0.26, 0.13, 0.22, choose(grassColors));
+          }
+        }
+      }
+    }
+    // Detached fragments make the island feel suspended rather than grounded.
+    for (let i = 0; i < 25; i++) {
+      const angle = between(0, Math.PI * 2);
+      const radius = between(2.5, 7.2);
+      const size = between(0.28, 0.85);
+      voxel(Math.cos(angle) * radius, between(-6.7, -2.2), Math.sin(angle) * radius,
+        size, size * between(0.8, 1.5), size, choose(rockColors), 'solid', 0, between(-0.25, 0.25), between(-0.12, 0.12));
+    }
+
+    // Cottage foundation and individually varied timber blocks.
+    const HX = -2.0, HZ = -1.25, FRONT = 0.62, BACK = -3.12;
+    const woods = [0xaa7049, 0xb97c50, 0xc18858, 0x9c6646, 0xc38d5f];
+    const darkWood = 0x594438;
+    const roofColors = [0x9e5f50, 0xad6b55, 0x8b554c, 0xb7755b, 0x96594d];
+    for (let x = -4.25; x <= 0.3; x += 0.55) {
+      for (const z of [-3.18, 0.68]) voxel(x, GROUND + 0.18, z, 0.52, 0.36, 0.5, choose(rockColors));
+    }
+    for (let z = -2.65; z <= 0.2; z += 0.55) {
+      for (const x of [-4.25, 0.25]) voxel(x, GROUND + 0.18, z, 0.5, 0.36, 0.52, choose(rockColors));
+    }
+    for (let x = -4.0; x <= 0; x += 0.5) {
+      voxel(x, GROUND + 0.38, HZ, 0.48, 0.18, 3.5, 0x7d573e);
+    }
+    for (let row = 0; row < 9; row++) {
+      const y = GROUND + 0.55 + row * 0.36;
+      for (let col = 0; col < 8; col++) {
+        const x = -4.0 + col * 0.56;
+        const door = Math.abs(x + 2.55) < 0.66 && row < 6;
+        const window = Math.abs(x + 0.75) < 0.73 && row >= 3 && row <= 6;
+        if (!door && !window) voxel(x, y, FRONT, 0.535, 0.335, 0.24, choose(woods));
+        const backWindow = Math.abs(x + 2.0) < 0.65 && row >= 4 && row <= 6;
+        if (!backWindow) voxel(x, y, BACK, 0.535, 0.335, 0.24, choose(woods));
+      }
+      for (let col = 0; col < 6; col++) {
+        const z = -2.75 + col * 0.56;
+        const sideWindow = Math.abs(z + 1.35) < 0.68 && row >= 3 && row <= 6;
+        if (!sideWindow) {
+          voxel(0.22, y, z, 0.24, 0.335, 0.535, choose(woods));
+          voxel(-4.22, y, z, 0.24, 0.335, 0.535, choose(woods));
+        }
+      }
+    }
+    for (const x of [-4.25, 0.25]) {
+      for (const z of [BACK, FRONT]) voxel(x, GROUND + 1.98, z, 0.27, 3.35, 0.27, darkWood);
+    }
+    voxel(HX, GROUND + 3.48, FRONT + 0.03, 4.75, 0.2, 0.28, darkWood);
+
+    function frontWindow(x, y, z, w, h) {
+      voxel(x, y, z, w, h, 0.13, 0xffd28a, 'glow');
+      voxel(x - w / 2 - 0.07, y, z + 0.08, 0.13, h + 0.28, 0.18, darkWood);
+      voxel(x + w / 2 + 0.07, y, z + 0.08, 0.13, h + 0.28, 0.18, darkWood);
+      voxel(x, y - h / 2 - 0.07, z + 0.08, w + 0.28, 0.13, 0.18, darkWood);
+      voxel(x, y + h / 2 + 0.07, z + 0.08, w + 0.28, 0.13, 0.18, darkWood);
+      voxel(x, y, z + 0.11, 0.09, h, 0.12, 0x6a4938);
+      voxel(x, y, z + 0.11, w, 0.09, 0.12, 0x6a4938);
+      voxel(x, y - h / 2 - 0.18, z + 0.18, w + 0.42, 0.13, 0.38, 0x76503a);
+    }
+    frontWindow(-0.75, GROUND + 1.88, FRONT + 0.08, 1.08, 1.18);
+    frontWindow(-2.0, GROUND + 2.15, BACK - 0.08, 1.0, 0.9);
+    // Right-side window and timber cross frame.
+    voxel(0.36, GROUND + 1.88, -1.35, 0.13, 1.18, 1.08, 0xffd28a, 'glow');
+    for (const z of [-1.96, -0.74]) voxel(0.45, GROUND + 1.88, z, 0.18, 1.45, 0.13, darkWood);
+    for (const y of [GROUND + 1.22, GROUND + 2.54]) voxel(0.45, y, -1.35, 0.18, 0.13, 1.34, darkWood);
+    voxel(0.47, GROUND + 1.88, -1.35, 0.12, 1.18, 0.09, 0x6a4938);
+    voxel(0.47, GROUND + 1.88, -1.35, 0.12, 0.09, 1.08, 0x6a4938);
+
+    // A plank door with a tiny glowing window and brass knob.
+    for (let i = 0; i < 4; i++) {
+      voxel(-2.97 + i * 0.28, GROUND + 1.23, FRONT + 0.1, 0.265, 2.28, 0.16, i % 2 ? 0x6e4a35 : 0x785039);
+    }
+    for (const x of [-3.19, -1.91]) voxel(x, GROUND + 1.28, FRONT + 0.18, 0.17, 2.58, 0.22, darkWood);
+    voxel(-2.55, GROUND + 2.52, FRONT + 0.18, 1.45, 0.18, 0.22, darkWood);
+    voxel(-2.55, GROUND + 1.75, FRONT + 0.2, 0.56, 0.48, 0.08, 0xffc979, 'glow');
+    voxel(-2.55, GROUND + 1.75, FRONT + 0.26, 0.06, 0.48, 0.06, darkWood);
+    voxel(-2.55, GROUND + 1.75, FRONT + 0.26, 0.56, 0.06, 0.06, darkWood);
+    voxel(-2.13, GROUND + 1.12, FRONT + 0.28, 0.11, 0.11, 0.11, 0xe6b96d, 'glow');
+    voxel(-2.55, GROUND + 0.12, 1.03, 1.7, 0.24, 0.7, 0x8b8572);
+    voxel(-2.55, GROUND - 0.02, 1.48, 2.05, 0.18, 0.5, 0x9a927b);
+
+    // Stepped gabled roof, tile by tile.
+    const roofBase = GROUND + 3.76;
+    for (let level = 0; level < 6; level++) {
+      const offset = 2.48 - level * 0.415;
+      const y = roofBase + level * 0.34;
+      for (let zi = 0; zi < 8; zi++) {
+        const z = -3.28 + zi * 0.59;
+        voxel(HX - offset, y, z, 0.65, 0.28, 0.565, choose(roofColors));
+        voxel(HX + offset, y, z, 0.65, 0.28, 0.565, choose(roofColors));
+      }
+      for (let x = -offset + 0.25; x <= offset - 0.2; x += 0.5) {
+        voxel(HX + x, y - 0.03, FRONT + 0.01, 0.48, 0.29, 0.19, choose(woods));
+        voxel(HX + x, y - 0.03, BACK - 0.01, 0.48, 0.29, 0.19, choose(woods));
+      }
+    }
+    voxel(HX, roofBase + 1.88, HZ, 0.48, 0.28, 4.55, 0x70443f);
+    for (const x of [HX - 2.83, HX + 2.83]) voxel(x, roofBase - 0.13, HZ, 0.18, 0.2, 4.65, darkWood);
+    // Small attic light.
+    frontWindow(HX, roofBase + 0.73, FRONT + 0.14, 0.55, 0.55);
+    // Moss on a few roof tiles.
+    for (let i = 0; i < 20; i++) {
+      const side = random() < 0.5 ? -1 : 1;
+      const level = Math.floor(between(0, 4));
+      const x = HX + side * (2.48 - level * 0.415);
+      voxel(x + between(-0.16, 0.16), roofBase + level * 0.34 + 0.17, between(-3.1, 0.6), 0.25, 0.08, 0.32, choose(grassColors));
+    }
+    // Brick chimney.
+    for (let i = 0; i < 6; i++) {
+      const color = i % 2 ? 0x8c6d5c : 0x9b7862;
+      voxel(-3.1, 6.95 + i * 0.34, -2.05, 0.66, 0.32, 0.62, color);
+      voxel(-3.1 + (i % 2 ? 0.19 : -0.19), 6.95 + i * 0.34, -1.73, 0.25, 0.07, 0.03, 0x5e5147);
+    }
+    voxel(-3.1, 8.94, -2.05, 0.82, 0.18, 0.78, 0x66574d);
+
+    // Main tree: blocky trunk, stepped branches and generous layered canopy.
+    function canopy(cx, cy, cz, rx, ry, rz, unit, palette) {
+      for (let ix = -Math.ceil(rx / unit); ix <= Math.ceil(rx / unit); ix++) {
+        for (let iy = -Math.ceil(ry / unit); iy <= Math.ceil(ry / unit); iy++) {
+          for (let iz = -Math.ceil(rz / unit); iz <= Math.ceil(rz / unit); iz++) {
+            const d = (ix * unit / rx) ** 2 + (iy * unit / ry) ** 2 + (iz * unit / rz) ** 2;
+            if (d > 1.02 || (d > 0.72 && random() < 0.13)) continue;
+            const colorIndex = Math.min(palette.length - 1, Math.max(0, Math.floor((iy / (ry / unit) * 0.5 + 0.5) * palette.length)));
+            const color = random() < 0.42 ? choose(palette) : palette[colorIndex];
+            const s = unit * between(0.91, 1.02);
+            voxel(cx + ix * unit, cy + iy * unit, cz + iz * unit, s, s, s, color);
+          }
+        }
+      }
+    }
+    const bark = [0x5d4b38, 0x6c5239, 0x765a3d, 0x4e4636];
+    for (let i = 0; i < 9; i++) {
+      voxel(3.1 + Math.sin(i * 0.8) * 0.13, GROUND + 0.35 + i * 0.61, -1.7 + Math.cos(i) * 0.08,
+        0.72 - i * 0.022, 0.64, 0.7 - i * 0.02, choose(bark));
+    }
+    const branches = [
+      [2.7, 6.45, -1.65, 0.75, 0.42, 0.46], [2.15, 6.85, -1.65, 0.65, 0.42, 0.44],
+      [1.75, 7.25, -1.65, 0.45, 0.65, 0.43], [3.65, 6.9, -1.7, 0.75, 0.43, 0.48],
+      [4.15, 7.3, -1.7, 0.55, 0.65, 0.45], [3.1, 7.15, -2.25, 0.45, 0.45, 0.8],
+      [3.1, 7.6, -2.8, 0.42, 0.65, 0.5]
+    ];
+    branches.forEach(b => voxel(...b, choose(bark)));
+    for (const [x, z, sx, sz] of [[2.55,-1.5,1.2,.28],[3.65,-1.25,1.25,.3],[3.0,-2.25,.3,1.3],[3.45,-.85,.28,1.0]]) {
+      voxel(x, GROUND + 0.08, z, sx, 0.22, sz, choose(bark));
+    }
+    const greens = [0x315d4e, 0x47755a, 0x5f8a62, 0x7da36c, 0xa2b879];
+    canopy(3.0, 9.0, -1.7, 2.5, 1.65, 2.15, 0.72, greens);
+    canopy(1.75, 8.05, -1.45, 1.55, 1.25, 1.55, 0.72, greens);
+    canopy(4.35, 8.25, -1.45, 1.55, 1.3, 1.5, 0.72, greens);
+    canopy(3.35, 10.15, -1.9, 1.55, 1.25, 1.45, 0.72, greens);
+    // Pink companion tree.
+    for (let i = 0; i < 6; i++) voxel(-5.15 + Math.sin(i) * 0.08, GROUND + 0.3 + i * 0.52, -2.0, 0.45, 0.55, 0.44, choose(bark));
+    voxel(-5.6, 5.25, -2.0, 0.8, 0.3, 0.32, choose(bark));
+    const pinks = [0xb87572, 0xce8d80, 0xdfa28d, 0xeab69a, 0xf0c5a5];
+    canopy(-5.25, 6.55, -2.0, 1.8, 1.35, 1.65, 0.62, pinks);
+    canopy(-6.0, 5.8, -1.9, 1.1, 0.95, 1.15, 0.62, pinks);
+    // Small golden shrub-tree at the front-left.
+    for (let i = 0; i < 4; i++) voxel(-5.25, GROUND + 0.25 + i * 0.42, 1.45, 0.32, 0.45, 0.32, choose(bark));
+    canopy(-5.25, 4.35, 1.45, 1.25, 0.9, 1.1, 0.5, [0x879459,0xa9a45f,0xc3b56b,0xd7c47c]);
+
+    // Winding stone path from the door to a little bridge.
+    const pathStones = [[-2.5,1.9],[-2.15,2.45],[-1.65,2.85],[-1.05,3.15],[-.35,3.45],[.35,3.65]];
+    pathStones.forEach(([x,z], i) => voxel(x, GROUND + 0.055, z, 0.62 + (i%2)*0.1, 0.11, 0.48, i%2 ? 0xb8ae8d : 0xc5bb98, 'solid', 0, (i%3-1)*0.12, 0));
+    // Arched footbridge crossing the stream.
+    for (let i = 0; i < 10; i++) {
+      const x = 0.85 + i * 0.39;
+      const rise = Math.sin(i / 9 * Math.PI) * 0.28;
+      voxel(x, GROUND + 0.28 + rise, 3.8, 0.36, 0.16, 1.05, i % 2 ? 0x9b6d45 : 0xae7c4d);
+      if (i % 3 === 0 || i === 9) {
+        for (const z of [3.2, 4.4]) {
+          voxel(x, GROUND + 0.72 + rise, z, 0.12, 0.9, 0.12, darkWood);
+          voxel(x, GROUND + 1.2 + rise, z, 0.18, 0.12, 0.18, 0xd1a365);
+        }
+      }
+    }
+    for (const z of [3.2,4.4]) {
+      for (let i = 0; i < 3; i++) {
+        voxel(1.65 + i * 1.17, GROUND + 1.05 + (i===1?.25:0), z, 1.25, 0.11, 0.11, 0x78543b);
+      }
+    }
+    // A tiny fence at the left edge.
+    for (let i = 0; i < 4; i++) {
+      const x = -5.8 + i * 0.85;
+      voxel(x, GROUND + 0.52, 3.25, 0.15, 1.04, 0.15, 0x806044);
+      voxel(x, GROUND + 1.08, 3.25, 0.23, 0.12, 0.23, 0xb18a59);
+    }
+    voxel(-4.52, GROUND + 0.68, 3.25, 2.7, 0.13, 0.13, 0x8f6a45);
+    voxel(-4.52, GROUND + 0.33, 3.25, 2.7, 0.13, 0.13, 0x8f6a45);
+
+    // Lantern posts and warm practical lights.
+    const lanternLights = [];
+    const haloSprites = [];
+    const glowTexture = (() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gradient.addColorStop(0, 'rgba(255,245,196,1)');
+      gradient.addColorStop(0.18, 'rgba(255,216,130,.75)');
+      gradient.addColorStop(0.55, 'rgba(255,179,83,.16)');
+      gradient.addColorStop(1, 'rgba(255,160,60,0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    })();
+    function addHalo(x, y, z, scale = 1.5) {
+      const material = new THREE.SpriteMaterial({ map: glowTexture, color: 0xffd28b, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending });
+      const sprite = new THREE.Sprite(material);
+      sprite.position.set(x, y, z);
+      sprite.scale.set(scale, scale, 1);
+      world.add(sprite);
+      haloSprites.push(sprite);
+    }
+    function lantern(x, z, height = 1.85) {
+      voxel(x, GROUND + height / 2, z, 0.14, height, 0.14, 0x5e4d3b);
+      voxel(x + 0.23, GROUND + height, z, 0.62, 0.13, 0.14, 0x5e4d3b);
+      voxel(x + 0.48, GROUND + height - 0.19, z, 0.07, 0.38, 0.07, 0x4b463a);
+      const lx = x + 0.48, ly = GROUND + height - 0.52;
+      voxel(lx, ly, z, 0.31, 0.42, 0.31, 0xffcb71, 'glow');
+      for (const dx of [-0.19,0.19]) for (const dz of [-0.19,0.19]) voxel(lx+dx,ly,z+dz,.055,.5,.055,0x4d493b);
+      voxel(lx, ly + 0.28, z, 0.5, 0.12, 0.5, 0x5b513e);
+      voxel(lx, ly - 0.27, z, 0.43, 0.1, 0.43, 0x5b513e);
+      const light = new THREE.PointLight(0xffb957, 0.3, 7, 2);
+      light.position.set(lx, ly, z);
+      world.add(light);
+      lanternLights.push(light);
+      addHalo(lx, ly, z, 1.55);
+    }
+    lantern(-3.7, 1.35, 1.9);
+    lantern(0.05, 4.35, 1.65);
+    lantern(5.0, 2.25, 1.85);
+    addHalo(-0.75, GROUND + 1.88, FRONT + 0.35, 2.2);
+    addHalo(0.55, GROUND + 1.88, -1.35, 2.0);
+
+    // Sagging fairy lights between the cottage and the old tree.
+    const fairyPoints = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const x = THREE.MathUtils.lerp(0.15, 3.15, t);
+      const y = THREE.MathUtils.lerp(6.6, 7.8, t) - Math.sin(t * Math.PI) * 1.05;
+      const z = THREE.MathUtils.lerp(0.25, -1.35, t);
+      fairyPoints.push(new THREE.Vector3(x,y,z));
+      if (i % 2 === 0) {
+        voxel(x, y - 0.11, z, 0.1, 0.16, 0.1, i % 4 ? 0xffd282 : 0xffedb0, 'glow');
+        if (i % 6 === 0) addHalo(x, y - 0.1, z, 0.65);
+      }
+    }
+    const fairyLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(fairyPoints),
+      new THREE.LineBasicMaterial({ color: 0x625445, transparent: true, opacity: 0.7 })
+    );
+    world.add(fairyLine);
+
+    // Mushrooms, wildflowers, grass, crystals and other small discoveries.
+    function mushroom(x, z, scale = 1, magical = false) {
+      voxel(x, GROUND + 0.22 * scale, z, 0.13*scale, 0.44*scale, 0.13*scale, 0xe4d4ae);
+      const kind = magical ? 'magic' : 'solid';
+      const color = magical ? 0x8de3cf : choose([0xc87564,0xd58a70,0xb6685e]);
+      voxel(x, GROUND + 0.48*scale, z, 0.48*scale, 0.16*scale, 0.48*scale, color, kind);
+      voxel(x, GROUND + 0.59*scale, z, 0.3*scale, 0.12*scale, 0.3*scale, magical ? 0xb2f1d9 : 0xde9a7d, kind);
+      if (!magical) voxel(x + 0.12*scale, GROUND + 0.67*scale, z + 0.05*scale, 0.07*scale, 0.04*scale, 0.07*scale, 0xffe4bb);
+    }
+    [[-4.5,2.15,.8,true],[-4.05,2.35,.55,true],[-4.75,2.65,.5,false],[4.9,-3.1,.8,false],[5.25,-2.75,.55,true],[1.0,-3.9,.65,false],[-.3,1.25,.45,true]].forEach(m => mushroom(...m));
+    const flowerColors = [0xf4d2b0,0xe7a7a0,0xc6b1d0,0xf0dd9b,0xe9c3cc];
+    for (let i = 0; i < 54; i++) {
+      const x = between(-6.2,6.0), z = between(-4.6,4.7);
+      if (isWater(Math.round(x),Math.round(z)) || (x > -4.6 && x < .7 && z > -3.5 && z < 1.2) || (x > 1 && z > 2.7)) continue;
+      const h = between(0.18,0.42);
+      voxel(x, GROUND + h/2, z, 0.055, h, 0.055, 0x53734f);
+      const color = choose(flowerColors);
+      voxel(x, GROUND + h, z, 0.24, 0.09, 0.1, color);
+      voxel(x, GROUND + h, z, 0.1, 0.09, 0.24, color);
+      voxel(x, GROUND + h + 0.035, z, 0.07, 0.07, 0.07, 0xe8bd66);
+    }
+    for (let i = 0; i < 95; i++) {
+      const x = between(-6.4,6.2), z = between(-4.8,4.9);
+      if (isWater(Math.round(x),Math.round(z)) || (x > -4.6 && x < .7 && z > -3.5 && z < 1.1)) continue;
+      const h = between(0.12,0.35);
+      voxel(x, GROUND + h/2, z, 0.065, h, 0.065, choose(grassColors), 'solid', 0, 0, between(-0.16,0.16));
+    }
+    function crystals(x, y, z, scale = 1) {
+      voxel(x, y + 0.35*scale, z, 0.25*scale, 0.8*scale, 0.25*scale, 0x8de0d1, 'magic', 0, 0.2, 0.18);
+      voxel(x + .28*scale, y + .2*scale, z + .08*scale, .2*scale, .52*scale, .2*scale, 0xa6c8df, 'magic', 0, -.2, -.28);
+      voxel(x - .24*scale, y + .13*scale, z - .06*scale, .18*scale, .4*scale, .18*scale, 0x86c9c6, 'magic', .1, 0, .25);
+      addHalo(x, y + .35*scale, z, 1.5*scale);
+    }
+    crystals(-5.8, 0.1, 3.0, 1.1);
+    crystals(5.7, -0.8, 1.0, .9);
+    crystals(-1.2, -4.7, 2.0, .85);
+    crystals(4.9, GROUND, -3.4, .55);
+    // Firewood stacked beside the cottage.
+    for (let row = 0; row < 3; row++) for (let i = 0; i < 3-row; i++) {
+      voxel(-4.65 - row*.05, GROUND + .14 + row*.24, -.2 + i*.3, .65, .21, .22, row%2 ? 0x745039 : 0x856043);
+      voxel(-4.98 - row*.05, GROUND + .14 + row*.24, -.2 + i*.3, .025, .15, .15, 0xc09766);
+    }
+
+    const solidMesh = buildBatch('solid', solidMaterial, true);
+    const glowMesh = buildBatch('glow', glowMaterial, false);
+    const magicMesh = buildBatch('magic', magicMaterial, false);
+
+    // Animated voxel water tiles.
+    const waterMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff, roughness: 0.2, metalness: 0.04,
+      transparent: true, opacity: 0.79, depthWrite: false,
+      emissive: 0x2d7f88, emissiveIntensity: 0.17
+    });
+    const waterMesh = new THREE.InstancedMesh(cubeGeometry, waterMaterial, waterCells.length);
+    waterMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    waterCells.forEach((cell,i) => waterMesh.setColorAt(i, tempColor.set(choose([0x62b7b4,0x75c7bf,0x5aa7aa,0x87cfc2]))));
+    waterMesh.receiveShadow = true;
+    waterMesh.renderOrder = 1;
+    world.add(waterMesh);
+
+    // Waterfall streams recycle their segments instead of allocating particles.
+    const fallData = [];
+    for (let col = 0; col < 5; col++) {
+      for (let row = 0; row < 17; row++) {
+        fallData.push({ x: 2.95 + col * .36, z: 5.42 + (col%2)*.05, offset: row * .57 + col*.16, width: between(.29,.38), phase: between(0,6.28) });
+      }
+    }
+    const fallMaterial = new THREE.MeshPhysicalMaterial({
+      color: 0x8fd7d2, roughness: .12, transparent: true, opacity: .69,
+      depthWrite: false, emissive: 0x398b99, emissiveIntensity: .25
+    });
+    const fallMesh = new THREE.InstancedMesh(cubeGeometry, fallMaterial, fallData.length);
+    fallMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    fallData.forEach((d,i) => fallMesh.setColorAt(i, tempColor.set(choose([0x83d1cd,0xa4e2d7,0x6dbdc2,0xc1ebe0]))));
+    fallMesh.renderOrder = 2;
+    world.add(fallMesh);
+    const foamData = Array.from({length: 20}, (_,i) => ({ x: 3.0 + (i%5)*.36, offset: (i/20)*9.3, phase: between(0,6.28) }));
+    const foamMaterial = new THREE.MeshBasicMaterial({ color: 0xe0fff2, transparent: true, opacity: .58, depthWrite: false });
+    const foamMesh = new THREE.InstancedMesh(cubeGeometry, foamMaterial, foamData.length);
+    foamMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    foamMesh.renderOrder = 3;
+    world.add(foamMesh);
+
+    // Moving highlights on the pond.
+    const glintData = waterCells.filter(() => random() < .62).map(cell => ({ x: cell.x + between(-.3,.3), z: cell.z + between(-.3,.3), phase: between(0,6.28) }));
+    const glintMaterial = new THREE.MeshBasicMaterial({ color: 0xe5fff1, transparent: true, opacity: .52, depthWrite: false });
+    const glintMesh = new THREE.InstancedMesh(cubeGeometry, glintMaterial, glintData.length);
+    glintMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    world.add(glintMesh);
+    const ripples = [];
+    [[2.0,2.2],[3.4,3.0],[3.6,4.8]].forEach(([x,z],i) => {
+      const points = [new THREE.Vector3(-.5,0,-.5),new THREE.Vector3(.5,0,-.5),new THREE.Vector3(.5,0,.5),new THREE.Vector3(-.5,0,.5),new THREE.Vector3(-.5,0,-.5)];
+      const material = new THREE.LineBasicMaterial({ color: 0xd9fff0, transparent: true, opacity: .4, depthWrite: false });
+      const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),material);
+      ring.position.set(x,2.245,z);
+      ring.userData.phase = i / 3;
+      world.add(ring);
+      ripples.push(ring);
+    });
+    const waterLight = new THREE.PointLight(0x6dd8cf, .45, 7, 2);
+    waterLight.position.set(3.6,1.8,5.4);
+    world.add(waterLight);
+
+    // Chimney smoke, soft falling leaves and blocky clouds are each one draw call.
+    const smokeData = Array.from({length: 11}, (_,i) => ({ phase: i/11, sway: between(0,6.28), size: between(.28,.48) }));
+    const smokeMaterial = new THREE.MeshStandardMaterial({ color: 0xe8e1cf, transparent: true, opacity: .22, roughness: 1, depthWrite: false });
+    const smokeMesh = new THREE.InstancedMesh(cubeGeometry, smokeMaterial, smokeData.length);
+    smokeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    world.add(smokeMesh);
+
+    const leafData = [];
+    const leafColors = [0xe5ad82,0xd89078,0xa6b56e,0xe5c77e,0x88a66c];
+    for (let i = 0; i < 76; i++) {
+      leafData.push({ x: between(-6.3,5.5), y: between(3.0,12), z: between(-4.2,4.0), speed: between(.22,.65), phase: between(0,6.28), spin: between(.5,1.7) });
+    }
+    const leafMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9 });
+    const leafMesh = new THREE.InstancedMesh(cubeGeometry, leafMaterial, leafData.length);
+    leafMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    leafData.forEach((d,i) => leafMesh.setColorAt(i,tempColor.set(choose(leafColors))));
+    world.add(leafMesh);
+
+    const mistData = Array.from({length: 18}, (_,i) => ({ phase:i/18, x:between(2.5,4.8), z:between(4.8,6.3), size:between(.25,.65), drift:between(-1,1) }));
+    const mistMaterial = new THREE.MeshBasicMaterial({ color: 0xd7f4e9, transparent: true, opacity: .2, depthWrite: false });
+    const mistMesh = new THREE.InstancedMesh(cubeGeometry, mistMaterial, mistData.length);
+    mistMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    world.add(mistMesh);
+
+    const cloudData = [];
+    const cloudCenters = [[-9,-3,-3],[9,-4,-4],[-7,-6,5],[7,-6.5,6],[0,-8,-2],[-13,1,-10],[12,3,-12]];
+    cloudCenters.forEach((center,ci) => {
+      const puffs = ci < 5 ? 6 : 4;
+      for (let j = 0; j < puffs; j++) cloudData.push({
+        cx:center[0], cy:center[1], cz:center[2],
+        x:between(-1.7,1.7), y:between(-.3,.45), z:between(-.8,.8),
+        sx:between(1.2,2.9), sy:between(.35,.75), sz:between(.9,1.8), phase:ci*.9
+      });
+    });
+    const cloudMaterial = new THREE.MeshStandardMaterial({ color: 0xf4f0db, transparent: true, opacity: .26, roughness: 1, depthWrite: false });
+    const cloudMesh = new THREE.InstancedMesh(cubeGeometry, cloudMaterial, cloudData.length);
+    cloudMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    cloudMesh.renderOrder = -1;
+    scene.add(cloudMesh);
+
+    // Fireflies use a locally generated radial sprite, never an external texture.
+    const fireflyCount = 64;
+    const fireflyBase = [];
+    const fireflyPositions = new Float32Array(fireflyCount * 3);
+    for (let i = 0; i < fireflyCount; i++) fireflyBase.push({ x:between(-6.5,6.5), y:between(2.8,9.5), z:between(-4.8,5), phase:between(0,6.28), speed:between(.35,.85) });
+    const fireflyGeometry = new THREE.BufferGeometry();
+    fireflyGeometry.setAttribute('position',new THREE.BufferAttribute(fireflyPositions,3));
+    const fireflyMaterial = new THREE.PointsMaterial({
+      color:0xffe4a0, size:.22, map:glowTexture, transparent:true, opacity:.58,
+      depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:true
+    });
+    const fireflies = new THREE.Points(fireflyGeometry,fireflyMaterial);
+    world.add(fireflies);
+
+    const starPositions = new Float32Array(330 * 3);
+    for (let i = 0; i < 330; i++) {
+      const theta = between(0,Math.PI*2), phi = Math.acos(between(-.55,1));
+      const r = between(58,85);
+      starPositions[i*3] = r*Math.sin(phi)*Math.cos(theta);
+      starPositions[i*3+1] = r*Math.cos(phi);
+      starPositions[i*3+2] = r*Math.sin(phi)*Math.sin(theta);
+    }
+    const starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position',new THREE.BufferAttribute(starPositions,3));
+    const starMaterial = new THREE.PointsMaterial({ color:0xf4e9c8,size:.24,transparent:true,opacity:0,depthWrite:false,fog:false,blending:THREE.AdditiveBlending });
+    const stars = new THREE.Points(starGeometry,starMaterial);
+    scene.add(stars);
+
+    // Small, dependency-free orbit controller with mouse, wheel and touch pinch.
+    function getHomeRadius() {
+      const width = window.innerWidth > 0 ? window.innerWidth : 1280;
+      const height = window.innerHeight > 0 ? window.innerHeight : 720;
+      return Math.max(42, 28 / (width / height));
+    }
+    let currentHomeRadius = getHomeRadius();
+    const orbit = { theta:.7, phi:1.04, radius:currentHomeRadius, desiredTheta:.7, desiredPhi:1.04, desiredRadius:currentHomeRadius, auto:false };
+    const target = new THREE.Vector3(0,0.8,0);
+    const pointers = new Map();
+    let lastX = 0, lastY = 0, pinchDistance = 0;
+    const canvas = renderer.domElement;
+    function stopAuto() {
+      orbit.auto = false;
+      document.getElementById('autoRotate').classList.remove('active');
+      document.getElementById('autoRotate').setAttribute('aria-pressed','false');
+    }
+    canvas.addEventListener('pointerdown', event => {
+      canvas.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      lastX = event.clientX; lastY = event.clientY;
+      if (pointers.size === 2) {
+        const p = [...pointers.values()];
+        pinchDistance = Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      }
+      stopAuto();
+    });
+    canvas.addEventListener('pointermove', event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId,{x:event.clientX,y:event.clientY});
+      if (pointers.size === 2) {
+        const p = [...pointers.values()];
+        const distance = Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+        if (pinchDistance > 0) orbit.desiredRadius = THREE.MathUtils.clamp(orbit.desiredRadius * pinchDistance / Math.max(distance,1),18,80);
+        pinchDistance = distance;
+      } else {
+        orbit.desiredTheta -= (event.clientX-lastX)*.0055;
+        orbit.desiredPhi = THREE.MathUtils.clamp(orbit.desiredPhi-(event.clientY-lastY)*.0045,.42,1.43);
+      }
+      lastX = event.clientX; lastY = event.clientY;
+    });
+    function releasePointer(event) {
+      pointers.delete(event.pointerId);
+      if (pointers.size === 1) {
+        const p = [...pointers.values()][0];
+        lastX=p.x; lastY=p.y;
+      }
+      pinchDistance=0;
+    }
+    canvas.addEventListener('pointerup',releasePointer);
+    canvas.addEventListener('pointercancel',releasePointer);
+    canvas.addEventListener('wheel', event => {
+      event.preventDefault();
+      orbit.desiredRadius = THREE.MathUtils.clamp(orbit.desiredRadius*Math.exp(event.deltaY*.001),18,80);
+    },{passive:false});
+    canvas.addEventListener('dblclick',resetView);
+    function resetView() {
+      orbit.desiredTheta=.7; orbit.desiredPhi=1.04; orbit.desiredRadius=currentHomeRadius;
+      showToast('回到最初的那片森林');
+    }
+    function zoom(factor) { orbit.desiredRadius=THREE.MathUtils.clamp(orbit.desiredRadius*factor,18,80); }
+    document.getElementById('zoomIn').addEventListener('click',()=>zoom(.86));
+    document.getElementById('zoomOut').addEventListener('click',()=>zoom(1.16));
+    document.getElementById('resetView').addEventListener('click',resetView);
+    document.getElementById('autoRotate').addEventListener('click',event => {
+      orbit.auto=!orbit.auto;
+      event.currentTarget.classList.toggle('active',orbit.auto);
+      event.currentTarget.setAttribute('aria-pressed',String(orbit.auto));
+      showToast(orbit.auto?'让目光随森林慢慢旅行':'已停下环绕');
+    });
+
+    let toastTimer;
+    function showToast(message) {
+      const toast=document.getElementById('toast');
+      toast.textContent=message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer=setTimeout(()=>toast.classList.remove('show'),1800);
+    }
+
+    let nightTarget = 0, nightMix = 0;
+    const daySky = new THREE.Color(0xffedcf), nightSky = new THREE.Color(0x8195c1);
+    const dayGround = new THREE.Color(0x51645a), nightGround = new THREE.Color(0x233f42);
+    const daySun = new THREE.Color(0xffdfac), nightSun = new THREE.Color(0xb7caff);
+    const dayFill = new THREE.Color(0xb9d9cc), nightFill = new THREE.Color(0x6b9ea5);
+    const dayFog = new THREE.Color(0xeadfc8), nightFog = new THREE.Color(0x1c3446);
+    const dayCloud = new THREE.Color(0xf4f0db), nightCloud = new THREE.Color(0x91aebd);
+    const daySmoke = new THREE.Color(0xe8e1cf), nightSmoke = new THREE.Color(0x9aabb3);
+    const themeToggle = document.getElementById('themeToggle');
+    function setNight(night) {
+      nightTarget=night?1:0;
+      document.body.classList.toggle('night',night);
+      themeToggle.setAttribute('aria-pressed',String(night));
+      themeToggle.setAttribute('aria-label',night?'切换到白昼':'切换到夜晚');
+      document.getElementById('themeLabel').textContent=night?'白昼模式':'夜晚模式';
+      document.getElementById('statusText').textContent=night?'月色很轻 · 灯火醒着':'微风正好 · 森林醒着';
+      document.getElementById('themeIcon').innerHTML=night
+        ? '<path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="m17 4 .4 1.2 1.2.4-1.2.4-.4 1.2-.4-1.2-1.2-.4 1.2-.4L17 4Z" fill="currentColor"/>'
+        : '<circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="1.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>';
+      document.querySelector('meta[name="theme-color"]').setAttribute('content',night?'#17283d':'#eee8d2');
+    }
+    themeToggle.addEventListener('click',()=>setNight(nightTarget===0));
+    window.addEventListener('keydown',event => {
+      if (event.key.toLowerCase()==='d') setNight(nightTarget===0);
+      if (event.key.toLowerCase()==='r') resetView();
+      if (event.key==='+' || event.key==='=') zoom(.88);
+      if (event.key==='-') zoom(1.14);
+      if (event.key==='ArrowLeft') orbit.desiredTheta+=.12;
+      if (event.key==='ArrowRight') orbit.desiredTheta-=.12;
+      if (event.key==='ArrowUp') orbit.desiredPhi=Math.max(.42,orbit.desiredPhi-.08);
+      if (event.key==='ArrowDown') orbit.desiredPhi=Math.min(1.43,orbit.desiredPhi+.08);
+    });
+
+    function updateCamera(dt) {
+      if (orbit.auto && !reducedMotion) orbit.desiredTheta+=dt*.075;
+      const smoothing=1-Math.exp(-dt*8);
+      orbit.theta=THREE.MathUtils.lerp(orbit.theta,orbit.desiredTheta,smoothing);
+      orbit.phi=THREE.MathUtils.lerp(orbit.phi,orbit.desiredPhi,smoothing);
+      orbit.radius=THREE.MathUtils.lerp(orbit.radius,orbit.desiredRadius,smoothing);
+      const sinPhi=Math.sin(orbit.phi);
+      camera.position.set(
+        target.x+orbit.radius*sinPhi*Math.sin(orbit.theta),
+        target.y+orbit.radius*Math.cos(orbit.phi),
+        target.z+orbit.radius*sinPhi*Math.cos(orbit.theta)
+      );
+      camera.lookAt(target);
+    }
+
+    function updateWater(t) {
+      waterCells.forEach((d,i) => {
+        const wave=Math.sin(t*1.7+d.x*1.2+d.z*.75+d.phase)*.026;
+        dummy.position.set(d.x,d.y+wave,d.z);
+        dummy.rotation.set(0,0,0);
+        dummy.scale.set(.975,.15+wave*.35,.975);
+        dummy.updateMatrix(); waterMesh.setMatrixAt(i,dummy.matrix);
+      });
+      waterMesh.instanceMatrix.needsUpdate=true;
+      fallData.forEach((d,i) => {
+        const travel=(t*2.6+d.offset)%9.35;
+        const fade=Math.min(1,(9.35-travel)/1.15);
+        dummy.position.set(d.x+Math.sin(t*2+d.phase)*.035,2.21-travel,d.z+Math.sin(t*1.4+d.phase)*.035);
+        dummy.rotation.set(0,0,0);
+        dummy.scale.set(d.width*Math.max(.08,fade),.64,d.width*.85*Math.max(.08,fade));
+        dummy.updateMatrix(); fallMesh.setMatrixAt(i,dummy.matrix);
+      });
+      fallMesh.instanceMatrix.needsUpdate=true;
+      foamData.forEach((d,i) => {
+        const travel=(t*3.25+d.offset)%9.25;
+        const fade=Math.max(.05,Math.min(1,(9.25-travel)/1.3));
+        dummy.position.set(d.x+Math.sin(t*2.8+d.phase)*.09,2.15-travel,5.62);
+        dummy.rotation.set(0,t+d.phase,0);
+        dummy.scale.set(.1*fade,.4*fade,.055*fade);
+        dummy.updateMatrix(); foamMesh.setMatrixAt(i,dummy.matrix);
+      });
+      foamMesh.instanceMatrix.needsUpdate=true;
+      glintData.forEach((d,i) => {
+        const pulse=Math.max(0,Math.sin(t*1.5+d.phase));
+        dummy.position.set(d.x+Math.sin(t*.35+d.phase)*.18,2.235,d.z);
+        dummy.rotation.set(0,0,0);
+        dummy.scale.set(.08+pulse*.4,.018,.055);
+        dummy.updateMatrix(); glintMesh.setMatrixAt(i,dummy.matrix);
+      });
+      glintMesh.instanceMatrix.needsUpdate=true;
+      ripples.forEach(ring => {
+        const phase=(t*.28+ring.userData.phase)%1;
+        ring.scale.setScalar(.25+phase*1.75);
+        ring.material.opacity=(1-phase)*.42;
+      });
+    }
+
+    function updateParticles(t,dt) {
+      smokeData.forEach((d,i) => {
+        const p=(t*.095+d.phase)%1;
+        const fade=Math.max(.02,1-p);
+        dummy.position.set(-3.1+p*.85+Math.sin(t*.55+d.sway)*.18,9.06+p*3.2,-2.05+Math.cos(t*.45+d.sway)*.16);
+        dummy.rotation.set(p*.7,p*1.2+d.sway,p*.4);
+        const size=(d.size+p*.62)*fade;
+        dummy.scale.set(size*1.15,size,size);
+        dummy.updateMatrix(); smokeMesh.setMatrixAt(i,dummy.matrix);
+      });
+      smokeMesh.instanceMatrix.needsUpdate=true;
+      leafData.forEach((d,i) => {
+        d.y-=dt*d.speed*(reducedMotion?.25:1);
+        if (d.y<GROUND+.12) { d.y=between(8,12); d.x=between(-6.3,5.5); d.z=between(-4.2,4); }
+        dummy.position.set(d.x+Math.sin(t*.7+d.phase)*.52,d.y,d.z+Math.cos(t*.5+d.phase)*.35);
+        dummy.rotation.set(t*d.spin+d.phase,t*.7+d.phase,Math.sin(t+d.phase)*.6);
+        dummy.scale.set(.14,.035,.21);
+        dummy.updateMatrix(); leafMesh.setMatrixAt(i,dummy.matrix);
+      });
+      leafMesh.instanceMatrix.needsUpdate=true;
+      mistData.forEach((d,i) => {
+        const p=(t*.22+d.phase)%1;
+        const fade=Math.max(.02,1-p);
+        dummy.position.set(d.x+d.drift*p, -6.9+p*1.25,d.z+p*.6);
+        dummy.rotation.set(p,d.phase*6.28,p*.5);
+        dummy.scale.setScalar((d.size+p*.55)*fade);
+        dummy.updateMatrix(); mistMesh.setMatrixAt(i,dummy.matrix);
+      });
+      mistMesh.instanceMatrix.needsUpdate=true;
+      fireflyBase.forEach((d,i) => {
+        fireflyPositions[i*3]=d.x+Math.sin(t*d.speed+d.phase)*.55;
+        fireflyPositions[i*3+1]=d.y+Math.sin(t*d.speed*.7+d.phase*1.3)*.35;
+        fireflyPositions[i*3+2]=d.z+Math.cos(t*d.speed*.8+d.phase)*.5;
+      });
+      fireflyGeometry.attributes.position.needsUpdate=true;
+      cloudData.forEach((d,i) => {
+        dummy.position.set(d.cx+d.x+Math.sin(t*.07+d.phase)*1.1,d.cy+d.y+Math.sin(t*.18+d.phase)*.13,d.cz+d.z);
+        dummy.rotation.set(0,0,0);
+        dummy.scale.set(d.sx,d.sy,d.sz);
+        dummy.updateMatrix(); cloudMesh.setMatrixAt(i,dummy.matrix);
+      });
+      cloudMesh.instanceMatrix.needsUpdate=true;
+    }
+
+    function updateLighting(dt) {
+      nightMix=THREE.MathUtils.damp(nightMix,nightTarget,3.5,dt);
+      hemi.color.lerpColors(daySky,nightSky,nightMix);
+      hemi.groundColor.lerpColors(dayGround,nightGround,nightMix);
+      hemi.intensity=THREE.MathUtils.lerp(1.65,.72,nightMix);
+      sun.color.lerpColors(daySun,nightSun,nightMix);
+      sun.intensity=THREE.MathUtils.lerp(3.25,1.35,nightMix);
+      sun.position.x=THREE.MathUtils.lerp(-10,8,nightMix);
+      sun.position.z=THREE.MathUtils.lerp(13,-9,nightMix);
+      fill.color.lerpColors(dayFill,nightFill,nightMix);
+      fill.intensity=THREE.MathUtils.lerp(1.05,.75,nightMix);
+      scene.fog.color.lerpColors(dayFog,nightFog,nightMix);
+      renderer.toneMappingExposure=THREE.MathUtils.lerp(1.12,.94,nightMix);
+      glowMaterial.emissiveIntensity=THREE.MathUtils.lerp(.72,2.25,nightMix);
+      magicMaterial.emissiveIntensity=THREE.MathUtils.lerp(.75,1.65,nightMix);
+      lanternLights.forEach((light,i) => light.intensity=THREE.MathUtils.lerp(.25,10.5,nightMix)*(1+Math.sin(performance.now()*.003+i*2)*.035));
+      haloSprites.forEach(sprite => sprite.material.opacity=THREE.MathUtils.lerp(.12,.48,nightMix));
+      waterLight.intensity=THREE.MathUtils.lerp(.35,3.2,nightMix);
+      fireflyMaterial.opacity=THREE.MathUtils.lerp(.48,1.0,nightMix);
+      starMaterial.opacity=nightMix*.88;
+      cloudMaterial.color.lerpColors(dayCloud,nightCloud,nightMix);
+      cloudMaterial.opacity=THREE.MathUtils.lerp(.26,.17,nightMix);
+      smokeMaterial.color.lerpColors(daySmoke,nightSmoke,nightMix);
+      stars.rotation.y+=dt*.002;
+    }
+
+    window.addEventListener('resize',() => {
+      const nextHomeRadius=getHomeRadius();
+      const radiusScale=nextHomeRadius/currentHomeRadius;
+      orbit.radius*=radiusScale;
+      orbit.desiredRadius*=radiusScale;
+      currentHomeRadius=nextHomeRadius;
+      camera.aspect=innerWidth/innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+      renderer.setSize(innerWidth,innerHeight);
+    });
+    canvas.addEventListener('webglcontextlost',event => {
+      event.preventDefault();
+      showToast('图形上下文暂时丢失，正在等待恢复…');
+    });
+    canvas.addEventListener('webglcontextrestored',() => showToast('森林已恢复'));
+
+    const clock = new THREE.Clock();
+    let elapsed = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt=Math.min(clock.getDelta(),.05);
+      elapsed+=dt;
+      updateCamera(dt);
+      updateLighting(dt);
+      updateWater(elapsed);
+      updateParticles(elapsed,dt);
+      world.position.y=Math.sin(elapsed*.52)*.075;
+      renderer.render(scene,camera);
+    }
+    updateCamera(1);
+    updateWater(0);
+    updateParticles(0,0);
+    renderer.render(scene,camera);
+    window.__forestReady=true;
+    loader.classList.add('hidden');
+    animate();
+
+    // Read-only diagnostics are handy when checking draw calls and interactions.
+    window.forestScene = {
+      setNight,
+      resetView,
+      getStats: () => ({
+        solidVoxels:batches.solid.length,
+        glowingVoxels:batches.glow.length+batches.magic.length,
+        waterTiles:waterCells.length,
+        drawCalls:renderer.info.render.calls,
+        triangles:renderer.info.render.triangles,
+        night:nightTarget===1,
+        cameraRadius:orbit.radius,
+        cameraTheta:orbit.theta,
+        cameraPhi:orbit.phi,
+        waterPhase:(elapsed*2.6)%9.35,
+        autoRotate:orbit.auto
+      })
+    };
+  </script>
+  <script>
+    window.addEventListener('error', function (event) {
+      if (!window.__forestReady) {
+        var text = document.getElementById('loaderText');
+        if (text) text.textContent = '森林暂时没有醒来，请检查网络与浏览器 WebGL 支持后刷新。';
+      }
+    });
+    setTimeout(function () {
+      if (!window.__forestReady) {
+        var text = document.getElementById('loaderText');
+        if (text) text.textContent = '加载时间较长，请确认可以访问 Three.js CDN，然后刷新页面。';
+      }
+    }, 18000);
+  </script>
+</body>
+</html>

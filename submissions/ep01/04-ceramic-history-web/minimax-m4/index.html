@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F1E7">
+<title>古今陶瓷艺术｜从彩陶、青瓷到青花，再到潮玩与当代</title>
+<meta name="description" content="古今陶瓷艺术宣传页：交互时间轴串起彩陶、青瓷、青花到粉彩的八个节点；现代陶瓷展区呈现二次元陶瓷、潮玩文创与当代艺术瓷。全部器型插画与纹样由 SVG / CSS / Canvas 实时绘制。">
+<style>
+/* =========================================================
+   古今陶瓷艺术 · 样式
+   设计语言：传统留白（宣纸、墨、竖排、印章）
+            × 现代撞色（色块、粗描边、半调网点、贴纸）
+   ========================================================= */
+
+/* ---------- 1. 变量与基础 ---------- */
+:root{
+  --paper:#F6F1E7; --paper-2:#EFE8DA; --paper-3:#E5DCCB;
+  --ink:#191715; --ink-2:#3B3733; --ink-3:#6E675F;
+  --line:rgba(25,23,21,.14);
+  --cobalt:#1B3A9B; --cobalt-2:#2E56D6; --cobalt-deep:#0F2466;
+  --cinnabar:#D5342B; --celadon:#8FBFAE; --sky:#A9CFD3; --amber:#E9C46A; --clay:#C9713F;
+  --pink:#FF3D8B; --orange:#FF5A1F; --lemon:#FFD23F; --mint:#00C2A8; --violet:#6C46E0;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --gutter:clamp(20px,5vw,72px);
+  --nav-h:64px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.75;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  overflow-x:clip;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+img,svg,canvas{display:block;max-width:100%}
+button{font:inherit;color:inherit}
+a{color:inherit}
+ul,ol{margin:0;padding:0;list-style:none}
+dl,dd,figure,blockquote{margin:0}
+h1,h2,h3,h4,p{margin:0}
+h1,h2,h3,h4{font-family:var(--serif);font-weight:700;line-height:1.15;letter-spacing:.02em}
+::selection{background:var(--cobalt);color:#fff}
+:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;z-index:200;padding:10px 16px;background:var(--ink);color:var(--paper)}
+.skip:focus{left:12px;top:12px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.kicker{display:inline-flex;align-items:center;gap:.9em;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-3)}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor;flex:none}
+.hint{font-size:13px;color:var(--ink-3);letter-spacing:.06em}
+
+/* ---------- 2. 滚动入场 ---------- */
+[data-reveal]{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+[data-reveal].is-in{opacity:1;transform:none}
+
+/* ---------- 3. 导航 ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 var(--gutter);background:rgba(246,241,231,.84);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid rgba(25,23,21,.08);transition:transform .45s var(--ease)}
+.nav.is-up{transform:translateY(-104%)}
+.brand{display:inline-flex;align-items:center;gap:12px;text-decoration:none;font-family:var(--serif);font-weight:700;letter-spacing:.16em;font-size:17px}
+.seal{display:grid;place-items:center;width:34px;height:34px;background:var(--cinnabar);color:#fff8ec;font-family:var(--serif);font-size:20px;font-weight:700;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.34);transition:transform .5s var(--ease),border-radius .5s var(--ease)}
+.brand:hover .seal{transform:rotate(-8deg) scale(1.08);border-radius:50%}
+.nav-menu{display:flex;align-items:center;gap:clamp(16px,2.4vw,38px)}
+.nav-menu a{position:relative;text-decoration:none;font-size:14px;letter-spacing:.18em;color:var(--ink-2);padding:6px 0}
+.nav-menu a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--cinnabar);transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
+.nav-menu a:hover::after,.nav-menu a.is-active::after{transform:scaleX(1);transform-origin:left}
+.nav-menu a.is-active{color:var(--ink)}
+.nav-toggle{display:none;width:40px;height:40px;border:0;background:none;cursor:pointer;padding:0;position:relative}
+.nav-toggle i{position:absolute;left:8px;right:8px;height:2px;background:var(--ink);transition:transform .35s var(--ease)}
+.nav-toggle i:nth-child(1){top:14px}
+.nav-toggle i:nth-child(2){top:24px}
+.nav-toggle[aria-expanded="true"] i:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.nav-toggle[aria-expanded="true"] i:nth-child(2){transform:translateY(-5px) rotate(-45deg)}
+
+/* 窑温计：把滚动进度翻译成窑温 */
+.kiln-meter{position:fixed;right:16px;top:50%;transform:translateY(-50%);z-index:70;display:grid;justify-items:center;gap:10px;pointer-events:none}
+.kiln-tube{position:relative;width:6px;height:132px;border-radius:99px;background:rgba(25,23,21,.12);overflow:hidden}
+.kiln-tube i{position:absolute;inset:0;transform-origin:bottom;transform:scaleY(0);background:linear-gradient(to top,#8FBFAE,#1B3A9B 55%,#D5342B 82%,#FF5A1F)}
+.kiln-meter b{writing-mode:vertical-rl;font-family:var(--serif);font-size:12px;letter-spacing:.12em;color:var(--ink)}
+
+/* ---------- 4. 按钮 ---------- */
+.btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:.6em;padding:.82em 1.7em;border:1.5px solid var(--ink);border-radius:999px;font-size:15px;font-weight:600;letter-spacing:.12em;text-decoration:none;cursor:pointer;overflow:hidden;background:transparent;transition:color .35s var(--ease),transform .25s var(--ease),box-shadow .3s var(--ease)}
+.btn::before{content:"";position:absolute;inset:-1px;background:var(--ink);transform:translateY(102%);transition:transform .45s var(--ease);z-index:-1}
+.btn:hover,.btn:focus-visible{color:var(--paper)}
+.btn:hover::before,.btn:focus-visible::before{transform:translateY(0)}
+.btn:active{transform:scale(.97)}
+.btn-ink{background:var(--ink);color:var(--paper)}
+.btn-ink::before{background:var(--cinnabar)}
+.btn-lemon{background:var(--lemon);color:var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+.btn-lemon::before{background:var(--pink)}
+.btn-lemon:hover,.btn-lemon:focus-visible{color:#fff}
+
+/* ---------- 5. 首屏 ---------- */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:calc(var(--nav-h) + 36px) var(--gutter) 84px;overflow:clip;isolation:isolate}
+.hero-bg{position:absolute;inset:0;z-index:-1}
+#inkCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-sun{position:absolute;right:6%;top:12%;width:min(46vw,620px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 36%,#fff 0,rgba(169,207,211,.55) 52%,rgba(169,207,211,0) 72%);will-change:transform}
+.shard{position:absolute;width:clamp(26px,4.4vw,68px);height:auto;will-change:transform;filter:drop-shadow(0 10px 16px rgba(25,23,21,.18));transform:translate3d(0,0,0) rotate(var(--rot,0deg))}
+.hero-inner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,5vw,80px);align-items:center;width:100%;max-width:1400px;margin:0 auto}
+.hero-title{position:relative;max-width:660px}
+.hero-title h1{font-size:clamp(64px,10.4vw,168px);line-height:.98;letter-spacing:.04em;margin:.2em 0 .24em;font-weight:900}
+.hero-title h1 span{display:block}
+.hero-title h1 .c2{color:var(--cobalt);display:inline-block;position:relative}
+.hero-seal{position:absolute;left:100%;bottom:.06em;margin-left:12px;writing-mode:vertical-rl;text-orientation:upright;font-family:var(--serif);font-size:clamp(10px,1vw,13px);letter-spacing:.34em;line-height:1;padding:9px 6px 7px;background:var(--cinnabar);color:#fff8ec;border-radius:4px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.28)}
+.lede{font-size:clamp(16px,1.35vw,21px);color:var(--ink-2);max-width:30em}
+.hero-cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.hero-stage{position:relative;isolation:isolate;display:grid;justify-items:center;gap:14px}
+.hero-fire{position:absolute;left:6%;right:6%;top:2%;bottom:14%;z-index:-1;border-radius:50%;background:radial-gradient(circle,rgba(255,90,31,.6),rgba(255,210,63,.28) 45%,rgba(255,90,31,0) 70%);opacity:0;filter:blur(20px);transition:opacity .35s linear;pointer-events:none}
+#heroVessel{width:min(100%,540px);height:auto;aspect-ratio:124/140;overflow:visible}
+.kiln-ctrl{width:min(100%,460px);padding:16px 18px 14px;border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.kiln-ctrl .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.22em;color:var(--ink-3)}
+.kiln-ctrl output{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--cinnabar);letter-spacing:0;font-variant-numeric:tabular-nums;line-height:1}
+.kiln-ctrl output small{font-size:.55em;margin-left:3px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;margin:4px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#D2C1A6,#E6C4A8 30%,#C2D6CB 58%,#F6F6EF 80%,#1B3A9B)}
+input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#D2C1A6,#E6C4A8 30%,#C2D6CB 58%,#F6F6EF 80%,#1B3A9B)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 2px 8px rgba(25,23,21,.35);transition:transform .2s}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--ink);border:3px solid var(--paper);box-shadow:0 2px 8px rgba(25,23,21,.35)}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.18)}
+.kiln-stages{display:flex;gap:8px;margin-top:4px}
+.kiln-stages button{flex:1;border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 4px;font-size:12px;letter-spacing:.1em;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
+.kiln-stages button:hover,.kiln-stages button.is-on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kiln-note{font-size:13px;color:var(--ink-2);margin-top:8px;min-height:1.75em}
+.scroll-cue{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:grid;justify-items:center;gap:8px;font-size:11px;letter-spacing:.34em;color:var(--ink-3);text-decoration:none}
+.scroll-cue i{width:1px;height:44px;background:linear-gradient(var(--ink-3),transparent);transform-origin:top;animation:cue 2.2s var(--ease) infinite}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(0);transform-origin:bottom}}
+
+/* ---------- 6. 器物 SVG 通用 ---------- */
+.vessel{--pc1:#1B3A9B;--pf1:rgba(27,58,155,.18);overflow:visible}
+.vessel text{font-family:var(--serif)}
+.p-l1{stroke:var(--pc1);fill:none}
+.p-l2{stroke:var(--pc2);fill:none}
+.p-d1{fill:var(--pc1);stroke:none}
+.p-d2{fill:var(--pc2);stroke:none}
+.p-f1{fill:var(--pf1);stroke:var(--pc1)}
+.p-f2{fill:var(--pf2);stroke:var(--pc2)}
+
+/* ---------- 7. 引言（留白） ---------- */
+.intro{position:relative;padding:clamp(80px,12vw,180px) var(--gutter) clamp(64px,9vw,130px);overflow:clip}
+.intro-watermark{position:absolute;right:-5%;top:4%;font-family:var(--serif);font-weight:900;font-size:clamp(260px,44vw,680px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(27,58,155,.17);pointer-events:none;user-select:none;will-change:transform}
+.intro-inner{position:relative;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,6vw,96px);align-items:start}
+.intro h2{font-size:clamp(36px,5.2vw,76px);line-height:1.2;margin:.45em 0 .5em}
+.intro p{font-size:clamp(16px,1.2vw,19px);color:var(--ink-2);max-width:36em}
+.intro p + p{margin-top:1.2em}
+.quote{writing-mode:vertical-rl;text-orientation:upright;font-family:var(--serif);font-size:clamp(24px,3vw,44px);letter-spacing:.34em;line-height:1.5;display:flex;gap:.7em;align-items:flex-start;padding-top:.2em}
+.quote small{font-family:var(--sans);font-size:.36em;letter-spacing:.3em;color:var(--ink-3);padding-top:.8em}
+.stats{position:relative;max-width:1280px;margin:clamp(48px,8vw,110px) auto 0;padding-top:28px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,48px)}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(36px,5.4vw,80px);line-height:1;color:var(--cobalt);font-weight:700}
+.stat b small{font-size:.34em;margin-left:.25em;color:var(--ink-3);font-weight:400}
+.stat dd{margin-top:12px;font-size:14px;letter-spacing:.16em;color:var(--ink-2)}
+
+/* ---------- 8. 窑口走马灯（横向视差） ---------- */
+.marquee{position:relative;overflow:hidden;padding:22px 0;background:var(--cobalt-deep);color:#F6F1E7}
+.marquee + .marquee{background:var(--cinnabar);color:#FFF8EC}
+.marquee-row{display:flex;gap:clamp(22px,4vw,56px);white-space:nowrap;font-family:var(--serif);font-size:clamp(28px,4.4vw,62px);letter-spacing:.16em;line-height:1.3;will-change:transform;padding-left:var(--gutter)}
+.marquee-row span{display:inline-flex;align-items:center;gap:clamp(22px,4vw,56px)}
+.marquee-row span::after{content:"";width:.42em;height:.42em;border-radius:50%;border:2px solid currentColor;opacity:.6}
+
+/* ---------- 9. 发展史（滚动钉住 + 器型变形） ---------- */
+.history{position:relative}
+.history-track{position:relative;height:calc(100vh + 7 * 85vh)}
+.history-pin{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;padding:calc(var(--nav-h) + 14px) var(--gutter) 18px;overflow:clip}
+.hist-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.hist-head .left{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 18px}
+.hist-head h2{font-size:clamp(22px,2.6vw,38px);letter-spacing:.16em}
+.hist-head p{font-size:13px;letter-spacing:.1em;color:var(--ink-3)}
+.hist-ctrl{display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:15px;letter-spacing:.1em}
+.hist-ctrl button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;cursor:pointer;display:grid;place-items:center;line-height:1;transition:background-color .3s,color .3s,transform .2s}
+.hist-ctrl button:hover{background:var(--ink);color:var(--paper)}
+.hist-ctrl button:active{transform:scale(.92)}
+.hist-ctrl button:disabled{opacity:.28;cursor:default;background:transparent;color:inherit}
+.hist-main{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(24px,5vw,80px);align-items:center;min-height:0}
+.hist-stage{position:relative;width:min(100%,540px);aspect-ratio:1.05/1;max-height:min(56vh,520px);justify-self:end}
+.era-card{position:absolute;inset:0;border-radius:30px;background:var(--era-bg,#2A2320);overflow:hidden;transition:background-color .7s ease}
+.era-card::before{content:attr(data-no);position:absolute;left:-3%;top:-9%;font-family:var(--serif);font-weight:900;font-size:clamp(120px,19vw,250px);line-height:1;color:rgba(var(--era-fg,255,255,255),.15)}
+.era-card::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 36%,rgba(255,255,255,.2),transparent 60%)}
+#eraVessel{position:relative;z-index:1;width:100%;height:100%;padding:5% 11% 9%}
+.era-vessel{position:absolute;z-index:2;left:0;right:0;bottom:16px;text-align:center;font-size:12px;letter-spacing:.3em;color:rgba(var(--era-fg,255,255,255),.8)}
+.hist-stage.swap .era-card{animation:cardIn .8s var(--ease)}
+@keyframes cardIn{from{transform:scale(1.045) rotate(-.7deg)}to{transform:none}}
+.hist-info{max-width:640px}
+.era-kicker{display:flex;align-items:baseline;gap:16px;font-size:13px;letter-spacing:.2em;color:var(--ink-3)}
+.era-kicker b{font-family:var(--serif);font-size:clamp(40px,5vw,72px);line-height:1;color:var(--cinnabar);letter-spacing:0}
+.era-name{font-size:clamp(44px,6.4vw,92px);line-height:1.02;margin:.06em 0 .04em}
+.era-sub{font-family:var(--serif);font-size:clamp(16px,1.4vw,22px);color:var(--cobalt);letter-spacing:.1em}
+.era-desc{margin-top:18px;font-size:clamp(15px,1.1vw,18px);color:var(--ink-2);max-width:42em}
+.era-facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:10px 34px;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.era-facts dt{font-size:12px;letter-spacing:.22em;color:var(--ink-3)}
+.era-facts dd{margin-top:2px;font-family:var(--serif);font-size:16px}
+.hist-info.swap > *{animation:eraIn .65s var(--ease) both}
+.hist-info.swap > *:nth-child(2){animation-delay:.05s}
+.hist-info.swap > *:nth-child(3){animation-delay:.1s}
+.hist-info.swap > *:nth-child(4){animation-delay:.15s}
+@keyframes eraIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hist-rail{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));padding-top:22px}
+.rail-line{position:absolute;left:6.25%;right:6.25%;top:30px;height:2px;background:rgba(25,23,21,.16);border-radius:2px;overflow:hidden}
+.rail-line i{display:block;height:100%;width:0;background:var(--cinnabar)}
+.rail-node{-webkit-appearance:none;appearance:none;border:0;background:none;padding:0;cursor:pointer;display:grid;justify-items:center;gap:6px;position:relative;color:var(--ink-3);transition:color .3s}
+.rail-node .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink-3);background:var(--paper);transition:transform .35s var(--ease),background-color .3s,border-color .3s}
+.rail-node:hover .dot{transform:scale(1.22);border-color:var(--ink)}
+.rail-node.is-past .dot{background:var(--ink);border-color:var(--ink)}
+.rail-node[aria-selected="true"]{color:var(--ink)}
+.rail-node[aria-selected="true"] .dot{background:var(--cinnabar);border-color:var(--cinnabar);transform:scale(1.42)}
+.rail-node .lbl{font-family:var(--serif);font-size:clamp(13px,1.2vw,17px);letter-spacing:.1em}
+.rail-node .yr{font-size:11px;letter-spacing:.06em;opacity:.75}
+.noscript{display:none;max-width:900px;margin:0 auto;padding:20px var(--gutter) 90px}
+.noscript h3{font-size:28px;margin-bottom:20px}
+.noscript ol{display:grid;gap:20px}
+.noscript li{padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--ink-2)}
+.noscript li b{font-family:var(--serif);font-size:20px;color:var(--ink)}
+.noscript p{margin-top:24px;color:var(--ink-3);font-size:14px}
+.no-js [data-reveal]{opacity:1;transform:none}
+.no-js .history-pin{display:none}
+.no-js .noscript{display:block}
+
+/* ---------- 10. 纹样卡 ---------- */
+.patterns{padding:clamp(80px,11vw,160px) var(--gutter)}
+.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:start;max-width:1400px;margin:0 auto clamp(40px,5vw,64px)}
+.sec-head .vt{writing-mode:vertical-rl;text-orientation:upright;font-size:clamp(36px,4.8vw,68px);letter-spacing:.16em;line-height:1.1;padding-left:.45em;border-left:1px solid var(--line)}
+.sec-head .head-copy{max-width:56ch;padding-top:.4em}
+.sec-head .head-copy > p + p{margin-top:14px;font-size:clamp(15px,1.15vw,18px);color:var(--ink-2)}
+.pat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,26px);max-width:1180px;margin:0 auto}
+.pat-card{--pc1:#191715;--pc2:#8A7F72;--pf1:transparent;--pf2:transparent;--pbg:#FBF8F1;position:relative;aspect-ratio:4/5;border-radius:22px;border:1.5px solid var(--line);background:var(--paper-2);overflow:hidden;cursor:pointer;padding:0;text-align:left;transition:transform .55s var(--ease),box-shadow .55s var(--ease),border-color .3s}
+.pat-card:hover{transform:translateY(-8px) rotate(-.5deg);box-shadow:0 30px 60px -32px rgba(25,23,21,.45);border-color:var(--ink)}
+.pat-card.is-glazed{--pc1:#1B3A9B;--pc2:#D5342B;--pf1:rgba(27,58,155,.26);--pf2:rgba(213,52,43,.3);--pbg:#EFF3FB}
+.pat-card svg{position:absolute;left:0;right:0;top:0;width:100%;height:72%}
+.pat-bg{fill:var(--pbg);transition:fill .5s}
+.pat-art{transition:transform .7s var(--ease);transform-origin:50% 42%}
+.pat-card:hover .pat-art{transform:scale(1.07)}
+.pat-meta{position:absolute;left:0;right:0;bottom:0;padding:40px 20px 18px;background:linear-gradient(to top,var(--paper-2) 38%,rgba(239,232,218,0));display:grid;gap:2px}
+.pat-meta b{font-family:var(--serif);font-size:22px;letter-spacing:.1em}
+.pat-meta i{font-style:normal;font-size:12px;letter-spacing:.16em;color:var(--cobalt)}
+.pat-meta span{font-size:13px;line-height:1.6;color:var(--ink-2);margin-top:4px}
+.pat-toggle{position:absolute;top:14px;right:14px;padding:4px 11px;border-radius:99px;font-size:11px;letter-spacing:.18em;border:1px solid var(--line);background:rgba(255,255,255,.72);color:var(--ink-3);transition:background-color .3s,color .3s}
+.pat-card.is-glazed .pat-toggle{background:var(--cobalt);color:#fff;border-color:var(--cobalt)}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.4s var(--ease) var(--dd,0s)}
+.is-in .draw{stroke-dashoffset:0}
+.pat-card:hover .draw{animation:redraw 1.1s var(--ease)}
+@keyframes redraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+
+/* ---------- 11. 古今同器（拖动对照） ---------- */
+.bridge{padding:clamp(70px,10vw,150px) var(--gutter) clamp(90px,12vw,170px)}
+.bridge-stage{--split:50%;position:relative;max-width:1120px;margin:0 auto;aspect-ratio:16/9;border-radius:28px;overflow:hidden;box-shadow:0 40px 80px -40px rgba(25,23,21,.5);touch-action:pan-y}
+.bridge-layer{position:absolute;inset:0}
+.bridge-layer svg{width:100%;height:100%}
+.bridge-layer.modern{clip-path:inset(0 0 0 var(--split))}
+.bridge-handle{position:absolute;top:0;bottom:0;left:var(--split);width:48px;margin-left:-24px;cursor:ew-resize;touch-action:none;display:grid;place-items:center;outline:none}
+.bridge-handle::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:var(--ink)}
+.bridge-handle i{position:relative;width:46px;height:46px;border-radius:50%;background:var(--paper);border:2px solid var(--ink);box-shadow:0 6px 18px rgba(25,23,21,.3);transition:transform .3s var(--ease),box-shadow .3s}
+.bridge-handle i::before,.bridge-handle i::after{content:"";position:absolute;top:50%;width:0;height:0;border:6px solid transparent;margin-top:-6px}
+.bridge-handle i::before{left:8px;border-right-color:var(--ink);border-left-width:0}
+.bridge-handle i::after{right:8px;border-left-color:var(--ink);border-right-width:0}
+.bridge-handle:hover i,.bridge-handle.is-drag i{transform:scale(1.14)}
+.bridge-handle:focus-visible i{box-shadow:0 0 0 4px rgba(27,58,155,.45)}
+.bridge-tag{position:absolute;bottom:16px;padding:6px 13px;border-radius:99px;font-size:12px;letter-spacing:.2em;pointer-events:none}
+.tag-l{left:16px;background:var(--paper);color:var(--ink)}
+.tag-r{right:16px;background:var(--ink);color:var(--lemon)}
+
+/* ---------- 12. 现代陶瓷 ---------- */
+.modern{position:relative}
+.modern-head{max-width:1400px;margin:0 auto;padding:clamp(70px,9vw,130px) var(--gutter) clamp(40px,6vw,80px)}
+.modern-head h2{font-size:clamp(30px,4.4vw,64px);line-height:1.22;margin-top:.5em;max-width:17em}
+.zone{position:relative;padding:clamp(80px,11vw,160px) var(--gutter);overflow:clip}
+.zone-inner{max-width:1400px;margin:0 auto}
+.zone-no{font-size:12px;letter-spacing:.3em;color:var(--ink-3)}
+.zone-copy h3{font-size:clamp(44px,7.4vw,108px);line-height:1.02;letter-spacing:.04em;margin:.12em 0 .22em}
+.zone-copy > p{max-width:34em;font-size:clamp(15px,1.15vw,18px)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.chips li{padding:6px 14px;border:1.5px solid currentColor;border-radius:99px;font-size:13px;letter-spacing:.12em}
+
+/* 12.1 二次元陶瓷 */
+.zone-anime{background:var(--lemon);color:var(--ink)}
+.zone-anime::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 1.5px 1.5px,rgba(25,23,21,.15) 1.6px,transparent 2px);background-size:16px 16px;pointer-events:none}
+.zone-anime .zone-no{color:var(--ink)}
+.anime-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1400px;margin:0 auto}
+.expr{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+.expr button{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:8px 16px;font-weight:700;letter-spacing:.08em;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s,background-color .2s,color .2s}
+.expr button:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.expr button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.expr button[aria-pressed="true"]{background:var(--ink);color:var(--lemon)}
+.zone-anime .hint{margin-top:18px;color:var(--ink-2)}
+.anime-stage{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;justify-self:center;border-radius:34px;background:var(--pink);border:4px solid var(--ink);box-shadow:10px 12px 0 var(--ink);display:grid;place-items:center;overflow:hidden}
+.anime-stage::before{content:"";position:absolute;inset:-50%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.17) 0 5deg,transparent 5deg 12deg);animation:spin 48s linear infinite;pointer-events:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mascot{position:relative;width:76%;height:auto;animation:bob 3.2s ease-in-out infinite}
+.mascot.is-bounce{animation:bounce .55s var(--ease),bob 3.2s ease-in-out .55s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes bounce{0%{transform:scale(1)}35%{transform:scale(1.09,.9)}65%{transform:scale(.96,1.05)}100%{transform:scale(1)}}
+.mascot .v,.mascot .m,.mascot .fx{display:none}
+.mascot .pupil{transform:translate(var(--px,0px),var(--py,0px));transition:transform .18s ease-out}
+.mascot[data-expr="happy"] .v-arc,.mascot[data-expr="happy"] .m-smile,.mascot[data-expr="happy"] .fx-happy{display:block}
+.mascot[data-expr="wink"] #eyeL .v-open,.mascot[data-expr="wink"] #eyeR .v-arc,.mascot[data-expr="wink"] .m-smile,.mascot[data-expr="wink"] .fx-wink{display:block}
+.mascot[data-expr="shock"] .v-big,.mascot[data-expr="shock"] .m-o,.mascot[data-expr="shock"] .fx-shock{display:block}
+.mascot[data-expr="sleepy"] .v-flat,.mascot[data-expr="sleepy"] .m-flat,.mascot[data-expr="sleepy"] .fx-sleepy{display:block}
+.mascot .arm-r{transform-origin:192px 152px;animation:wave 2.6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-15deg)}}
+.sticker{position:absolute;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;transform:rotate(var(--r,0deg));transition:transform .35s var(--ease);filter:drop-shadow(3px 4px 0 rgba(25,23,21,.9))}
+.sticker:hover{transform:scale(1.12) rotate(var(--r,0deg))}
+.sticker.is-pop{animation:pop .5s var(--ease)}
+@keyframes pop{0%{transform:scale(1) rotate(var(--r,0deg))}40%{transform:scale(1.36) rotate(14deg)}100%{transform:scale(1) rotate(var(--r,0deg))}}
+.s1{left:3%;top:4%}
+.s2{right:4%;top:5%}
+.s3{left:4%;bottom:5%}
+.s4{right:4%;bottom:6%}
+
+/* 12.2 潮玩文创 */
+.zone-toy{background:var(--cobalt-deep);color:#F6F1E7}
+.zone-toy::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.zone-toy .zone-no{color:rgba(246,241,231,.7)}
+.toy-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.toy-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.6vw,22px);margin-top:clamp(28px,4vw,48px)}
+.toy{-webkit-appearance:none;appearance:none;border:0;background:none;padding:0;cursor:pointer;perspective:900px;aspect-ratio:3/4;text-align:left}
+.toy-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.35,.4,1)}
+.toy.is-flipped .toy-inner{transform:rotateY(180deg)}
+.toy.is-shake .toy-inner{animation:shake .6s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-7deg) translateY(-6px)}40%{transform:rotate(7deg) translateY(-10px)}60%{transform:rotate(-5deg) translateY(-6px)}80%{transform:rotate(4deg)}}
+.toy-face{position:absolute;inset:0;border-radius:18px;border:3px solid var(--ink);-webkit-backface-visibility:hidden;backface-visibility:hidden;overflow:hidden;display:grid;place-items:center}
+.toy-front{background:#FFFDF7;box-shadow:6px 7px 0 rgba(0,0,0,.45)}
+.toy-back{transform:rotateY(180deg);background:#FFFDF7;color:var(--ink);box-shadow:6px 7px 0 rgba(0,0,0,.45);grid-template-rows:1fr auto auto;align-items:end;justify-items:center;padding:8px 8px 12px}
+.toy-front svg{width:100%;height:100%}
+.toy-back svg{width:86%;height:auto;align-self:center}
+.toy-name{font-family:var(--serif);font-weight:700;font-size:clamp(14px,1.25vw,18px);letter-spacing:.08em}
+.toy-rar{font-size:11px;letter-spacing:.16em;padding:2px 9px;border-radius:99px;background:var(--ink);color:var(--lemon);margin-top:4px}
+.toy.is-pop .toy-back{animation:popGlow .9s var(--ease)}
+@keyframes popGlow{0%{box-shadow:6px 7px 0 rgba(0,0,0,.45),0 0 0 0 rgba(255,210,63,.9)}100%{box-shadow:6px 7px 0 rgba(0,0,0,.45),0 0 0 26px rgba(255,210,63,0)}}
+.toy-toast{min-height:1.7em;margin-top:20px;font-family:var(--serif);font-size:clamp(16px,1.4vw,20px);letter-spacing:.1em;color:var(--lemon)}
+.tilt-wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center;margin-top:clamp(40px,6vw,84px)}
+.tilt{position:relative;border-radius:28px;border:3px solid var(--ink);background:linear-gradient(140deg,#2E56D6,#6C46E0 55%,#FF3D8B);aspect-ratio:4/5;max-width:420px;width:100%;justify-self:center;overflow:hidden;transition:transform .2s ease-out;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.tilt-shine{position:absolute;inset:-40%;background:conic-gradient(from var(--a,40deg),transparent 0 18%,rgba(255,255,255,.6) 26%,transparent 34% 100%);mix-blend-mode:overlay;pointer-events:none}
+.tilt-card{position:absolute;inset:9% 9% 17%;border-radius:22px;background:#FFFDF7;border:3px solid var(--ink);display:grid;place-items:center;transform:translateZ(36px);box-shadow:0 18px 30px -18px rgba(0,0,0,.6)}
+.tilt-card svg{width:82%;height:auto}
+.tilt-badge{position:absolute;left:16px;bottom:14px;font-size:12px;letter-spacing:.2em;padding:5px 12px;border-radius:99px;background:var(--lemon);color:var(--ink);border:2px solid var(--ink);transform:translateZ(50px)}
+.tilt-copy h4{font-size:clamp(34px,4.6vw,68px);margin:.12em 0 .3em}
+.tilt-copy > p{max-width:30em;font-size:clamp(15px,1.15vw,18px);color:rgba(246,241,231,.86)}
+.chips-light li{border-color:rgba(246,241,231,.55)}
+
+/* 12.3 当代艺术瓷 */
+.zone-art{background:var(--paper);color:var(--ink)}
+.art-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:center;max-width:1400px;margin:0 auto}
+.art-actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;margin-top:30px}
+.art-canvas-wrap{position:relative;border-radius:26px;border:1px solid var(--line);background:#FBF8F1;overflow:hidden;aspect-ratio:4/3}
+#glazeCanvas{width:100%;height:100%;cursor:crosshair}
+.art-recipe{position:absolute;left:18px;bottom:14px;font-family:var(--serif);font-size:12px;letter-spacing:.18em;color:var(--ink-3)}
+.art-canvas-wrap.is-firing::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 60%,rgba(255,90,31,.7),rgba(255,210,63,.35) 45%,rgba(255,90,31,0) 75%);animation:fire 1s ease-out forwards;pointer-events:none}
+@keyframes fire{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+
+/* ---------- 13. 页脚与回窑 ---------- */
+.footer{position:relative;background:var(--ink);color:#EFE8DA;padding:clamp(64px,9vw,120px) var(--gutter) 40px;overflow:clip}
+.footer-big{font-family:var(--serif);font-weight:900;font-size:clamp(56px,13vw,200px);line-height:1;letter-spacing:.1em}
+.footer-row{display:flex;flex-wrap:wrap;gap:16px 48px;justify-content:space-between;align-items:flex-end;margin-top:clamp(32px,5vw,64px);padding-top:24px;border-top:1px solid rgba(255,255,255,.16);font-size:13px;color:rgba(239,232,218,.74)}
+.footer-row p{max-width:44em}
+.footer-row a{text-decoration:none;letter-spacing:.2em;color:#EFE8DA}
+.to-top{position:fixed;right:16px;bottom:20px;z-index:75;width:50px;height:50px;border-radius:50%;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:14px;letter-spacing:.06em;cursor:pointer;opacity:0;transform:translateY(16px) scale(.9);pointer-events:none;transition:opacity .35s,transform .45s var(--ease),background-color .3s,color .3s,border-color .3s}
+.to-top.is-on{opacity:1;transform:none;pointer-events:auto}
+.to-top:hover{background:var(--cinnabar);color:#fff;border-color:var(--cinnabar)}
+
+/* ---------- 14. 响应式 ---------- */
+@media (max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:40px}
+  .hero-title{max-width:none}
+  .hero-title h1{font-size:clamp(64px,17vw,140px)}
+  .hero-stage{max-width:520px;width:100%;margin:0 auto}
+  .hero-sun{right:-12%;top:4%;width:74vw}
+  .toy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .anime-grid,.art-grid,.tilt-wrap{grid-template-columns:1fr}
+  .anime-stage{max-width:480px}
+  .tilt{justify-self:start}
+}
+@media (max-width:820px){
+  .kiln-meter{display:none}
+  .nav-menu{position:fixed;top:var(--nav-h);left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:6px var(--gutter) 18px;background:var(--paper);border-bottom:1px solid var(--line);transform:translateY(-130%);transition:transform .45s var(--ease);box-shadow:0 20px 40px -24px rgba(25,23,21,.35)}
+  .nav-menu.is-open{transform:none}
+  .nav-menu a{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
+  .nav-menu a::after{display:none}
+  .nav-toggle{display:block}
+  .scroll-cue{display:none}
+  .shard:nth-child(n+5){display:none}
+  .sec-head{grid-template-columns:1fr;gap:16px;margin-bottom:34px}
+  .sec-head .vt{writing-mode:horizontal-tb;text-orientation:mixed;padding:0 0 0 .6em;border-left:2px solid var(--cinnabar);font-size:clamp(30px,8vw,44px)}
+  .intro-inner{grid-template-columns:1fr}
+  .quote{justify-self:end;font-size:clamp(22px,6vw,32px)}
+  .stats{grid-template-columns:1fr;gap:22px}
+  .history-pin{gap:10px;padding:calc(var(--nav-h) + 10px) var(--gutter) 12px;overflow-y:auto}
+  .hist-head{padding-bottom:8px}
+  .hist-head p{display:none}
+  .hist-main{grid-template-columns:1fr;grid-template-rows:auto auto;gap:12px;align-content:safe center}
+  .hist-stage{justify-self:center;width:min(100%,340px);aspect-ratio:1.3/1;max-height:30vh}
+  .era-card{border-radius:22px}
+  .era-vessel{bottom:10px;font-size:11px}
+  .era-kicker b{font-size:32px}
+  .era-title{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+  .era-name{font-size:clamp(34px,10vw,54px);margin:0}
+  .era-sub{font-size:13px}
+  .era-desc{font-size:14px;line-height:1.6;margin-top:8px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .era-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:10px;padding-top:10px}
+  .era-facts dt{font-size:11px;letter-spacing:.12em}
+  .era-facts dd{font-size:13px;line-height:1.45}
+  .hist-rail{padding-top:18px}
+  .rail-line{top:26px}
+  .rail-node .yr{display:none}
+  .rail-node .lbl{font-size:12px;letter-spacing:0}
+  .rail-node .dot{width:14px;height:14px}
+  .toy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .toy-top{grid-template-columns:1fr}
+  .bridge-stage{aspect-ratio:4/3}
+  .bridge-tag{bottom:10px;font-size:11px;padding:4px 10px}
+  .pat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .footer-row{flex-direction:column;align-items:flex-start}
+}
+@media (max-width:560px){
+  .pat-grid{grid-template-columns:1fr}
+}
+@media (max-width:480px){
+  .hero .kicker{font-size:11px;letter-spacing:.16em}
+  .hero .kicker::before{width:18px}
+  .hero-title h1{font-size:clamp(56px,19vw,96px)}
+  .kiln-stages button{font-size:11px;letter-spacing:0}
+  .hist-ctrl button{width:34px;height:34px}
+}
+@media (max-height:700px) and (max-width:820px){
+  .era-facts{display:none}
+  .era-desc{-webkit-line-clamp:2}
+  .hist-stage{max-height:26vh}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important}
+  [data-reveal]{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#intro">跳到正文</a>
+
+<!-- 全局 SVG 定义：明暗、釉光、器口、赛璐璐阴影 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="shadeGrad" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".3"/>
+      <stop offset=".16" stop-color="#000" stop-opacity=".06"/>
+      <stop offset=".38" stop-color="#fff" stop-opacity=".14"/>
+      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".86" stop-color="#000" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".36"/>
+    </linearGradient>
+    <linearGradient id="celGrad" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#191715" stop-opacity="0"/>
+      <stop offset=".57" stop-color="#191715" stop-opacity="0"/>
+      <stop offset=".575" stop-color="#191715" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#191715" stop-opacity=".17"/>
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".1"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="brand" href="#hero" aria-label="古今陶瓷艺术，回到顶部">
+    <span class="seal" aria-hidden="true">瓷</span>
+    <span>古今陶瓷</span>
+  </a>
+  <nav class="nav-menu" id="navMenu" aria-label="主导航">
+    <a href="#intro">引言</a>
+    <a href="#history">发展史</a>
+    <a href="#patterns">纹样</a>
+    <a href="#bridge">古今同器</a>
+    <a href="#modern">现代陶瓷</a>
+  </nav>
+  <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="navMenu" aria-label="打开导航菜单"><i></i><i></i></button>
+</header>
+
+<div class="kiln-meter" aria-hidden="true">
+  <div class="kiln-tube"><i id="kilnFill"></i></div>
+  <b id="kilnTemp">20℃</b>
+</div>
+
+<main>
+
+<!-- ============ 首屏 ============ -->
+<section class="hero" id="hero" aria-labelledby="heroTitle">
+  <div class="hero-bg" aria-hidden="true">
+    <canvas id="inkCanvas"></canvas>
+    <div class="hero-sun" data-parallax=".16"></div>
+    <div id="shards"></div>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-title">
+      <p class="kicker">Chinese Ceramics · 古今陶瓷艺术</p>
+      <h1 id="heroTitle"><span>古今</span><span class="c2">陶瓷<span class="hero-seal" aria-hidden="true">器物</span></span></h1>
+      <p class="lede">一万年的泥土与火。从彩陶的质朴、青瓷的含蓄，到青花的蓝白——再到今天：二次元、潮玩与当代实验。</p>
+      <div class="hero-cta">
+        <a class="btn btn-ink" href="#history">进入发展史</a>
+        <a class="btn" href="#modern">看现代陶瓷</a>
+      </div>
+    </div>
+    <div class="hero-stage">
+      <div class="hero-fire" id="heroFire" aria-hidden="true"></div>
+      <svg id="heroVessel" class="vessel" viewBox="-62 -24 124 140" role="img" aria-label="青花玉壶春瓶插画，拖动下方火候滑块可以改变它的釉色"></svg>
+      <div class="kiln-ctrl">
+        <div class="row">
+          <label for="kilnRange">火候 · KILN</label>
+          <output id="kilnOut" for="kilnRange">1280<small>℃</small></output>
+        </div>
+        <input id="kilnRange" type="range" min="20" max="1320" step="10" value="1280" aria-describedby="kilnNote">
+        <div class="kiln-stages" role="group" aria-label="火候阶段">
+          <button type="button" data-t="20">素坯</button>
+          <button type="button" data-t="800">素烧</button>
+          <button type="button" data-t="1150">釉熔</button>
+          <button type="button" data-t="1280" class="is-on">青花</button>
+        </div>
+        <p class="kiln-note" id="kilnNote" aria-live="polite">高温还原焰，钴料在釉下显出蓝白。</p>
+      </div>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#intro" aria-label="向下滚动到引言"><span>SCROLL</span><i></i></a>
+</section>
+
+<!-- ============ 引言：留白 ============ -->
+<section class="intro" id="intro" aria-labelledby="introTitle">
+  <div class="intro-watermark" data-parallax=".1" aria-hidden="true">瓷</div>
+  <div class="intro-inner">
+    <div data-reveal>
+      <p class="kicker">引言 · Prologue</p>
+      <h2 id="introTitle">泥土记得<br>每一次火</h2>
+      <p>陶，是人类第一次把泥土变成器物。约七千年前，仰韶的先民在红陶上画下鱼与人的面孔；东汉的窑工第一次让铁在还原焰里烧出青绿；元代的匠人把钴料画进釉下，让蓝与白成为中国的另一种名字。</p>
+      <p>今天的陶瓷不再只是博物馆里的陈设——它变成桌上的马克杯、包上的挂件、盲盒里的隐藏款，也变成艺术家手里关于泥性、裂变与偶然的实验。</p>
+    </div>
+    <blockquote class="quote" data-reveal style="--d:.15s">入窑一色，出窑万彩<small>民间对窑变的说法</small></blockquote>
+  </div>
+  <dl class="stats">
+    <div class="stat" data-reveal><dt><b>7000<small>年</small></b></dt><dd>彩陶传统</dd></div>
+    <div class="stat" data-reveal style="--d:.1s"><dt><b>1800<small>年</small></b></dt><dd>成熟青瓷</dd></div>
+    <div class="stat" data-reveal style="--d:.2s"><dt><b>1300<small>℃</small></b></dt><dd>高温成瓷的门槛</dd></div>
+  </dl>
+</section>
+
+<!-- ============ 窑口走马灯：随滚动横向位移 ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-row" data-marquee="-1">
+    <span>彩陶</span><span>釉陶</span><span>青瓷</span><span>三彩</span><span>汝窑</span><span>青花</span><span>斗彩</span><span>粉彩</span>
+    <span>彩陶</span><span>釉陶</span><span>青瓷</span><span>三彩</span><span>汝窑</span><span>青花</span><span>斗彩</span><span>粉彩</span>
+    <span>彩陶</span><span>釉陶</span><span>青瓷</span><span>三彩</span><span>汝窑</span><span>青花</span><span>斗彩</span><span>粉彩</span>
+  </div>
+</div>
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-row" data-marquee="1">
+    <span>练泥</span><span>拉坯</span><span>利坯</span><span>素烧</span><span>施釉</span><span>画青花</span><span>入窑</span><span>出窑</span>
+    <span>练泥</span><span>拉坯</span><span>利坯</span><span>素烧</span><span>施釉</span><span>画青花</span><span>入窑</span><span>出窑</span>
+    <span>练泥</span><span>拉坯</span><span>利坯</span><span>素烧</span><span>施釉</span><span>画青花</span><span>入窑</span><span>出窑</span>
+  </div>
+</div>
+
+<!-- ============ 陶瓷发展史：滚动钉住，器型随节点变形 ============ -->
+<section class="history" id="history" aria-labelledby="histTitle">
+  <div class="history-track" id="histTrack">
+    <div class="history-pin">
+      <div class="hist-head">
+        <div class="left">
+          <h2 id="histTitle">陶瓷发展史</h2>
+          <p>八个节点，从彩陶到粉彩。滚动页面，或点击下方刻度。</p>
+        </div>
+        <div class="hist-ctrl">
+          <button type="button" id="eraPrev" aria-label="上一个节点">←</button>
+          <span id="eraCount" aria-live="polite">1 / 8</span>
+          <button type="button" id="eraNext" aria-label="下一个节点">→</button>
+        </div>
+      </div>
+
+      <div class="hist-main">
+        <div class="hist-stage">
+          <div class="era-card" id="eraCard" data-no="01"></div>
+          <svg id="eraVessel" class="vessel" viewBox="-62 -24 124 140" role="img" aria-label="当前节点的器型示意"></svg>
+          <span class="era-vessel" id="eraVesselName">彩陶盆</span>
+        </div>
+        <div class="hist-info" id="histInfo">
+          <div class="era-kicker"><b id="eraNo">01</b><span id="eraYears">距今约 7000–5000 年</span></div>
+          <div class="era-title">
+            <h3 class="era-name" id="eraName">彩陶</h3>
+            <p class="era-sub" id="eraSub">新石器时代 · 仰韶文化</p>
+          </div>
+          <p class="era-desc" id="eraDesc"></p>
+          <dl class="era-facts">
+            <div><dt>代表器型</dt><dd id="eraType"></dd></div>
+            <div><dt>烧成温度</dt><dd id="eraTemp"></dd></div>
+            <div><dt>典型纹样</dt><dd id="eraPat"></dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="hist-rail" id="histRail" role="tablist" aria-label="历史节点">
+        <div class="rail-line" aria-hidden="true"><i id="railFill"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <div class="noscript">
+      <h3>陶瓷发展史（静态版）</h3>
+      <ol>
+        <li><b>彩陶</b> · 新石器时代仰韶文化（距今约 7000–5000 年）<br>先民在红陶坯体上用铁、锰矿物颜料绘出鱼、人面与几何纹，再入窑低温烧成。</li>
+        <li><b>釉陶</b> · 秦汉（公元前 221 – 公元 220 年）<br>以铜为呈色剂的低温铅釉，让陶器第一次披上翠绿；云气纹把升仙的想象画在壶上。</li>
+        <li><b>青瓷</b> · 东汉至两晋南北朝（公元 1 – 6 世纪）<br>浙江上虞一带的窑工在 1200℃ 以上的还原焰里烧出青绿，成熟青瓷由此诞生。</li>
+        <li><b>三彩</b> · 隋唐（581 – 907 年）<br>唐三彩让铜绿、铁黄在器表自然交融；邢窑白瓷被陆羽《茶经》称为“类雪类银”。</li>
+        <li><b>名窑</b> · 宋（960 – 1279 年）<br>汝、官、哥、定、钧五大名窑把极简推到极致，哥窑的开片被称作“金丝铁线”。</li>
+        <li><b>青花</b> · 元（1271 – 1368 年）<br>进口钴料画在坯上、罩透明釉，1300℃ 一次烧成，蓝白相映。</li>
+        <li><b>斗彩</b> · 明（1368 – 1644 年）<br>釉下青花勾线、釉上彩填色，两次入窑；成化鸡缸杯以子母鸡图闻名。</li>
+        <li><b>粉彩</b> · 清（1644 – 1911 年）<br>以玻璃白打底，颜料可以晕染出深浅，花瓣有了粉润的层次。</li>
+      </ol>
+      <p>开启 JavaScript 可查看交互时间轴、纹样切换与现代陶瓷展区。</p>
+    </div>
+  </noscript>
+</section>
+
+<!-- ============ 纹样 ============ -->
+<section class="patterns" id="patterns" aria-labelledby="patTitle">
+  <div class="sec-head">
+    <h2 class="vt" id="patTitle">纹样</h2>
+    <div class="head-copy" data-reveal>
+      <p class="kicker">Patterns · 纹样是器物的语言</p>
+      <p>每一种纹样都带着它的时代：渔猎的图腾、升仙的云气、佛教的莲瓣、文人的冰裂。点击卡片，在「墨线」与「釉彩」两种读法之间切换。</p>
+    </div>
+  </div>
+  <div class="pat-grid" id="patGrid"></div>
+</section>
+
+<!-- ============ 古今同器 ============ -->
+<section class="bridge" id="bridge" aria-labelledby="bridgeTitle">
+  <div class="sec-head">
+    <h2 class="vt" id="bridgeTitle">古今同器</h2>
+    <div class="head-copy" data-reveal>
+      <p class="kicker">Then × Now · 同一只瓶，两种读法</p>
+      <p>拖动中间的界线：左边是留白与青花，右边是撞色与贴纸。器型没有变，变的是我们看它的方式。</p>
+    </div>
+  </div>
+  <div class="bridge-stage" id="bridgeStage" data-reveal>
+    <div class="bridge-layer trad">
+      <svg id="bridgeTrad" class="vessel" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" role="img" aria-label="传统留白风格的青花梅瓶"></svg>
+    </div>
+    <div class="bridge-layer modern">
+      <svg id="bridgePop" class="vessel" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    </div>
+    <div class="bridge-handle" id="bridgeHandle" role="slider" tabindex="0" aria-label="古今对照分界线" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" aria-valuetext="50%"><i></i></div>
+    <span class="bridge-tag tag-l">传统 · 留白</span>
+    <span class="bridge-tag tag-r">现代 · 撞色</span>
+  </div>
+</section>
+
+<!-- ============ 现代陶瓷 ============ -->
+<section class="modern" id="modern" aria-labelledby="modernTitle">
+  <div class="modern-head">
+    <p class="kicker" data-reveal>Modern Ceramics · 现代陶瓷</p>
+    <h2 id="modernTitle" data-reveal style="--d:.08s">今天，陶瓷在三种语境里继续生长</h2>
+  </div>
+
+  <!-- 01 二次元陶瓷 -->
+  <div class="zone zone-anime" id="anime">
+    <div class="anime-grid">
+      <div class="zone-copy" data-reveal>
+        <p class="zone-no">01 / ANIME × CERAMICS</p>
+        <h3>二次元陶瓷</h3>
+        <p>当釉色遇上赛璐璐：粗描边、平涂色块、夸张表情。器型被角色化——杯子有了眼睛和脾气，缠枝纹变成贴纸，回纹变成表情包。</p>
+        <ul class="chips"><li>角色化器型</li><li>高饱和撞色</li><li>贴纸感</li><li>表情包</li></ul>
+        <div class="expr" role="group" aria-label="切换瓷灵的表情">
+          <button type="button" data-expr="happy" aria-pressed="true">开心</button>
+          <button type="button" data-expr="wink" aria-pressed="false">眨眼</button>
+          <button type="button" data-expr="shock" aria-pressed="false">震惊</button>
+          <button type="button" data-expr="sleepy" aria-pressed="false">困了</button>
+        </div>
+        <p class="hint">点一点表情，或戳一戳贴纸。</p>
+      </div>
+      <div class="anime-stage" data-reveal style="--d:.12s">
+        <svg id="mascot" class="mascot" data-expr="happy" viewBox="0 0 240 260" role="img" aria-labelledby="mascotTitle">
+          <title id="mascotTitle">二次元风格的陶瓷吉祥物「瓷灵」</title>
+          <ellipse cx="120" cy="246" rx="76" ry="9" fill="rgba(25,23,21,.22)"/>
+          <g class="fx fx-happy">
+            <path d="M34,92 l5,11 11,5 -11,5 -5,11 -5,-11 -11,-5 11,-5z" fill="#fff" stroke="#191715" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M206,84 l4,9 9,4 -9,4 -4,9 -4,-9 -9,-4 9,-4z" fill="#FFD23F" stroke="#191715" stroke-width="4" stroke-linejoin="round"/>
+          </g>
+          <g class="fx fx-shock">
+            <path d="M198,92 c7,11 7,20 0,20 s-7,-9 0,-20z" fill="#A9CFD3" stroke="#191715" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M36,82 l11,11 M47,82 l-11,11 M30,104 l13,4" stroke="#191715" stroke-width="5" stroke-linecap="round"/>
+          </g>
+          <g class="fx fx-sleepy">
+            <text x="184" y="96" font-size="30" font-weight="900" fill="#191715">Z</text>
+            <text x="204" y="72" font-size="20" font-weight="900" fill="#191715">z</text>
+          </g>
+          <g class="fx fx-wink">
+            <path d="M196,96 q9,-12 18,0 q-9,13 -18,0z" fill="#FF3D8B" stroke="#191715" stroke-width="4" stroke-linejoin="round"/>
+          </g>
+          <path class="arm-l" d="M48,152 C26,154 18,174 26,192" fill="none" stroke="#191715" stroke-width="7" stroke-linecap="round"/>
+          <path class="arm-r" d="M192,152 C214,148 224,128 216,110" fill="none" stroke="#191715" stroke-width="7" stroke-linecap="round"/>
+          <path d="M72,78 L58,34 L102,64 Z" fill="#2E56D6" stroke="#191715" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M168,78 L182,34 L138,64 Z" fill="#2E56D6" stroke="#191715" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M74,68 L67,48 L88,62 Z" fill="#FF3D8B"/>
+          <path d="M166,68 L173,48 L152,62 Z" fill="#FF3D8B"/>
+          <circle cx="120" cy="62" r="12" fill="#FFD23F" stroke="#191715" stroke-width="6"/>
+          <path d="M64,88 C38,112 34,176 54,212 C62,228 84,236 120,236 C156,236 178,228 186,212 C206,176 202,112 176,88 C160,78 80,78 64,88 Z" fill="#FFFDF7" stroke="#191715" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M38,150 C70,166 170,166 202,150 L201,172 C170,188 70,188 39,172 Z" fill="#2E56D6" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>
+          <circle cx="52" cy="163" r="3.4" fill="#fff"/><circle cx="76" cy="168" r="3.4" fill="#fff"/><circle cx="102" cy="171" r="3.4" fill="#fff"/><circle cx="138" cy="171" r="3.4" fill="#fff"/><circle cx="164" cy="168" r="3.4" fill="#fff"/><circle cx="188" cy="163" r="3.4" fill="#fff"/>
+          <path d="M52,202 q11,-12 22,0 t22,0 t22,0 t22,0" fill="none" stroke="#2E56D6" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="76" cy="218" r="3.4" fill="#FF3D8B"/><circle cx="120" cy="221" r="3.4" fill="#FFD23F"/><circle cx="164" cy="218" r="3.4" fill="#FF3D8B"/>
+          <path d="M58,92 C58,66 182,66 182,92 C182,102 58,102 58,92 Z" fill="#2E56D6" stroke="#191715" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M74,81 C90,75 120,74 140,76" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+          <ellipse cx="68" cy="146" rx="12" ry="7" fill="#FF3D8B" opacity=".6"/>
+          <ellipse cx="172" cy="146" rx="12" ry="7" fill="#FF3D8B" opacity=".6"/>
+          <g id="eyeL">
+            <g class="v v-open"><ellipse cx="92" cy="126" rx="11" ry="14" fill="#191715"/><g class="pupil"><circle cx="96" cy="120" r="4.6" fill="#fff"/><circle cx="88" cy="132" r="2.2" fill="#fff"/></g></g>
+            <path class="v v-arc" d="M80,130 Q92,114 104,130" fill="none" stroke="#191715" stroke-width="6" stroke-linecap="round"/>
+            <g class="v v-big"><circle cx="92" cy="126" r="15" fill="#fff" stroke="#191715" stroke-width="5"/><g class="pupil"><circle cx="92" cy="126" r="6" fill="#191715"/></g></g>
+            <path class="v v-flat" d="M81,128 L103,128" fill="none" stroke="#191715" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <g id="eyeR">
+            <g class="v v-open"><ellipse cx="148" cy="126" rx="11" ry="14" fill="#191715"/><g class="pupil"><circle cx="152" cy="120" r="4.6" fill="#fff"/><circle cx="144" cy="132" r="2.2" fill="#fff"/></g></g>
+            <path class="v v-arc" d="M136,130 Q148,114 160,130" fill="none" stroke="#191715" stroke-width="6" stroke-linecap="round"/>
+            <g class="v v-big"><circle cx="148" cy="126" r="15" fill="#fff" stroke="#191715" stroke-width="5"/><g class="pupil"><circle cx="148" cy="126" r="6" fill="#191715"/></g></g>
+            <path class="v v-flat" d="M137,128 L159,128" fill="none" stroke="#191715" stroke-width="6" stroke-linecap="round"/>
+          </g>
+          <path class="m m-smile" d="M106,142 Q120,160 134,142 Z" fill="#FF3D8B" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>
+          <ellipse class="m m-o" cx="120" cy="148" rx="7" ry="9" fill="#FF3D8B" stroke="#191715" stroke-width="5"/>
+          <path class="m m-flat" d="M108,148 Q114,142 120,148 T132,148" fill="none" stroke="#191715" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div class="sticker s1" role="button" tabindex="0" aria-label="贴纸：干杯">
+          <svg viewBox="0 0 120 90" width="112" height="84" aria-hidden="true"><path d="M14,10 h92 a10,10 0 0 1 10,10 v36 a10,10 0 0 1 -10,10 h-52 l-20,18 v-18 h-20 a10,10 0 0 1 -10,-10 v-36 a10,10 0 0 1 10,-10 z" fill="#fff" stroke="#191715" stroke-width="6" stroke-linejoin="round"/><text x="60" y="48" text-anchor="middle" font-size="26" font-weight="900" fill="#191715" style="font-family:var(--serif)">干杯！</text></svg>
+        </div>
+        <div class="sticker s2" role="button" tabindex="0" aria-label="贴纸：星星">
+          <svg viewBox="0 0 80 80" width="72" height="72" aria-hidden="true"><path d="M40,4 L49,28 L75,29 L55,45 L62,70 L40,55 L18,70 L25,45 L5,29 L31,28 Z" fill="#FFD23F" stroke="#191715" stroke-width="6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="sticker s3" role="button" tabindex="0" aria-label="贴纸：爱心">
+          <svg viewBox="0 0 80 76" width="68" height="64" aria-hidden="true"><path d="M40,68 C8,46 4,30 10,18 C16,6 32,6 40,20 C48,6 64,6 70,18 C76,30 72,46 40,68 Z" fill="#FF3D8B" stroke="#191715" stroke-width="6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="sticker s4" role="button" tabindex="0" aria-label="贴纸：窑">
+          <svg viewBox="0 0 80 80" width="68" height="68" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#1B3A9B" stroke="#191715" stroke-width="6"/><text x="40" y="52" text-anchor="middle" font-size="34" font-weight="900" fill="#fff" style="font-family:var(--serif)">窑</text></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 潮玩文创 -->
+  <div class="zone zone-toy" id="toy">
+    <div class="zone-inner">
+      <div class="toy-top">
+        <div class="zone-copy" data-reveal>
+          <p class="zone-no">02 / DESIGNER TOYS × HERITAGE</p>
+          <h3>潮玩文创</h3>
+          <p>把博物馆的纹样装进口袋：冰箱贴、盲盒、联名马克杯。传统不再需要被仰望，它变成可以放在工位上的小物件。</p>
+        </div>
+        <div data-reveal style="--d:.1s">
+          <button class="btn btn-lemon" id="toyDraw" type="button">抽一个盲盒</button>
+        </div>
+      </div>
+      <div class="toy-grid" id="toyGrid" role="group" aria-label="陶瓷盲盒，点击翻开"></div>
+      <p class="toy-toast" id="toyToast" role="status" aria-live="polite"></p>
+
+      <div class="tilt-wrap">
+        <div class="tilt" id="tilt" data-reveal>
+          <div class="tilt-shine" aria-hidden="true"></div>
+          <div class="tilt-card" id="tiltCard"></div>
+          <span class="tilt-badge">隐藏款 SSR</span>
+        </div>
+        <div class="tilt-copy" data-reveal style="--d:.12s">
+          <p class="zone-no">联名款 / LIMITED</p>
+          <h4>青花小兽</h4>
+          <p>把元青花的缠枝纹拆成色块，套在一只圆滚滚的小兽身上。移动鼠标，看釉光跟着转。</p>
+          <ul class="chips chips-light"><li>限量 999 体</li><li>附编号证书</li><li>手工上釉</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 当代艺术瓷 -->
+  <div class="zone zone-art" id="art">
+    <div class="art-grid">
+      <div class="zone-copy" data-reveal>
+        <p class="zone-no">03 / CONTEMPORARY CERAMIC ART</p>
+        <h3>当代艺术瓷</h3>
+        <p>泥的裂开、釉的流淌、窑位的偶然——当代陶艺家不再回避这些「瑕疵」，而是把它们当作作品本身。器物从实用中抽身，成为观念、装置与实验。</p>
+        <div class="art-actions">
+          <button class="btn btn-ink" id="glazeFire" type="button">再烧一窑</button>
+          <span class="hint">每一窑的釉方都不同。</span>
+        </div>
+      </div>
+      <figure class="art-canvas-wrap" id="glazeWrap" data-reveal style="--d:.12s">
+        <canvas id="glazeCanvas" role="img" aria-label="随机生成的当代陶艺器型与流釉效果"></canvas>
+        <figcaption class="art-recipe" id="glazeRecipe">釉方 #0000</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <p class="footer-big" aria-hidden="true">器以载道</p>
+  <div class="footer-row">
+    <p>古今陶瓷艺术 · 宣传页</p>
+    <p>本页所有器型插画与纹样均由内联 SVG / CSS / Canvas 实时绘制，未加载任何外部图片、字体或媒体资源。</p>
+    <a href="#hero">回到顶部 ↑</a>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">回窑</button>
+
+<script>
+(function(){
+'use strict';
+/* =========================================================
+   古今陶瓷艺术 · 交互脚本
+   所有器型、纹样与插画都由下面的代码用 SVG / Canvas 实时生成
+   ========================================================= */
+const doc = document, root = doc.documentElement;
+root.classList.remove('no-js'); root.classList.add('js');
+const NS = 'http://www.w3.org/2000/svg';
+const $ = (s, c) => (c || doc).querySelector(s);
+const $$ = (s, c) => Array.from((c || doc).querySelectorAll(s));
+const clamp = (v, a, b) => v < a ? a : (v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeIO = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const smooth = t => t*t*(3 - 2*t);
+const f2 = n => Math.round(n*100) / 100;
+const mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : {matches:false};
+const isReduce = () => mqReduce.matches;
+
+function el(tag, attrs, parent){
+  const n = doc.createElementNS(NS, tag);
+  if (attrs) for (const k in attrs){ if (attrs[k] !== undefined && attrs[k] !== null) n.setAttribute(k, attrs[k]); }
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function html(tag, cls, parent, text){
+  const n = doc.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  if (parent) parent.appendChild(n);
+  return n;
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const hex2rgb = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+const rgbStr = a => 'rgb(' + a.map(v => Math.round(v)).join(',') + ')';
+const mixRGB = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
+
+/* ---------- 统一的滚动 / 尺寸调度 ---------- */
+const scrollHandlers = [], resizeHandlers = [];
+let ticking = false;
+function onScrollTick(){
+  ticking = false;
+  const y = window.scrollY, vh = window.innerHeight;
+  for (let i = 0; i < scrollHandlers.length; i++) scrollHandlers[i](y, vh);
+}
+window.addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(onScrollTick); } }, {passive:true});
+window.addEventListener('resize', function(){ for (let i = 0; i < resizeHandlers.length; i++) resizeHandlers[i](); onScrollTick(); });
+function tween(from, to, dur, fn, done){
+  if (isReduce()){ fn(to); if (done) done(); return; }
+  const t0 = performance.now();
+  function step(now){
+    const k = clamp((now - t0) / dur, 0, 1);
+    fn(lerp(from, to, easeIO(k)));
+    if (k < 1) requestAnimationFrame(step); else if (done) done();
+  }
+  requestAnimationFrame(step);
+}
+
+/* =========================================================
+   器型引擎：把"剖面半径数组"变成器物轮廓，可任意插值变形
+   ========================================================= */
+const H = 100, N = 17;
+function sampleProfile(keys, n){
+  const m = keys.length;
+  const tan = keys.map((k, i) => {
+    const a = keys[Math.max(0, i - 1)], c = keys[Math.min(m - 1, i + 1)];
+    return (c[1] - a[1]) / Math.max(1e-6, c[0] - a[0]);
+  });
+  const out = [];
+  for (let i = 0; i < n; i++){
+    const y = i / (n - 1);
+    let j = 0; while (j < m - 2 && y > keys[j + 1][0]) j++;
+    const k0 = keys[j], k1 = keys[j + 1], h = k1[0] - k0[0], u = clamp((y - k0[0]) / h, 0, 1);
+    const u2 = u*u, u3 = u2*u;
+    out.push((2*u3 - 3*u2 + 1)*k0[1] + (u3 - 2*u2 + u)*h*tan[j] + (-2*u3 + 3*u2)*k1[1] + (u3 - u2)*h*tan[j + 1]);
+  }
+  return out;
+}
+const PROFILES = {
+  basin: sampleProfile([[0,.50],[.06,.485],[.4,.43],[.82,.30],[1,.26]], N),
+  han:   sampleProfile([[0,.20],[.05,.165],[.14,.17],[.22,.26],[.36,.40],[.55,.42],[.8,.33],[1,.27]], N),
+  lotus: sampleProfile([[0,.33],[.07,.20],[.2,.18],[.32,.34],[.5,.37],[.74,.27],[.91,.22],[1,.30]], N),
+  tang:  sampleProfile([[0,.22],[.05,.18],[.16,.19],[.3,.37],[.5,.43],[.72,.38],[.92,.25],[1,.23]], N),
+  song:  sampleProfile([[0,.09],[.04,.08],[.09,.10],[.18,.30],[.28,.38],[.5,.36],[.75,.26],[.93,.17],[1,.19]], N),
+  yuan:  sampleProfile([[0,.25],[.06,.225],[.12,.24],[.24,.41],[.38,.47],[.6,.42],[.85,.29],[1,.26]], N),
+  ming:  sampleProfile([[0,.43],[.15,.42],[.6,.37],[.9,.28],[1,.26]], N),
+  qing:  sampleProfile([[0,.20],[.05,.13],[.2,.11],[.34,.13],[.44,.26],[.6,.38],[.78,.34],[.93,.20],[1,.21]], N),
+  hero:  sampleProfile([[0,.135],[.04,.095],[.12,.078],[.28,.088],[.42,.16],[.55,.30],[.72,.38],[.86,.30],[.95,.155],[1,.165]], N)
+};
+const radiusAt = (r, y) => {
+  const n = r.length - 1, f = clamp(y, 0, 1)*n, i = Math.min(n - 1, Math.floor(f));
+  return lerp(r[i], r[i + 1], f - i);
+};
+function bodyPath(r, top){
+  const n = r.length, pts = [], segs = [];
+  for (let i = 0; i < n; i++) pts.push([r[i]*H, top + i/(n - 1)*H]);
+  for (let i = 0; i < n - 1; i++){
+    const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
+    segs.push([
+      [p1[0] + (p2[0] - p0[0])/6, p1[1] + (p2[1] - p0[1])/6],
+      [p2[0] - (p3[0] - p1[0])/6, p2[1] - (p3[1] - p1[1])/6],
+      p2
+    ]);
+  }
+  let d = 'M' + f2(pts[0][0]) + ',' + f2(pts[0][1]);
+  for (const s of segs) d += 'C' + f2(s[0][0]) + ',' + f2(s[0][1]) + ' ' + f2(s[1][0]) + ',' + f2(s[1][1]) + ' ' + f2(s[2][0]) + ',' + f2(s[2][1]);
+  const rb = pts[n - 1], bw = rb[0], dip = Math.min(6, bw*0.17);
+  d += 'C' + f2(bw*0.5) + ',' + f2(rb[1] + dip) + ' ' + f2(-bw*0.5) + ',' + f2(rb[1] + dip) + ' ' + f2(-bw) + ',' + f2(rb[1]);
+  for (let i = segs.length - 1; i >= 0; i--){
+    const s = segs[i], p1 = pts[i];
+    d += 'C' + f2(-s[1][0]) + ',' + f2(s[1][1]) + ' ' + f2(-s[0][0]) + ',' + f2(s[0][1]) + ' ' + f2(-p1[0]) + ',' + f2(p1[1]);
+  }
+  return d + 'Z';
+}
+function hlPath(r, top){
+  const n = r.length, a = 2, b = Math.min(n - 3, 9);
+  let d = '';
+  for (let i = a; i <= b; i++) d += (i === a ? 'M' : 'L') + f2(-r[i]*H*0.6) + ',' + f2(top + i/(n - 1)*H);
+  return d;
+}
+function buildVessel(parent, o){
+  o = o || {};
+  const uid = o.uid, top = o.top || 0;
+  const defs = el('defs', null, parent);
+  const lg = el('linearGradient', {id: uid + '-g', x1: 0, x2: 1, y1: 0, y2: 0}, defs);
+  const stops = [0, .3, .62, 1].map(p => el('stop', {offset: p, 'stop-color': '#fff'}, lg));
+  const cp = el('clipPath', {id: uid + '-c'}, defs);
+  const clip = el('path', {d: ''}, cp);
+  const g = el('g', null, parent);
+  const shadow = el('ellipse', {cx: 0, cy: top + H + 5, rx: 20, ry: 3.2, fill: 'rgba(25,23,21,.18)'}, g);
+  const body = el('path', {d: '', fill: 'url(#' + uid + '-g)', stroke: o.stroke || '#6B655E', 'stroke-width': o.sw || 0.6, 'stroke-linejoin': 'round'}, g);
+  const cg = el('g', {'clip-path': 'url(#' + uid + '-c)'}, g);
+  const patG = el('g', {transform: 'translate(0,' + top + ') scale(' + H + ')'}, cg);
+  const shade = el('path', {d: '', fill: o.shade || 'url(#shadeGrad)'}, cg);
+  const hl = el('path', {d: '', fill: 'none', stroke: '#fff', 'stroke-width': o.hlw || 2.2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0}, cg);
+  const rim = el('ellipse', {cx: 0, cy: top, rx: 10, ry: 2, fill: '#333'}, g);
+  const rimIn = el('ellipse', {cx: 0, cy: top + 0.4, rx: 8, ry: 1.4, fill: 'url(#rimGrad)'}, g);
+  return {uid: uid, top: top, stops: stops, clip: clip, body: body, shade: shade, hl: hl, rim: rim, rimIn: rimIn, shadow: shadow, patG: patG, pats: []};
+}
+/* 给器物加一层纹样；band(y0,y1,fn) 会按该高度的器身半径做横向压缩，模拟纹样绕器一周 */
+function addPattern(v, fn, r, color){
+  const g = el('g', {opacity: 0}, v.patG);
+  if (color){
+    if (color.c) g.style.setProperty('--pc1', color.c);
+    if (color.f) g.style.setProperty('--pf1', color.f);
+    if (color.c2) g.style.setProperty('--pc2', color.c2);
+    if (color.f2) g.style.setProperty('--pf2', color.f2);
+  }
+  const rows = [];
+  const band = function(y0, y1, cb){
+    const y = (y0 + y1)/2, rx = radiusAt(r, y);
+    const sub = el('g', {transform: 'translate(0,' + f2(y) + ') scale(' + f2(rx) + ',1)'}, g);
+    cb(sub, y1 - y0, rx);
+    rows.push({node: sub, y: y});
+  };
+  fn(g, band);
+  const p = {g: g, rows: rows};
+  v.pats.push(p);
+  return p;
+}
+function renderVessel(v, r, glaze, gloss, ops){
+  const d = bodyPath(r, v.top), top = v.top;
+  v.body.setAttribute('d', d); v.clip.setAttribute('d', d); v.shade.setAttribute('d', d);
+  const rx = r[0]*H, ry = Math.max(1.5, rx*0.16);
+  v.rim.setAttribute('rx', f2(rx)); v.rim.setAttribute('ry', f2(ry));
+  v.rimIn.setAttribute('rx', f2(rx*0.84)); v.rimIn.setAttribute('ry', f2(ry*0.8));
+  v.rim.setAttribute('fill', rgbStr(mixRGB(glaze[0], [25, 23, 21], 0.28)));
+  v.shadow.setAttribute('rx', f2(r[r.length - 1]*H*1.25));
+  for (let i = 0; i < v.stops.length; i++) v.stops[i].setAttribute('stop-color', rgbStr(glaze[i]));
+  v.hl.setAttribute('d', hlPath(r, top));
+  v.hl.setAttribute('opacity', f2(gloss*0.5));
+  for (let i = 0; i < v.pats.length; i++){
+    const p = v.pats[i], o = ops ? ops[i] : 0;
+    p.g.setAttribute('opacity', f2(o));
+    if (o > 0.01) for (const row of p.rows) row.node.setAttribute('transform', 'translate(0,' + f2(row.y) + ') scale(' + f2(radiusAt(r, row.y)) + ',1)');
+  }
+}
+
+/* =========================================================
+   纹样基元
+   ========================================================= */
+function line(s, x1, y1, x2, y2, cls, w){
+  return el('path', {d: 'M' + f2(x1) + ',' + f2(y1) + 'L' + f2(x2) + ',' + f2(y2), class: cls, 'stroke-width': w, 'stroke-linecap': 'round'}, s);
+}
+function meander(s, x0, x1, y, h, unit, cls, w){
+  const n = Math.max(1, Math.round((x1 - x0)/unit)), st = (x1 - x0)/n, a = st*0.82;
+  let d = '';
+  for (let i = 0; i < n; i++){
+    const x = x0 + i*st;
+    d += 'M' + f2(x) + ',' + f2(y + h) + 'L' + f2(x) + ',' + f2(y) + 'L' + f2(x + a) + ',' + f2(y) + 'L' + f2(x + a) + ',' + f2(y + h*0.72) + 'L' + f2(x + st*0.24) + ',' + f2(y + h*0.72) + 'L' + f2(x + st*0.24) + ',' + f2(y + h*0.3) + 'L' + f2(x + st*0.58) + ',' + f2(y + h*0.3);
+    d += 'M' + f2(x + st) + ',' + f2(y + h) + 'L' + f2(x + a) + ',' + f2(y + h);
+  }
+  return el('path', {d: d, class: cls, 'stroke-width': w, 'stroke-linecap': 'square', 'stroke-linejoin': 'miter'}, s);
+}
+function lotus(s, x0, x1, yTip, yBase, n, cls, w, fill){
+  const st = (x1 - x0)/n, ah = Math.abs(yBase - yTip), dir = yBase > yTip ? 1 : -1;
+  let d = '';
+  for (let i = 0; i < n; i++){
+    const x = x0 + i*st, xm = x + st/2;
+    d += 'M' + f2(x) + ',' + f2(yBase) + 'C' + f2(x) + ',' + f2(yBase - dir*ah*0.55) + ' ' + f2(xm - st*0.2) + ',' + f2(yTip + dir*ah*0.14) + ' ' + f2(xm) + ',' + f2(yTip) + 'C' + f2(xm + st*0.2) + ',' + f2(yTip + dir*ah*0.14) + ' ' + f2(x + st) + ',' + f2(yBase - dir*ah*0.55) + ' ' + f2(x + st) + ',' + f2(yBase);
+  }
+  el('path', {d: d, class: fill ? (fill + ' draw') : cls, 'stroke-width': w, 'stroke-linejoin': 'round'}, s);
+  let d2 = '';
+  for (let i = 0; i < n; i++){ const xm = x0 + i*st + st/2; d2 += 'M' + f2(xm) + ',' + f2(yBase) + 'L' + f2(xm) + ',' + f2(yTip + dir*ah*0.36); }
+  el('path', {d: d2, class: cls, 'stroke-width': f2(w*0.7), 'stroke-linecap': 'round', opacity: .7}, s);
+}
+function vine(s, x0, x1, y, amp, waves, cls, w){
+  let d = '';
+  const n = 64;
+  for (let i = 0; i <= n; i++){
+    const t = i/n;
+    d += (i ? 'L' : 'M') + f2(x0 + (x1 - x0)*t) + ',' + f2(y + Math.sin(t*Math.PI*2*waves)*amp);
+  }
+  return el('path', {d: d, class: cls, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round'}, s);
+}
+function flower(s, x, y, r, n, fill, w, core){
+  for (let i = 0; i < n; i++){
+    el('ellipse', {cx: f2(x), cy: f2(y - r*0.56), rx: f2(r*0.36), ry: f2(r*0.5), class: fill, 'stroke-width': w, transform: 'rotate(' + f2(i/n*360) + ' ' + f2(x) + ' ' + f2(y) + ')'}, s);
+  }
+  el('circle', {cx: f2(x), cy: f2(y), r: f2(r*0.26), class: core}, s);
+}
+function leaf(s, x, y, len, ang, cls, w){
+  el('path', {d: 'M' + f2(x) + ',' + f2(y) + 'Q' + f2(x + len*0.5) + ',' + f2(y - len*0.42) + ' ' + f2(x + len) + ',' + f2(y) + 'Q' + f2(x + len*0.5) + ',' + f2(y + len*0.42) + ' ' + f2(x) + ',' + f2(y) + 'Z', class: cls, 'stroke-width': w, 'stroke-linejoin': 'round', transform: 'rotate(' + f2(ang) + ' ' + f2(x) + ' ' + f2(y) + ')'}, s);
+}
+function cloud(s, x, y, k, cls, w){
+  const d = 'M' + f2(x - k) + ',' + f2(y) + 'C' + f2(x - k) + ',' + f2(y - k*0.9) + ' ' + f2(x + k*0.55) + ',' + f2(y - k*0.9) + ' ' + f2(x + k*0.55) + ',' + f2(y - k*0.1) + 'C' + f2(x + k*0.55) + ',' + f2(y + k*0.45) + ' ' + f2(x - k*0.15) + ',' + f2(y + k*0.45) + ' ' + f2(x - k*0.15) + ',' + f2(y) + 'C' + f2(x - k*0.15) + ',' + f2(y - k*0.32) + ' ' + f2(x + k*0.25) + ',' + f2(y - k*0.32) + ' ' + f2(x + k*0.2) + ',' + f2(y - k*0.05);
+  return el('path', {d: d, class: cls, 'stroke-width': w, 'stroke-linecap': 'round'}, s);
+}
+function fish(s, x, y, k, flip, cls, w){
+  const q = flip ? -1 : 1;
+  el('path', {d: 'M' + f2(x - q*k) + ',' + f2(y) + 'C' + f2(x - q*k*0.5) + ',' + f2(y - k*0.55) + ' ' + f2(x + q*k*0.3) + ',' + f2(y - k*0.5) + ' ' + f2(x + q*k*0.55) + ',' + f2(y) + 'C' + f2(x + q*k*0.3) + ',' + f2(y + k*0.5) + ' ' + f2(x - q*k*0.5) + ',' + f2(y + k*0.55) + ' ' + f2(x - q*k) + ',' + f2(y) + 'Z', class: cls, 'stroke-width': w, 'stroke-linejoin': 'round'}, s);
+  el('path', {d: 'M' + f2(x + q*k*0.55) + ',' + f2(y) + 'L' + f2(x + q*k) + ',' + f2(y - k*0.42) + 'L' + f2(x + q*k*0.86) + ',' + f2(y) + 'L' + f2(x + q*k) + ',' + f2(y + k*0.42) + 'Z', class: cls, 'stroke-width': w, 'stroke-linejoin': 'round'}, s);
+  el('circle', {cx: f2(x - q*k*0.62), cy: f2(y - k*0.08), r: f2(k*0.09), class: cls.replace('p-l1', 'p-d1').replace('p-l2', 'p-d2')}, s);
+}
+function crackle(s, x0, y0, x1, y1, seed, cls, w, cols, rows){
+  const rnd = mulberry32(seed), pts = [], cw = (x1 - x0)/cols, ch = (y1 - y0)/rows;
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++){
+    const ex = (i === 0 || i === cols) ? 0 : (rnd() - .5)*cw*0.8, ey = (j === 0 || j === rows) ? 0 : (rnd() - .5)*ch*0.8;
+    pts.push([x0 + i*cw + ex, y0 + j*ch + ey]);
+  }
+  const at = function(i, j){ return pts[j*(cols + 1) + i]; };
+  let d = '';
+  const seg = function(p, q){
+    const mx = (p[0] + q[0])/2 + (rnd() - .5)*cw*0.24, my = (p[1] + q[1])/2 + (rnd() - .5)*ch*0.24;
+    d += 'M' + f2(p[0]) + ',' + f2(p[1]) + 'Q' + f2(mx) + ',' + f2(my) + ' ' + f2(q[0]) + ',' + f2(q[1]);
+  };
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++){
+    const p = at(i, j);
+    if (i < cols && rnd() > 0.1) seg(p, at(i + 1, j));
+    if (j < rows && rnd() > 0.1) seg(p, at(i, j + 1));
+    if (i < cols && j < rows && rnd() < 0.4) seg(p, at(i + 1, j + 1));
+    if (i > 0 && j < rows && rnd() < 0.2) seg(p, at(i - 1, j + 1));
+  }
+  return el('path', {d: d, class: cls, 'stroke-width': w, 'stroke-linecap': 'round'}, s);
+}
+function peony(s, r, c1, c2, core){
+  const rings = [[r, 7, c2], [r*0.72, 6, c1], [r*0.44, 5, c1]];
+  rings.forEach(function(ring, k){
+    for (let i = 0; i < ring[1]; i++){
+      el('ellipse', {cx: 0, cy: f2(-ring[0]*0.5), rx: f2(ring[0]*0.42), ry: f2(ring[0]*0.52), fill: ring[2], stroke: 'rgba(255,255,255,.75)', 'stroke-width': f2(r*0.035), transform: 'rotate(' + f2(i/ring[1]*360 + k*25) + ')'}, s);
+    }
+  });
+  el('circle', {cx: 0, cy: 0, r: f2(r*0.2), fill: core}, s);
+}
+function bird(s, x, y, k, o){
+  const g = el('g', {transform: 'translate(' + f2(x) + ',' + f2(y) + ') scale(' + f2(k) + ')'}, s);
+  el('path', {d: 'M-0.05,0 L-0.05,-0.22 M0.08,0 L0.08,-0.22', stroke: o.leg, fill: 'none', 'stroke-width': .03, 'stroke-linecap': 'round'}, g);
+  el('path', {d: 'M-0.28,-0.55 C-0.6,-0.95 -0.75,-0.6 -0.62,-0.35 C-0.72,-0.5 -0.85,-0.3 -0.66,-0.2 C-0.5,-0.3 -0.4,-0.35 -0.3,-0.4 Z', fill: o.tail, stroke: o.outline, 'stroke-width': .025, 'stroke-linejoin': 'round'}, g);
+  el('path', {d: 'M-0.3,-0.5 C-0.32,-0.85 0.05,-0.95 0.2,-0.72 C0.32,-0.55 0.26,-0.25 0.02,-0.22 C-0.18,-0.2 -0.28,-0.3 -0.3,-0.5 Z', fill: o.body, stroke: o.outline, 'stroke-width': .025, 'stroke-linejoin': 'round'}, g);
+  el('path', {d: 'M-0.2,-0.6 C-0.05,-0.7 0.1,-0.6 0.08,-0.45 C0.0,-0.38 -0.16,-0.42 -0.2,-0.6 Z', fill: o.wing, stroke: o.outline, 'stroke-width': .02, 'stroke-linejoin': 'round'}, g);
+  el('circle', {cx: 0.24, cy: -0.9, r: 0.13, fill: o.body, stroke: o.outline, 'stroke-width': .025}, g);
+  el('path', {d: 'M0.18,-1.02 C0.2,-1.12 0.27,-1.1 0.27,-1.03 C0.31,-1.11 0.37,-1.07 0.34,-1.0 Z', fill: o.comb, stroke: o.outline, 'stroke-width': .02, 'stroke-linejoin': 'round'}, g);
+  el('path', {d: 'M0.36,-0.92 L0.5,-0.88 L0.36,-0.84 Z', fill: o.beak, stroke: o.outline, 'stroke-width': .02, 'stroke-linejoin': 'round'}, g);
+  el('circle', {cx: 0.27, cy: -0.92, r: 0.025, fill: o.outline}, g);
+  el('path', {d: 'M0.33,-0.84 C0.36,-0.78 0.3,-0.74 0.28,-0.8 Z', fill: o.comb}, g);
+}
+function chick(s, x, y, k){
+  const g = el('g', {transform: 'translate(' + f2(x) + ',' + f2(y) + ') scale(' + f2(k) + ')'}, s);
+  el('path', {d: 'M-0.05,0 L-0.05,-0.3 M0.1,0 L0.1,-0.3', stroke: '#B55A2B', 'stroke-width': .06, 'stroke-linecap': 'round', fill: 'none'}, g);
+  el('ellipse', {cx: 0, cy: -0.55, rx: .42, ry: .36, fill: '#F2C63A', stroke: '#1F3A9B', 'stroke-width': .07}, g);
+  el('circle', {cx: .34, cy: -0.92, r: .24, fill: '#F2C63A', stroke: '#1F3A9B', 'stroke-width': .07}, g);
+  el('path', {d: 'M.56,-.96 L.76,-.9 L.56,-.84 Z', fill: '#D5342B', stroke: '#1F3A9B', 'stroke-width': .05, 'stroke-linejoin': 'round'}, g);
+  el('circle', {cx: .4, cy: -0.96, r: .045, fill: '#1F3A9B'}, g);
+}
+/* 在被横向压缩的 band 里开一块不被压缩的分组，保证圆的东西还是圆 */
+function un(parent, x, y, rx){ return el('g', {transform: 'translate(' + f2(x) + ',' + f2(y) + ') scale(' + f2(1/rx) + ',1)'}, parent); }
+
+/* =========================================================
+   八个节点的器身纹样
+   ========================================================= */
+const ERA_PATS = [
+  /* 01 彩陶：弦纹、折线纹、鱼纹、圆点 */
+  function(g, band){
+    band(.05,.11,function(s, h){ line(s, -1, -h*.25, 1, -h*.25, 'p-l1', .012); line(s, -1, h*.3, 1, h*.3, 'p-l1', .008); });
+    band(.14,.3,function(s, h){
+      let d = ''; const n = 12;
+      for (let i = 0; i <= n; i++) d += (i ? 'L' : 'M') + f2(-1 + 2*i/n) + ',' + f2(i % 2 ? h/2 : -h/2);
+      el('path', {d: d, class: 'p-l1', 'stroke-width': .012, 'stroke-linejoin': 'miter'}, s);
+      line(s, -1, -h/2, 1, -h/2, 'p-l1', .008); line(s, -1, h/2, 1, h/2, 'p-l1', .008);
+    });
+    band(.34,.62,function(s, h, rx){
+      for (let i = 0; i < 3; i++) fish(un(s, -0.62 + i*0.62, 0, rx), 0, 0, h*.34, i % 2 === 0, 'p-l1', .011);
+    });
+    band(.66,.76,function(s, h, rx){
+      for (let i = 0; i < 7; i++) el('circle', {cx: 0, cy: 0, r: f2(h*.2), class: 'p-d1'}, un(s, -0.82 + i*0.273, 0, rx));
+    });
+    band(.8,.9,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .012); line(s, -1, h*.3, 1, h*.3, 'p-l1', .012); });
+  },
+  /* 02 釉陶：锯齿纹、云气纹 */
+  function(g, band){
+    band(.05,.11,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .01); line(s, -1, h*.3, 1, h*.3, 'p-l1', .01); });
+    band(.16,.26,function(s, h){
+      let d = ''; const n = 16;
+      for (let i = 0; i <= n; i++) d += (i ? 'L' : 'M') + f2(-1 + 2*i/n) + ',' + f2(i % 2 ? h/2 : -h/2);
+      el('path', {d: d, class: 'p-l1', 'stroke-width': .01}, s);
+    });
+    band(.3,.52,function(s, h, rx){ for (let i = 0; i < 3; i++) cloud(un(s, -0.62 + i*0.62, 0, rx), 0, 0, h*.36, 'p-l1', .012); });
+    band(.56,.78,function(s, h, rx){ for (let i = 0; i < 3; i++) cloud(un(s, -0.66 + i*0.66, 0, rx), 0, 0, h*.32, 'p-l2', .011); });
+    band(.82,.9,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .01); line(s, -1, h*.3, 1, h*.3, 'p-l1', .006); });
+  },
+  /* 03 青瓷：莲瓣纹、弦纹 */
+  function(g, band){
+    band(.03,.1,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 7, 'p-l1', .008, 'p-f1'); });
+    band(.13,.2,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .008); line(s, -1, h*.3, 1, h*.3, 'p-l1', .006); });
+    band(.24,.42,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 5, 'p-l1', .01, 'p-f1'); });
+    band(.46,.8,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 5, 'p-l1', .012, 'p-f1'); });
+    band(.84,.97,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 6, 'p-l1', .008, 'p-f1'); });
+  },
+  /* 04 三彩：垂流釉斑 */
+  function(g, band){
+    band(.08,.8,function(s, h, rx){
+      const cols = ['#C8832A', '#3F8F6B', '#EFE3C4', '#B55A2B', '#3F8F6B', '#C8832A'];
+      const ends = [.66, .5, .78, .44, .7, .58];
+      for (let i = 0; i < 6; i++){
+        const x = -0.82 + i*0.328, w = 0.11 + ((i*37) % 5)*0.014, y0 = -h/2, y1 = y0 + ends[i]*h, ym = y0 + (y1 - y0)*0.55;
+        const d = 'M' + f2(x - w) + ',' + f2(y0) + 'C' + f2(x - w) + ',' + f2(ym) + ' ' + f2(x - w*.5) + ',' + f2(y1 - h*.12) + ' ' + f2(x - w*.5) + ',' + f2(y1) + 'A' + f2(w*.5) + ',' + f2(w*.5) + ' 0 0 0 ' + f2(x + w*.5) + ',' + f2(y1) + 'C' + f2(x + w*.5) + ',' + f2(y1 - h*.12) + ' ' + f2(x + w) + ',' + f2(ym) + ' ' + f2(x + w) + ',' + f2(y0) + 'Z';
+        el('path', {d: d, fill: cols[i], opacity: .92}, s);
+      }
+      const rnd = mulberry32(11);
+      for (let i = 0; i < 14; i++) el('circle', {cx: 0, cy: 0, r: f2(0.012 + rnd()*0.018), fill: cols[i % 6], opacity: .9}, un(s, -0.8 + rnd()*1.6, -h*.35 + rnd()*h*.6, rx));
+    });
+  },
+  /* 05 名窑：冰裂纹 */
+  function(g, band){
+    band(.02,.5,function(s, h){ crackle(s, -1, -h/2, 1, h/2, 31, 'p-l1', .005, 7, 3); });
+    band(.5,.98,function(s, h){ crackle(s, -1, -h/2, 1, h/2, 47, 'p-l1', .005, 7, 3); });
+  },
+  /* 06 青花：回纹、莲瓣、缠枝牡丹 */
+  function(g, band){
+    band(.03,.09,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .008); line(s, -1, h*.3, 1, h*.3, 'p-l1', .008); });
+    band(.1,.17,function(s, h){ meander(s, -1, 1, -h/2, h/2, .25, 'p-l1', .008); });
+    band(.19,.28,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 7, 'p-l1', .008, 'p-f1'); });
+    band(.3,.33,function(s, h){ line(s, -1, 0, 1, 0, 'p-l1', .008); });
+    band(.35,.63,function(s, h, rx){
+      vine(s, -1, 1, 0, h*.2, 1.5, 'p-l1', .009);
+      [[-.6, -h*.12, .3], [0, h*.12, .26], [.6, -h*.12, .3]].forEach(function(p){ flower(un(s, p[0], p[1], rx), 0, 0, h*p[2], 6, 'p-f1', .007, 'p-d1'); });
+      for (let i = 0; i < 6; i++) leaf(un(s, -.8 + i*.32, (i % 2 ? h*.16 : -h*.16), rx), 0, 0, h*.3, i % 2 ? -25 : 155, 'p-f1', .005);
+    });
+    band(.65,.68,function(s, h){ line(s, -1, 0, 1, 0, 'p-l1', .008); });
+    band(.7,.86,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 6, 'p-l1', .008, 'p-f1'); });
+    band(.88,.97,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .008); line(s, -1, h*.3, 1, h*.3, 'p-l1', .008); });
+  },
+  /* 07 斗彩：青花勾线 + 釉上填彩，子母鸡图 */
+  function(g, band){
+    band(.04,.12,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .008); line(s, -1, h*.3, 1, h*.3, 'p-l1', .008); });
+    band(.16,.86,function(s, h, rx){
+      const u = un(s, 0, 0, rx), fy = h/2;
+      el('path', {d: 'M' + f2(-rx) + ',' + f2(fy) + 'C' + f2(-rx*.95) + ',' + f2(fy - h*.5) + ' ' + f2(-rx*.62) + ',' + f2(fy - h*.62) + ' ' + f2(-rx*.5) + ',' + f2(fy - h*.3) + 'C' + f2(-rx*.42) + ',' + f2(fy - h*.55) + ' ' + f2(-rx*.3) + ',' + f2(fy - h*.35) + ' ' + f2(-rx*.26) + ',' + f2(fy) + 'Z', class: 'p-f1', 'stroke-width': .008, 'stroke-linejoin': 'round'}, u);
+      bird(u, -.03, fy, h*.42, {body: '#FBF7EC', wing: '#E6B422', tail: '#1F3A9B', comb: '#D5342B', beak: '#E6B422', leg: '#B55A2B', outline: '#1F3A9B'});
+      chick(u, rx*.52, fy, h*.2);
+      el('path', {d: 'M' + f2(rx*.62) + ',' + f2(-h*.1) + 'Q' + f2(rx*.7) + ',' + f2(h*.05) + ' ' + f2(rx*.56) + ',' + f2(h*.18), fill: 'none', stroke: '#4E9A5F', 'stroke-width': .008, 'stroke-linecap': 'round'}, u);
+      flower(un(u, rx*.64, -h*.2, 1), 0, 0, h*.13, 5, 'p-f2', .006, 'p-d2');
+    });
+    band(.88,.97,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .008); line(s, -1, h*.3, 1, h*.3, 'p-l1', .008); });
+  },
+  /* 08 粉彩：蕉叶纹、回纹、牡丹 */
+  function(g, band){
+    band(.03,.1,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .006); line(s, -1, h*.3, 1, h*.3, 'p-l1', .006); });
+    band(.12,.4,function(s, h){
+      const n = 5;
+      for (let i = 0; i < n; i++){
+        const x0 = -1 + 2*i/n, x1 = x0 + 2/n, xm = (x0 + x1)/2;
+        el('path', {d: 'M' + f2(x0 + .05) + ',' + f2(h/2) + 'C' + f2(x0) + ',' + f2(0) + ' ' + f2(xm - .06) + ',' + f2(-h*.3) + ' ' + f2(xm) + ',' + f2(-h/2) + 'C' + f2(xm + .06) + ',' + f2(-h*.3) + ' ' + f2(x1) + ',' + f2(0) + ' ' + f2(x1 - .05) + ',' + f2(h/2), class: 'p-f1', 'stroke-width': .008, 'stroke-linejoin': 'round'}, s);
+        line(s, xm, h/2, xm, -h*.38, 'p-l1', .005);
+      }
+    });
+    band(.42,.47,function(s, h){ meander(s, -1, 1, -h/2, h/2, .2, 'p-l1', .006); });
+    band(.5,.9,function(s, h, rx){
+      const u = un(s, 0, 0, rx);
+      leaf(u, 0, 0, .2, -25, 'p-f1', .005); leaf(u, 0, 0, .2, 155, 'p-f1', .005);
+      leaf(u, 0, 0, .18, 35, 'p-f1', .005); leaf(u, 0, 0, .18, 215, 'p-f1', .005);
+      peony(un(u, -rx*.35, -h*.1, 1), h*.3, '#E8739B', '#F8C3D2', '#E8B93B');
+      peony(un(u, rx*.42, h*.14, 1), h*.22, '#F29BB5', '#FBDDE6', '#E8B93B');
+    });
+    band(.92,.99,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 6, 'p-l1', .006, 'p-f1'); });
+  }
+];
+
+/* 首屏玉壶春瓶的青花缠枝 */
+function patHero(g, band){
+  band(.04,.09,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .006); line(s, -1, h*.3, 1, h*.3, 'p-l1', .006); });
+  band(.11,.2,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 6, 'p-l1', .006, 'p-f1'); });
+  band(.44,.5,function(s, h){ meander(s, -1, 1, -h/2, h/2, .2, 'p-l1', .006); });
+  band(.52,.76,function(s, h, rx){
+    vine(s, -1, 1, 0, h*.18, 1.5, 'p-l1', .007);
+    flower(un(s, -.55, -h*.1, rx), 0, 0, h*.26, 6, 'p-f1', .006, 'p-d1');
+    flower(un(s, .05, h*.12, rx), 0, 0, h*.22, 5, 'p-f1', .006, 'p-d1');
+    flower(un(s, .6, -h*.1, rx), 0, 0, h*.26, 6, 'p-f1', .006, 'p-d1');
+    for (let i = 0; i < 4; i++) leaf(un(s, -.75 + i*.5, (i % 2 ? h*.15 : -h*.15), rx), 0, 0, h*.24, i % 2 ? -25 : 155, 'p-f1', .004);
+  });
+  band(.78,.9,function(s, h){ lotus(s, -1, 1, -h/2, h/2, 5, 'p-l1', .006, 'p-f1'); });
+  band(.92,.98,function(s, h){ line(s, -1, 0, 1, 0, 'p-l1', .006); });
+}
+/* 古今同器右侧：撞色版纹样 */
+function patPop(g, band){
+  band(.04,.1,function(s, h){ line(s, -1, -h*.3, 1, -h*.3, 'p-l1', .01); line(s, -1, h*.3, 1, h*.3, 'p-l1', .01); });
+  band(.12,.24,function(s, h, rx){
+    for (let i = 0; i < 4; i++) el('circle', {cx: 0, cy: 0, r: f2(h*.3), fill: '#FF3D8B', stroke: '#191715', 'stroke-width': .012}, un(s, -.72 + i*.48, 0, rx));
+  });
+  band(.27,.36,function(s, h){ el('rect', {x: -1, y: f2(-h/2), width: 2, height: f2(h), fill: '#1B3A9B'}, s); });
+  band(.4,.6,function(s, h){
+    let d = ''; const n = 8;
+    for (let i = 0; i <= n; i++) d += (i ? 'L' : 'M') + f2(-1 + 2*i/n) + ',' + f2(i % 2 ? h/2 : -h/2);
+    el('path', {d: d, class: 'p-l1', 'stroke-width': .02, 'stroke-linejoin': 'miter'}, s);
+  });
+  band(.63,.72,function(s, h){ el('rect', {x: -1, y: f2(-h/2), width: 2, height: f2(h), fill: '#00C2A8'}, s); });
+  band(.75,.9,function(s, h, rx){
+    for (let i = 0; i < 3; i++) el('path', {d: 'M0,' + f2(-h*.36) + 'L' + f2(h*.36) + ',' + f2(h*.3) + 'L' + f2(-h*.36) + ',' + f2(h*.3) + 'Z', fill: '#FFD23F', stroke: '#191715', 'stroke-width': .012, 'stroke-linejoin': 'round'}, un(s, -.6 + i*.6, 0, rx));
+  });
+}
+
+/* =========================================================
+   数据：八个历史节点（器型、釉色、纹样、说明）
+   ========================================================= */
+const ERAS = [
+  {no:'01', name:'彩陶', sub:'新石器时代 · 仰韶文化', years:'距今约 7000–5000 年', prof:'basin', vessel:'彩陶盆',
+   bg:'#2A2320', fg:'255,255,255', glaze:['#8E4A26','#C9713F','#B8622F','#7A3D1E'], pc:{c:'#2B1A12', f:'rgba(43,26,18,.22)'},
+   desc:'先民在红陶坯体上用铁、锰矿物颜料绘出鱼、人面与几何纹，再入窑低温烧成。纹样不是装饰，而是渔猎、祭祀与图腾的记录。',
+   type:'人面鱼纹彩陶盆（西安半坡出土）', temp:'约 800–1000℃', pat:'人面鱼纹、网纹、三角纹'},
+  {no:'02', name:'釉陶', sub:'秦汉', years:'公元前 221 – 公元 220 年', prof:'han', vessel:'绿釉陶壶',
+   bg:'#E9C46A', fg:'25,23,21', glaze:['#1F5A42','#4FA07D','#358564','#17452F'], pc:{c:'#143A2A', f:'rgba(20,58,42,.2)', c2:'#7A3B22'},
+   desc:'汉代以铜为呈色剂的低温铅釉，让陶器第一次披上翠绿。铅釉流动性大，常有自然垂流；云气纹则把升仙的想象画在壶上。',
+   type:'绿釉陶壶、云气纹彩绘陶壶', temp:'约 700–800℃（低温铅釉）', pat:'云气纹、锯齿纹'},
+  {no:'03', name:'青瓷', sub:'东汉 — 两晋南北朝', years:'公元 1 – 6 世纪', prof:'lotus', vessel:'莲花尊',
+   bg:'#C8372D', fg:'255,255,255', glaze:['#5E8F7B','#A9D4C0','#8ABFA9','#4E7C69'], pc:{c:'#3F6E5B', f:'rgba(255,255,255,.2)'},
+   desc:'浙江上虞一带的窑工在 1200℃ 以上的还原焰里，让胎釉中的铁烧出青绿——成熟青瓷由此诞生。佛教东传，莲瓣纹爬上器身。',
+   type:'越窑青瓷、青瓷莲花尊', temp:'约 1200–1300℃', pat:'莲瓣纹、弦纹'},
+  {no:'04', name:'三彩', sub:'隋唐', years:'581 – 907 年', prof:'tang', vessel:'三彩罐',
+   bg:'#6C46E0', fg:'255,255,255', glaze:['#C9B88F','#F4E9CF','#E6D6B0','#B39E72'], pc:{},
+   desc:'唐三彩以铅釉为媒，让铜绿、铁黄在器表自然交融，垂流成斑。与之并立的是邢窑白瓷——陆羽《茶经》称其“类雪类银”。',
+   type:'三彩骆驼、邢窑白瓷碗', temp:'三彩约 800℃ / 白瓷约 1300℃', pat:'流釉斑、刻划花'},
+  {no:'05', name:'名窑', sub:'宋 · 五大名窑', years:'960 – 1279 年', prof:'song', vessel:'汝窑梅瓶',
+   bg:'#262321', fg:'255,255,255', glaze:['#7FA9AE','#BCDDE0','#A4CCD0','#6E979C'], pc:{c:'#54757A'},
+   desc:'汝、官、哥、定、钧，把“少即是多”推到极致。汝窑天青，相传取意“雨过天青云破处”；哥窑的开片被称作“金丝铁线”。',
+   type:'汝窑天青釉瓶、哥窑开片盘', temp:'约 1200–1300℃', pat:'冰裂纹、素面'},
+  {no:'06', name:'青花', sub:'元', years:'1271 – 1368 年', prof:'yuan', vessel:'青花大罐',
+   bg:'#0F2466', fg:'255,255,255', glaze:['#C9C6BD','#FBFAF4','#EFECE2','#B9B5AA'], pc:{c:'#1B3A9B', f:'rgba(27,58,155,.2)'},
+   desc:'进口钴料“苏麻离青”高铁低锰，画在坯上、罩上透明釉，1300℃ 一次烧成。蓝白相映，从此成为世界认识中国陶瓷的第一眼。',
+   type:'元青花缠枝牡丹大罐', temp:'约 1300℃', pat:'缠枝牡丹、云龙纹'},
+  {no:'07', name:'斗彩', sub:'明 · 成化', years:'1368 – 1644 年', prof:'ming', vessel:'鸡缸杯',
+   bg:'#FF5A1F', fg:'25,23,21', glaze:['#CFD2D6','#FFFFFF','#F3F4F6','#BCC0C6'], pc:{c:'#1F3A9B', f:'rgba(31,58,155,.14)', c2:'#D5342B', f2:'rgba(213,52,43,.32)'},
+   desc:'釉下青花勾线，釉上红、黄、绿填彩，两次入窑。成化斗彩鸡缸杯以子母鸡图闻名，柔润淡雅，存世稀少。',
+   type:'成化斗彩鸡缸杯', temp:'高温烧瓷 + 约 700–800℃ 烘彩', pat:'子母鸡图、缠枝莲'},
+  {no:'08', name:'粉彩', sub:'清 · 康雍乾', years:'1644 – 1911 年', prof:'qing', vessel:'粉彩瓶',
+   bg:'#00A693', fg:'25,23,21', glaze:['#D8D2C8','#FFFDF8','#F6F1E8','#C6BFB2'], pc:{c:'#3D7A5A', f:'rgba(95,163,116,.36)'},
+   desc:'以“玻璃白”打底，颜料可以晕染出深浅，花瓣有了粉润的层次。粉彩、珐琅彩与郎窑红，把历代的釉色技法推向集大成。',
+   type:'粉彩牡丹瓶、珐琅彩碗', temp:'约 600–700℃ 烘彩', pat:'牡丹、蕉叶纹'}
+];
+ERAS.forEach(function(e){ e.glz = e.glaze.map(hex2rgb); });
+
+/* =========================================================
+   首屏：墨色山水 Canvas、瓷片、火候滑块
+   ========================================================= */
+function initInk(){
+  const cv = $('#inkCanvas');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  let w = 0, h = 0, raf = 0, visible = true;
+  const ribs = [];
+  for (let i = 0; i < 6; i++){
+    ribs.push({y: .38 + i*.085, amp: .04 + Math.random()*.05, f: .9 + i*.32, sp: .00016 + Math.random()*.0002, ph: Math.random()*6.28,
+      c: i % 3 === 0 ? '213,52,43' : (i % 3 === 1 ? '27,58,155' : '25,23,21'), a: .05 + Math.random()*.035});
+  }
+  function draw(ts){
+    raf = 0;
+    ctx.clearRect(0, 0, w, h);
+    for (const r of ribs){
+      ctx.beginPath();
+      for (let x = -24; x <= w + 24; x += 24){
+        const yy = h*(r.y + r.amp*Math.sin(x/Math.max(1, w)*r.f*Math.PI*2 + r.ph + ts*r.sp));
+        if (x === -24) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.lineTo(w + 24, h + 2); ctx.lineTo(-24, h + 2); ctx.closePath();
+      const g = ctx.createLinearGradient(0, h*(r.y - r.amp), 0, h*(r.y + .42));
+      g.addColorStop(0, 'rgba(' + r.c + ',' + r.a + ')');
+      g.addColorStop(1, 'rgba(' + r.c + ',0)');
+      ctx.fillStyle = g; ctx.fill();
+    }
+    if (visible && !isReduce()) raf = requestAnimationFrame(draw);
+  }
+  function resize(){
+    const d = Math.min(1.5, window.devicePixelRatio || 1);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = Math.max(1, Math.round(w*d)); cv.height = Math.max(1, Math.round(h*d));
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (!raf) draw(performance.now());
+  }
+  resize();
+  resizeHandlers.push(resize);
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if (visible && !raf && !isReduce()) raf = requestAnimationFrame(draw); }, {threshold: 0}).observe(cv);
+  }
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && visible && !raf && !isReduce()) raf = requestAnimationFrame(draw); });
+}
+function initShards(){
+  const host = $('#shards');
+  if (!host) return;
+  const rnd = mulberry32(5);
+  const cols = ['#1B3A9B', '#D5342B', '#8FBFAE', '#FFD23F', '#FF3D8B', '#C9713F', '#2E56D6'];
+  const spots = [[52,14],[80,12],[94,22],[92,56],[55,93],[96,96]];
+  spots.forEach(function(p, i){
+    const s = el('svg', {viewBox: '0 0 40 40', class: 'shard', 'data-parallax': f2(.06 + rnd()*.16), style: 'left:' + p[0] + '%;top:' + p[1] + '%;--rot:' + f2(rnd()*80 - 40) + 'deg'}, host);
+    const pts = [], n = 5 + Math.floor(rnd()*2);
+    for (let k = 0; k < n; k++){
+      const a = k/n*Math.PI*2 + rnd()*.5, rr = 10 + rnd()*9;
+      pts.push(f2(20 + Math.cos(a)*rr) + ',' + f2(20 + Math.sin(a)*rr));
+    }
+    el('polygon', {points: pts.join(' '), fill: cols[i % cols.length], stroke: '#191715', 'stroke-width': 1.1, 'stroke-linejoin': 'round'}, s);
+    el('path', {d: 'M' + pts[0] + 'L20,20', fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': 1}, s);
+  });
+}
+const KILN = [
+  {t: 20,   glz: ['#9C8A72','#D2C1A6','#C2AE90','#8C7A63'], gloss: 0,   pat: 0,   glow: 0,   note: '泥坯晾干，尚未入窑。'},
+  {t: 800,  glz: ['#C9A184','#F0D5BE','#E6C4A8','#B98F72'], gloss: .12, pat: 0,   glow: .42, note: '素烧：低温排尽水汽与有机物，坯体定型。'},
+  {t: 1150, glz: ['#8FA99A','#DCE9E0','#C2D6CB','#7C9687'], gloss: .55, pat: 0,   glow: .85, note: '釉料熔融，玻璃相生成，釉面开始发亮。'},
+  {t: 1240, glz: ['#BFC8C4','#F6F6EF','#E8E9E2','#A9B3AE'], gloss: .85, pat: .35, glow: .55, note: '钴料在釉下由灰转蓝。'},
+  {t: 1300, glz: ['#C9C6BD','#FBFAF4','#EFECE2','#B9B5AA'], gloss: 1,   pat: 1,   glow: .18, note: '高温还原焰，钴料在釉下显出蓝白。'}
+];
+KILN.forEach(function(k){ k.c = k.glz.map(hex2rgb); });
+function initHero(){
+  const svg = $('#heroVessel');
+  if (!svg) return;
+  const v = buildVessel(svg, {uid: 'hv', sw: .6, stroke: '#6B655E'});
+  const r = PROFILES.hero;
+  addPattern(v, patHero, r, {c: '#1B3A9B', f: 'rgba(27,58,155,.18)'});
+  const range = $('#kilnRange'), out = $('#kilnOut'), note = $('#kilnNote'), fire = $('#heroFire');
+  const stageBtns = $$('.kiln-stages button');
+  function kilnAt(t){
+    let i = 0;
+    while (i < KILN.length - 2 && t > KILN[i + 1].t) i++;
+    const a = KILN[i], c = KILN[i + 1], k = clamp((t - a.t)/(c.t - a.t), 0, 1), e = smooth(k);
+    return {
+      glaze: a.c.map(function(col, j){ return mixRGB(col, c.c[j], e); }),
+      gloss: lerp(a.gloss, c.gloss, e), pat: lerp(a.pat, c.pat, e), glow: lerp(a.glow, c.glow, e),
+      note: k < .5 ? a.note : c.note
+    };
+  }
+  function apply(t){
+    const s = kilnAt(t);
+    renderVessel(v, r, s.glaze, s.gloss, [s.pat]);
+    if (out.firstChild && out.firstChild.nodeType === 3) out.firstChild.nodeValue = String(Math.round(t));
+    else out.textContent = Math.round(t) + '℃';
+    note.textContent = s.note;
+    fire.style.opacity = f2(s.glow);
+    const on = t < 400 ? 0 : (t < 975 ? 1 : (t < 1220 ? 2 : 3));
+    stageBtns.forEach(function(btn, i){ btn.classList.toggle('is-on', i === on); });
+  }
+  range.addEventListener('input', function(){ apply(+range.value); });
+  stageBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tween(+range.value, +btn.dataset.t, 900, function(val){ range.value = Math.round(val); apply(val); });
+    });
+  });
+  apply(+range.value);
+}
+
+/* =========================================================
+   视差：纵向位移 + 走马灯横向位移
+   ========================================================= */
+function initParallax(){
+  const items = $$('[data-parallax]').map(function(n){ return {node: n, k: parseFloat(n.dataset.parallax) || 0}; });
+  const rows = $$('[data-marquee]').map(function(n){ return {node: n, dir: parseFloat(n.dataset.marquee) || 1, sec: n.parentElement}; });
+  scrollHandlers.push(function(y, vh){
+    if (isReduce()) return;
+    for (const it of items){
+      const r = it.node.getBoundingClientRect();
+      if (r.bottom < -260 || r.top > vh + 260) continue;
+      const c = r.top + r.height/2 - vh/2;
+      it.node.style.transform = 'translate3d(0,' + f2(-c*it.k) + 'px,0) rotate(var(--rot,0deg))';
+    }
+    for (const row of rows){
+      const r = row.sec.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > vh + 120) continue;
+      const p = (vh - r.top)/(vh + r.height);
+      row.node.style.transform = 'translate3d(' + f2((p - .5)*window.innerWidth*0.42*row.dir) + 'px,0,0)';
+    }
+  });
+}
+
+/* =========================================================
+   陶瓷发展史：滚动进度 → 节点；器型、釉色、纹样同步插值
+   ========================================================= */
+function initHistory(){
+  const track = $('#histTrack');
+  if (!track) return;
+  const n = ERAS.length, pin = $('.history-pin', track);
+  const rail = $('#histRail'), fill = $('#railFill'), info = $('#histInfo'), stage = $('.hist-stage', track), card = $('#eraCard');
+  ERAS.forEach(function(e, i){
+    const b = html('button', 'rail-node', rail);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', i === 0 ? 'true' : 'false');
+    b.setAttribute('aria-label', e.name + '：' + e.sub);
+    b.tabIndex = i === 0 ? 0 : -1;
+    b.innerHTML = '<span class="dot"></span><span class="lbl">' + e.name + '</span><span class="yr">' + e.sub.split(' · ')[0] + '</span>';
+    b.addEventListener('click', function(){ goTo(i); });
+  });
+  const nodes = $$('.rail-node', rail);
+  const v = buildVessel($('#eraVessel'), {uid: 'ev', sw: .6, stroke: '#6B655E'});
+  ERAS.forEach(function(e, i){ addPattern(v, ERA_PATS[i], PROFILES[e.prof], e.pc); });
+  let cur = -1;
+  function setEra(i){
+    cur = i;
+    const e = ERAS[i];
+    $('#eraNo').textContent = e.no;
+    $('#eraYears').textContent = e.years;
+    $('#eraName').textContent = e.name;
+    $('#eraSub').textContent = e.sub;
+    $('#eraDesc').textContent = e.desc;
+    $('#eraType').textContent = e.type;
+    $('#eraTemp').textContent = e.temp;
+    $('#eraPat').textContent = e.pat;
+    $('#eraVesselName').textContent = e.vessel;
+    $('#eraCount').textContent = (i + 1) + ' / ' + n;
+    $('#eraPrev').disabled = i === 0;
+    $('#eraNext').disabled = i === n - 1;
+    pin.style.setProperty('--era-bg', e.bg);
+    pin.style.setProperty('--era-fg', e.fg);
+    card.setAttribute('data-no', e.no);
+    $('#eraVessel').setAttribute('aria-label', e.vessel + '（' + e.sub + '）');
+    nodes.forEach(function(nd, j){
+      nd.setAttribute('aria-selected', j === i ? 'true' : 'false');
+      nd.tabIndex = j === i ? 0 : -1;
+      nd.classList.toggle('is-past', j < i);
+    });
+    info.classList.remove('swap'); void info.offsetWidth; info.classList.add('swap');
+    stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap');
+  }
+  function goTo(i){
+    const top = track.getBoundingClientRect().top + window.scrollY + i*(track.offsetHeight - window.innerHeight)/(n - 1);
+    window.scrollTo({top: top, behavior: isReduce() ? 'auto' : 'smooth'});
+  }
+  function paint(f){
+    const i = Math.min(n - 2, Math.floor(f)), frac = f - i;
+    const k = easeIO(clamp((frac - .28)/.44, 0, 1));
+    const A = ERAS[i], B = ERAS[i + 1], ra = PROFILES[A.prof], rb = PROFILES[B.prof];
+    const r = ra.map(function(x, j){ return lerp(x, rb[j], k); });
+    const glaze = A.glz.map(function(c, j){ return mixRGB(c, B.glz[j], k); });
+    const ops = ERAS.map(function(_, j){ return j === i ? 1 - k : (j === i + 1 ? k : 0); });
+    renderVessel(v, r, glaze, .7, ops);
+    fill.style.width = f2(f/(n - 1)*100) + '%';
+    const a = Math.round(f);
+    if (a !== cur) setEra(a);
+  }
+  scrollHandlers.push(function(y, vh){
+    const rect = track.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > vh) return;
+    paint(clamp(-rect.top/Math.max(1, rect.height - vh), 0, 1)*(n - 1));
+  });
+  $('#eraPrev').addEventListener('click', function(){ goTo(clamp(cur - 1, 0, n - 1)); });
+  $('#eraNext').addEventListener('click', function(){ goTo(clamp(cur + 1, 0, n - 1)); });
+  pin.addEventListener('keydown', function(e){
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const nx = clamp(cur + (e.key === 'ArrowRight' ? 1 : -1), 0, n - 1);
+    goTo(nx);
+    nodes[nx].focus({preventScroll: true});
+  });
+  paint(0);
+}
+
+/* =========================================================
+   纹样卡：点击在「墨线」与「釉彩」之间切换
+   ========================================================= */
+const PATTERNS = [
+  {name:'人面鱼纹', era:'新石器 · 仰韶', desc:'鱼与人的面孔合二为一，寄托渔猎与丰收的祈愿。',
+   draw: function(g){
+     line(g, 4, 10, 96, 10, 'p-l1 draw', 1.4); line(g, 4, 90, 96, 90, 'p-l1 draw', 1.4);
+     el('path', {d:'M33,36 L50,12 L67,36 Z', class:'p-f1 draw', 'stroke-width':1.2, 'stroke-linejoin':'round'}, g);
+     el('circle', {cx:50, cy:54, r:19, class:'p-f2 draw', 'stroke-width':1.6}, g);
+     el('path', {d:'M37,50 L46,50 M54,50 L63,50', class:'p-l1 draw', 'stroke-width':2, 'stroke-linecap':'round'}, g);
+     el('path', {d:'M46,60 L54,60 L50,53 Z', class:'p-d1'}, g);
+     el('path', {d:'M41,67 Q50,74 59,67', class:'p-l1 draw', 'stroke-width':1.6, 'stroke-linecap':'round'}, g);
+     el('path', {d:'M31,48 L23,42 L23,56 Z M69,48 L77,42 L77,56 Z', class:'p-d2'}, g);
+     fish(g, 20, 80, 9, 1, 'p-l1 draw', 1.3); fish(g, 80, 80, 9, -1, 'p-l1 draw', 1.3);
+     el('path', {d:'M70,16 L92,16 M70,22 L92,22 M70,16 L70,28 M78,16 L78,28 M86,16 L86,28', class:'p-l2 draw', 'stroke-width':.9}, g);
+   }},
+  {name:'云气纹', era:'秦汉', desc:'流转的云气与卷曲的云头，是汉代升仙想象的笔法。',
+   draw: function(g){
+     cloud(g, 30, 38, 17, 'p-l1 draw', 2); cloud(g, 70, 54, 15, 'p-l1 draw', 2); cloud(g, 36, 76, 13, 'p-l1 draw', 2);
+     el('path', {d:'M8,88 C34,80 54,94 92,84', class:'p-l2 draw', 'stroke-width':1.4, 'stroke-linecap':'round'}, g);
+     el('path', {d:'M6,14 C34,6 62,22 94,12', class:'p-l2 draw', 'stroke-width':1.4, 'stroke-linecap':'round'}, g);
+     el('path', {d:'M58,30 C70,22 84,26 92,36', class:'p-l2 draw', 'stroke-width':1.2, 'stroke-linecap':'round'}, g);
+   }},
+  {name:'莲瓣纹', era:'魏晋南北朝 — 元', desc:'佛教东传的印记，后来成为青花器上最常见的边饰。',
+   draw: function(g){
+     lotus(g, 4, 96, 10, 44, 6, 'p-l1 draw', 1.5, 'p-f1');
+     line(g, 4, 48, 96, 48, 'p-l1 draw', 1.4); line(g, 4, 52, 96, 52, 'p-l1 draw', .8);
+     lotus(g, 4, 96, 90, 56, 6, 'p-l1 draw', 1.5, 'p-f2');
+   }},
+  {name:'冰裂纹', era:'宋 · 哥窑 / 汝窑', desc:'胎釉膨胀不同留下的开片，粗者如铁线，细者如金丝。',
+   draw: function(g){
+     crackle(g, 5, 5, 95, 95, 7, 'p-l1 draw', 1, 5, 5); crackle(g, 5, 5, 95, 95, 19, 'p-l2 draw', .6, 4, 4);
+   }},
+  {name:'缠枝牡丹', era:'元 · 青花', desc:'藤蔓连绵不断，花朵交替开放，寓意生生不息。',
+   draw: function(g){
+     vine(g, 4, 96, 50, 15, 2, 'p-l1 draw', 1.6);
+     [[15.5, 35, 13], [61.5, 35, 13], [38.5, 65, 10], [84.5, 65, 10]].forEach(function(p){ flower(g, p[0], p[1], p[2], 6, 'p-f1 draw', 1.1, 'p-d2'); });
+     [[27, 47, 40], [50, 53, 220], [73, 47, 40], [8, 58, -30], [93, 58, 210]].forEach(function(p){ leaf(g, p[0], p[1], 12, p[2], 'p-f2 draw', .9); });
+   }},
+  {name:'回纹', era:'明清', desc:'由雷纹演变而来的方形回旋，民间称“富贵不断头”。',
+   draw: function(g){
+     line(g, 4, 22, 96, 22, 'p-l1 draw', 1.4);
+     meander(g, 6, 94, 30, 30, 22, 'p-l1 draw', 1.8);
+     meander(g, 6, 94, 68, 18, 15.7, 'p-l2 draw', 1.2);
+     line(g, 4, 92, 96, 92, 'p-l1 draw', 1.4);
+   }}
+];
+function initPatterns(){
+  const grid = $('#patGrid');
+  if (!grid) return;
+  PATTERNS.forEach(function(p, i){
+    const card = html('button', 'pat-card', grid);
+    card.type = 'button';
+    card.setAttribute('aria-pressed', 'false');
+    card.setAttribute('aria-label', p.name + '：点击切换墨线与釉彩');
+    card.setAttribute('data-reveal', '');
+    card.style.setProperty('--d', (i % 3)*0.08 + 's');
+    const svg = el('svg', {viewBox: '0 0 100 100', role: 'img', 'aria-label': p.name + '纹样'}, card);
+    el('rect', {x: 0, y: 0, width: 100, height: 100, class: 'pat-bg'}, svg);
+    const g = el('g', {class: 'pat-art'}, svg);
+    p.draw(g);
+    const toggle = html('span', 'pat-toggle', card, '墨线');
+    const meta = html('span', 'pat-meta', card);
+    html('b', '', meta, p.name);
+    html('i', '', meta, p.era);
+    html('span', '', meta, p.desc);
+    card.addEventListener('click', function(){
+      const on = card.classList.toggle('is-glazed');
+      card.setAttribute('aria-pressed', on ? 'true' : 'false');
+      toggle.textContent = on ? '釉彩' : '墨线';
+    });
+    $$('.draw', g).forEach(function(n, j){
+      let len = 0;
+      try { len = n.getTotalLength(); } catch (e){ len = 0; }
+      if (len) n.style.setProperty('--len', f2(len));
+      n.style.setProperty('--dd', ((j % 7)*0.07) + 's');
+    });
+  });
+}
+
+/* =========================================================
+   古今同器：同一只梅瓶，左边留白青花，右边撞色贴纸
+   ========================================================= */
+function initBridge(){
+  const stage = $('#bridgeStage'), handle = $('#bridgeHandle');
+  if (!stage) return;
+  const r = PROFILES.song;
+  const white = ['#C9C6BD', '#FBFAF4', '#EFECE2', '#B9B5AA'].map(hex2rgb);
+  const flat = ['#E9E6DE', '#FFFFFF', '#FFFFFF', '#DAD6CC'].map(hex2rgb);
+
+  /* 左：传统 */
+  const t = $('#bridgeTrad');
+  el('rect', {x: 0, y: 0, width: 160, height: 90, fill: '#F6F1E7'}, t);
+  el('circle', {cx: 80, cy: 46, r: 31, fill: '#FFFDF8'}, t);
+  el('circle', {cx: 80, cy: 46, r: 31, fill: 'none', stroke: '#191715', 'stroke-width': .3, opacity: .3}, t);
+  el('path', {d: 'M42,78 C64,74 108,82 142,76', fill: 'none', stroke: '#191715', 'stroke-width': 2.4, 'stroke-linecap': 'round', opacity: .1}, t);
+  const vt = buildVessel(el('g', {transform: 'translate(80,8) scale(.72)'}, t), {uid: 'bt', sw: .8, stroke: '#191715'});
+  addPattern(vt, ERA_PATS[5], r, {c: '#1B3A9B', f: 'rgba(27,58,155,.16)'});
+  renderVessel(vt, r, white, .55, [1]);
+  [['留', 25], ['白', 36]].forEach(function(p){
+    const tx = el('text', {x: 22, y: p[1], 'text-anchor': 'middle', style: 'font-size:8px;fill:#3B3733'}, t);
+    tx.textContent = p[0];
+  });
+  el('rect', {x: 17.5, y: 58, width: 9, height: 9, rx: 1.2, fill: '#D5342B'}, t);
+  const seal = el('text', {x: 22, y: 65.3, 'text-anchor': 'middle', style: 'font-size:6.4px;font-weight:700;fill:#FFF8EC'}, t);
+  seal.textContent = '瓷';
+  const cap = el('text', {x: 22, y: 78, 'text-anchor': 'middle', style: 'font-size:3.4px;letter-spacing:1.2px;fill:#6E675F'}, t);
+  cap.textContent = '宋 · 梅瓶';
+
+  /* 右：现代 */
+  const m = $('#bridgePop');
+  el('rect', {x: 0, y: 0, width: 160, height: 90, fill: '#FF3D8B'}, m);
+  const defs = el('defs', null, m);
+  const pt = el('pattern', {id: 'bridgeDots', width: 4, height: 4, patternUnits: 'userSpaceOnUse'}, defs);
+  el('circle', {cx: 2, cy: 2, r: 1, fill: 'rgba(25,23,21,.2)'}, pt);
+  el('rect', {x: 0, y: 0, width: 160, height: 90, fill: 'url(#bridgeDots)'}, m);
+  for (let i = 0; i < 18; i++){
+    const a = i/18*Math.PI*2, far = i % 2 ? 52 : 60;
+    el('path', {d: 'M' + f2(80 + Math.cos(a)*38) + ',' + f2(45 + Math.sin(a)*38) + 'L' + f2(80 + Math.cos(a)*far) + ',' + f2(45 + Math.sin(a)*far), stroke: '#191715', 'stroke-width': .4, opacity: .28, 'stroke-linecap': 'round'}, m);
+  }
+  el('circle', {cx: 80, cy: 45, r: 34, fill: '#FFD23F', stroke: '#191715', 'stroke-width': 1.2}, m);
+  const vm = buildVessel(el('g', {transform: 'translate(80,8) scale(.72)'}, m), {uid: 'bp', sw: 2.2, stroke: '#191715', shade: 'url(#celGrad)'});
+  addPattern(vm, patPop, r, {c: '#191715'});
+  renderVessel(vm, r, flat, 0, [1]);
+  const tag = el('g', {transform: 'translate(117,13) rotate(7)'}, m);
+  el('rect', {x: 0, y: 0, width: 31, height: 15, rx: 1.5, fill: '#191715'}, tag);
+  const tt = el('text', {x: 15.5, y: 11, 'text-anchor': 'middle', style: 'font-size:9.5px;font-weight:900;letter-spacing:2px;fill:#FFD23F'}, tag);
+  tt.textContent = '撞色';
+  el('path', {d: 'M0,-7 L2.2,-2.2 L7.4,-1.6 L3.6,1.8 L4.8,7 L0,4.3 L-4.8,7 L-3.6,1.8 L-7.4,-1.6 L-2.2,-2.2 Z', fill: '#fff', stroke: '#191715', 'stroke-width': 1.2, 'stroke-linejoin': 'round', transform: 'translate(24,20)'}, m);
+
+  /* 分界线 */
+  let val = 50, touched = false;
+  function set(v){
+    val = clamp(v, 0, 100);
+    stage.style.setProperty('--split', val + '%');
+    handle.setAttribute('aria-valuenow', String(Math.round(val)));
+    handle.setAttribute('aria-valuetext', '现代占 ' + Math.round(val) + '%');
+  }
+  function fromEvent(e){
+    const rect = stage.getBoundingClientRect();
+    set((e.clientX - rect.left)/rect.width*100);
+  }
+  /* 在画面任意处按下即可拖动分界线；垂直滑动仍交给页面滚动 */
+  let dragging = false;
+  stage.addEventListener('pointerdown', function(e){
+    dragging = true; touched = true;
+    handle.classList.add('is-drag');
+    try { stage.setPointerCapture(e.pointerId); } catch (err){}
+    fromEvent(e);
+    e.preventDefault();
+  });
+  stage.addEventListener('pointermove', function(e){ if (dragging) fromEvent(e); });
+  const end = function(){ dragging = false; handle.classList.remove('is-drag'); };
+  stage.addEventListener('pointerup', end);
+  stage.addEventListener('pointercancel', end);
+  handle.addEventListener('keydown', function(e){
+    const step = e.shiftKey ? 10 : 2;
+    let nx = null;
+    if (e.key === 'ArrowLeft') nx = val - step;
+    else if (e.key === 'ArrowRight') nx = val + step;
+    else if (e.key === 'Home') nx = 0;
+    else if (e.key === 'End') nx = 100;
+    if (nx === null) return;
+    e.preventDefault(); touched = true; set(nx);
+  });
+  set(50);
+  /* 第一次进入视口时自动扫一遍，提示可拖动 */
+  if ('IntersectionObserver' in window && !isReduce()){
+    const io = new IntersectionObserver(function(es){
+      if (!es[0].isIntersecting) return;
+      io.disconnect();
+      const seq = [[50, 22, 800], [22, 78, 1100], [78, 50, 900]];
+      let i = 0;
+      (function next(){
+        if (touched || i >= seq.length) return;
+        const s = seq[i++];
+        tween(s[0], s[1], s[2], function(v){ if (!touched) set(v); }, next);
+      })();
+    }, {threshold: .55});
+    io.observe(stage);
+  }
+}
+
+/* =========================================================
+   现代陶瓷 01：二次元吉祥物「瓷灵」
+   ========================================================= */
+function initMascot(){
+  const m = $('#mascot');
+  if (!m) return;
+  const btns = $$('.expr button'), stage = m.parentElement;
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      m.setAttribute('data-expr', btn.dataset.expr);
+      btns.forEach(function(x){ x.setAttribute('aria-pressed', x === btn ? 'true' : 'false'); });
+      m.classList.remove('is-bounce'); void m.getBoundingClientRect(); m.classList.add('is-bounce');
+    });
+  });
+  stage.addEventListener('pointermove', function(e){
+    const r = m.getBoundingClientRect();
+    const dx = clamp((e.clientX - (r.left + r.width/2))/r.width*2, -1, 1), dy = clamp((e.clientY - (r.top + r.height/2))/r.height*2, -1, 1);
+    m.style.setProperty('--px', f2(dx*4.5) + 'px');
+    m.style.setProperty('--py', f2(dy*3.5) + 'px');
+  });
+  $$('.sticker', stage).forEach(function(s){
+    const pop = function(){
+      s.style.setProperty('--r', f2(Math.random()*26 - 13) + 'deg');
+      s.classList.remove('is-pop'); void s.offsetWidth; s.classList.add('is-pop');
+    };
+    s.addEventListener('click', pop);
+    s.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); pop(); } });
+  });
+}
+
+/* =========================================================
+   现代陶瓷 02：盲盒与联名款
+   ========================================================= */
+const BEAST = '<ellipse cx="60" cy="108" rx="30" ry="5" fill="rgba(25,23,21,.2)"/>' +
+  '<path d="M90,92 q20,-4 16,-22 q-10,4 -12,14" fill="#FF3D8B" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M30,60 q-10,-14 4,-22 q2,-14 16,-9 q10,-12 20,0 q14,-5 16,9 q14,8 4,22 q-6,12 -30,10 q-24,2 -30,-10 z" fill="#2E56D6" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+  '<path d="M56,30 l4,-15 l4,15 z" fill="#FFD23F" stroke="#191715" stroke-width="4" stroke-linejoin="round"/>' +
+  '<path d="M32,74 c-4,14 -2,24 4,30 h48 c6,-6 8,-16 4,-30 z" fill="#FFFDF7" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+  '<circle cx="60" cy="60" r="23" fill="#FFFDF7" stroke="#191715" stroke-width="5"/>' +
+  '<circle cx="50" cy="58" r="5" fill="#191715"/><circle cx="70" cy="58" r="5" fill="#191715"/>' +
+  '<circle cx="52" cy="56" r="1.8" fill="#fff"/><circle cx="72" cy="56" r="1.8" fill="#fff"/>' +
+  '<path d="M54,68 q6,6 12,0" fill="none" stroke="#191715" stroke-width="4" stroke-linecap="round"/>' +
+  '<circle cx="43" cy="68" r="4" fill="#FF3D8B" opacity=".7"/><circle cx="77" cy="68" r="4" fill="#FF3D8B" opacity=".7"/>' +
+  '<path d="M40,90 q7,-6 14,0 t14,0 t14,0" fill="none" stroke="#1B3A9B" stroke-width="4" stroke-linecap="round"/>';
+const TOYS = [
+  {name:'迷你梅瓶', rar:'稀有 R', col:'#00C2A8', w: 26,
+   art: '<ellipse cx="60" cy="110" rx="26" ry="4" fill="rgba(25,23,21,.2)"/>' +
+        '<path d="M50,14 h20 v8 c10,5 17,16 17,30 c0,24 -7,42 -13,56 h-28 c-6,-14 -13,-32 -13,-56 c0,-14 7,-25 17,-30 z" fill="#FFFDF7" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M38,44 h44" stroke="#1B3A9B" stroke-width="5"/><path d="M36,58 q11,-10 22,0 t22,0 t22,0" fill="none" stroke="#1B3A9B" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="52" cy="74" r="5" fill="#FF3D8B"/><circle cx="68" cy="78" r="4" fill="#FFD23F"/><path d="M42,96 h36" stroke="#1B3A9B" stroke-width="4"/>'},
+  {name:'青花碗冰箱贴', rar:'普通 N', col:'#FFD23F', w: 22,
+   art: '<ellipse cx="60" cy="106" rx="34" ry="5" fill="rgba(25,23,21,.2)"/>' +
+        '<path d="M14,50 h92 c0,30 -18,48 -46,48 s-46,-18 -46,-48 z" fill="#FFFDF7" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M42,98 h36 v7 h-36 z" fill="#2E56D6" stroke="#191715" stroke-width="4" stroke-linejoin="round"/>' +
+        '<path d="M22,62 q10,-8 19,0 t19,0 t19,0 t19,0" fill="none" stroke="#1B3A9B" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M32,78 q10,-8 19,0 t19,0 t19,0" fill="none" stroke="#1B3A9B" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M50,26 l3,7 7,3 -7,3 -3,7 -3,-7 -7,-3 7,-3z" fill="#FF3D8B" stroke="#191715" stroke-width="3" stroke-linejoin="round"/>'},
+  {name:'猫形筷架', rar:'普通 N', col:'#FF3D8B', w: 22,
+   art: '<ellipse cx="60" cy="104" rx="40" ry="5" fill="rgba(25,23,21,.2)"/>' +
+        '<path d="M22,98 c0,-34 14,-54 38,-54 s38,20 38,54 z" fill="#FFFDF7" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M30,54 l-5,-24 l22,11 z M90,54 l5,-24 l-22,11 z" fill="#2E56D6" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+        '<circle cx="47" cy="72" r="4.6" fill="#191715"/><circle cx="73" cy="72" r="4.6" fill="#191715"/>' +
+        '<path d="M55,82 q5,6 10,0" fill="none" stroke="#191715" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M40,60 q20,-8 40,0" fill="none" stroke="#1B3A9B" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M34,90 q9,-7 18,0 t18,0 t18,0" fill="none" stroke="#1B3A9B" stroke-width="4" stroke-linecap="round"/>'},
+  {name:'联名马克杯', rar:'史诗 SR', col:'#FF5A1F', w: 18,
+   art: '<ellipse cx="56" cy="108" rx="34" ry="5" fill="rgba(25,23,21,.2)"/>' +
+        '<path d="M84,52 h8 a16,16 0 0 1 0,32 h-8" fill="none" stroke="#191715" stroke-width="7" stroke-linecap="round"/>' +
+        '<path d="M26,34 h58 v48 a14,14 0 0 1 -14,14 h-30 a14,14 0 0 1 -14,-14 z" fill="#FFFDF7" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M26,34 h58 v13 h-58 z" fill="#FF5A1F" stroke="#191715" stroke-width="5" stroke-linejoin="round"/>' +
+        '<circle cx="55" cy="72" r="14" fill="#2E56D6" stroke="#191715" stroke-width="4"/>' +
+        '<path d="M48,72 l5,5 l9,-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M40,20 q4,-8 0,-14 M58,20 q4,-8 0,-14" fill="none" stroke="#191715" stroke-width="4" stroke-linecap="round"/>'},
+  {name:'青花小兽', rar:'隐藏 SSR', col:'#7B4DFF', w: 12, art: BEAST}
+];
+function boxArt(i){
+  return '<rect x="16" y="34" width="88" height="96" rx="8" fill="#FFFDF7" stroke="#191715" stroke-width="5"/>' +
+    '<rect x="10" y="18" width="100" height="24" rx="7" style="fill:var(--c)" stroke="#191715" stroke-width="5"/>' +
+    '<rect x="28" y="56" width="64" height="50" rx="8" style="fill:var(--c)" stroke="#191715" stroke-width="4"/>' +
+    '<text x="60" y="94" text-anchor="middle" font-size="36" font-weight="900" fill="#191715">?</text>' +
+    '<text x="60" y="122" text-anchor="middle" font-size="9" fill="#191715" letter-spacing="2">NO.0' + (i + 1) + '</text>';
+}
+function initToys(){
+  const grid = $('#toyGrid');
+  if (!grid) return;
+  const cards = TOYS.map(function(t, i){
+    const b = html('button', 'toy', grid);
+    b.type = 'button';
+    b.style.setProperty('--c', t.col);
+    b.setAttribute('aria-label', '盲盒 ' + (i + 1) + '：' + t.name + '（' + t.rar + '），点击翻开');
+    b.innerHTML = '<span class="toy-inner">' +
+      '<span class="toy-face toy-front"><svg viewBox="0 0 120 150" aria-hidden="true">' + boxArt(i) + '</svg></span>' +
+      '<span class="toy-face toy-back"><svg viewBox="0 0 120 120" aria-hidden="true">' + t.art + '</svg>' +
+      '<span class="toy-name">' + t.name + '</span><span class="toy-rar">' + t.rar + '</span></span></span>';
+    b.addEventListener('click', function(){ b.classList.toggle('is-flipped'); });
+    return b;
+  });
+  const draw = $('#toyDraw'), toast = $('#toyToast');
+  const total = TOYS.reduce(function(s, t){ return s + t.w; }, 0);
+  draw.addEventListener('click', function(){
+    cards.forEach(function(c){ c.classList.remove('is-flipped', 'is-shake', 'is-pop'); });
+    toast.textContent = '窑火升温中……';
+    let x = Math.random()*total, pick = 0;
+    for (let i = 0; i < TOYS.length; i++){ x -= TOYS[i].w; if (x <= 0){ pick = i; break; } }
+    const c = cards[pick];
+    c.classList.add('is-shake');
+    window.setTimeout(function(){
+      c.classList.remove('is-shake');
+      c.classList.add('is-flipped', 'is-pop');
+      toast.textContent = '出窑：' + TOYS[pick].name + ' · ' + TOYS[pick].rar;
+    }, isReduce() ? 0 : 650);
+  });
+  const tc = $('#tiltCard');
+  if (tc) tc.innerHTML = '<svg viewBox="0 0 120 120" role="img" aria-label="青花小兽">' + BEAST + '</svg>';
+}
+function initTilt(){
+  const t = $('#tilt');
+  if (!t) return;
+  const shine = $('.tilt-shine', t);
+  t.addEventListener('pointermove', function(e){
+    const r = t.getBoundingClientRect(), x = clamp((e.clientX - r.left)/r.width, 0, 1), y = clamp((e.clientY - r.top)/r.height, 0, 1);
+    t.style.transform = 'perspective(900px) rotateX(' + f2((.5 - y)*14) + 'deg) rotateY(' + f2((x - .5)*16) + 'deg)';
+    shine.style.setProperty('--a', f2(x*360) + 'deg');
+  });
+  t.addEventListener('pointerleave', function(){ t.style.transform = ''; });
+}
+
+/* =========================================================
+   现代陶瓷 03：当代艺术瓷 —— 每一窑都不同的流釉 Canvas
+   ========================================================= */
+function initGlaze(){
+  const cv = $('#glazeCanvas');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d'), wrap = $('#glazeWrap'), recipe = $('#glazeRecipe');
+  const PAL = [
+    {name:'天青', a:'#8FBFC6', b:'#E3EEEA', c:'#2B4A52'},
+    {name:'霁蓝', a:'#1B3A9B', b:'#C9D6F5', c:'#D99A2B'},
+    {name:'胭脂', a:'#E8739B', b:'#FBE4EA', c:'#5FA374'},
+    {name:'墨赭', a:'#2B2523', b:'#C9713F', c:'#E9C46A'},
+    {name:'苔绿', a:'#4E7C69', b:'#DCE9D6', c:'#B55A2B'}
+  ];
+  const ARCH = [
+    sampleProfile([[0,.17],[.3,.27],[.55,.22],[.75,.075],[.9,.07],[1,.1]], 30),
+    sampleProfile([[0,.2],[.45,.34],[.75,.26],[.9,.15],[1,.17]], 30),
+    sampleProfile([[0,.22],[.5,.25],[.8,.2],[1,.17]], 30)
+  ];
+  let W = 0, Hh = 0, seed = 1000 + Math.floor(Math.random()*9000), forms = [], pal = PAL[0], mx = .5, t = 0, raf = 0, visible = true;
+  function build(){
+    const rnd = mulberry32(seed);
+    pal = PAL[Math.floor(rnd()*PAL.length)];
+    forms = [[.2,.52,0],[.5,.78,1],[.8,.46,2]].map(function(b){
+      const base = ARCH[b[2]], r = [], off = [], y = [], n = base.length, lean = (rnd() - .5)*0.06, ph1 = rnd()*6.28, ph2 = rnd()*6.28;
+      for (let i = 0; i < n; i++){
+        const u = i/(n - 1);
+        y.push(1 - u);
+        r.push(Math.max(.03, base[i]*(1 + 0.07*Math.sin(u*Math.PI*2.2 + ph1) + 0.03*Math.sin(u*9 + ph2))));
+        off.push(lean*Math.sin(u*Math.PI) + 0.008*Math.sin(u*7 + ph1));
+      }
+      const drips = [], nd = 3 + Math.floor(rnd()*4);
+      for (let i = 0; i < nd; i++) drips.push({u: (rnd()*2 - 1)*0.9, len: .06 + rnd()*.2, w: .012 + rnd()*.014});
+      return {cx: b[0], h: b[1], y: y, r: r, off: off, lim1: .42 + rnd()*.3, lim2: .2 + rnd()*.22, ph: rnd()*6.28, drips: drips,
+        crack: {x: (rnd()*2 - 1)*0.4, seed: Math.floor(rnd()*1e6)}, speck: Math.floor(rnd()*1e6)};
+    });
+    recipe.textContent = '釉方 #' + (seed % 10000) + ' · ' + pal.name + ' · 钴 ' + (rnd()*4).toFixed(1) + '% · 铁 ' + (rnd()*3).toFixed(1) + '%';
+  }
+  function pathOf(f, cx, baseY, h){
+    const n = f.r.length;
+    ctx.beginPath();
+    for (let i = 0; i < n; i++){
+      const yy = baseY - f.y[i]*h, x = cx + (f.r[i] + f.off[i])*h;
+      if (i) ctx.lineTo(x, yy); else ctx.moveTo(x, yy);
+    }
+    for (let i = n - 1; i >= 0; i--){
+      const yy = baseY - f.y[i]*h, x = cx - (f.r[i] - f.off[i])*h;
+      ctx.lineTo(x, yy);
+    }
+    ctx.closePath();
+  }
+  function drawForm(f){
+    const baseY = Hh*0.86, h = Hh*f.h, cx = W*f.cx;
+    const sg = ctx.createRadialGradient(cx, baseY + 4, 0, cx, baseY + 4, h*0.38);
+    sg.addColorStop(0, 'rgba(25,23,21,.24)'); sg.addColorStop(1, 'rgba(25,23,21,0)');
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.ellipse(cx, baseY + 4, h*0.38, h*0.05, 0, 0, Math.PI*2); ctx.fill();
+
+    ctx.save();
+    pathOf(f, cx, baseY, h); ctx.clip();
+    const cg = ctx.createLinearGradient(0, baseY - h, 0, baseY);
+    cg.addColorStop(0, '#E6D9C4'); cg.addColorStop(1, '#C2AE90');
+    ctx.fillStyle = cg; ctx.fillRect(cx - h, baseY - h, h*2, h);
+
+    for (let L = 0; L < 2; L++){
+      const lim = baseY - h*(L ? f.lim2 : f.lim1), col = L ? pal.b : pal.a;
+      ctx.beginPath();
+      ctx.moveTo(cx - h, baseY - h - 2);
+      for (let x = cx - h; x <= cx + h; x += 3){
+        const u = (x - cx)/h;
+        const wave = Math.sin(u*9 + f.ph + L*2 + t*.6)*.035 + Math.sin(u*23 + f.ph*2 + L)*.012;
+        ctx.lineTo(x, lim + wave*h + (mx - .5)*h*.08);
+      }
+      ctx.lineTo(cx + h, baseY - h - 2); ctx.closePath();
+      const g = ctx.createLinearGradient(0, baseY - h, 0, lim);
+      g.addColorStop(0, L ? pal.c : col); g.addColorStop(L ? .2 : .6, col); g.addColorStop(1, col);
+      ctx.globalAlpha = L ? .84 : .94;
+      ctx.fillStyle = g; ctx.fill();
+      ctx.fillStyle = col;
+      for (const d of f.drips){
+        const x = cx + d.u*h*.3, len = d.len*h*(L ? .7 : 1), w = d.w*h;
+        ctx.beginPath();
+        ctx.moveTo(x - w, lim - 2); ctx.lineTo(x - w, lim + len);
+        ctx.arc(x, lim + len, w, Math.PI, 0, true);
+        ctx.lineTo(x + w, lim - 2); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    const rc = mulberry32(f.crack.seed);
+    let px = cx + f.crack.x*h, py = baseY - h*0.95;
+    ctx.beginPath(); ctx.moveTo(px, py);
+    const steps = 6 + Math.floor(rc()*5);
+    for (let i = 0; i < steps; i++){ px += (rc() - .5)*h*.06; py += h*(.05 + rc()*.08); ctx.lineTo(px, py); }
+    ctx.strokeStyle = 'rgba(25,23,21,.42)'; ctx.lineWidth = Math.max(1, h*.004); ctx.stroke();
+
+    const rs = mulberry32(f.speck);
+    ctx.fillStyle = 'rgba(60,40,28,.34)';
+    for (let i = 0; i < 22; i++){
+      ctx.beginPath();
+      ctx.arc(cx + (rs()*2 - 1)*h*.34, baseY - rs()*h*.9, Math.max(.6, rs()*h*.006), 0, Math.PI*2);
+      ctx.fill();
+    }
+
+    const lg = ctx.createLinearGradient(cx - h*.36, 0, cx + h*.36, 0);
+    lg.addColorStop(0, 'rgba(25,23,21,.16)'); lg.addColorStop(.3, 'rgba(255,255,255,.15)');
+    lg.addColorStop(.65, 'rgba(25,23,21,0)'); lg.addColorStop(1, 'rgba(25,23,21,.24)');
+    ctx.fillStyle = lg; ctx.fillRect(cx - h, baseY - h, h*2, h);
+    ctx.restore();
+
+    pathOf(f, cx, baseY, h);
+    ctx.strokeStyle = 'rgba(25,23,21,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    /* 器口 */
+    const n = f.r.length, rxTop = f.r[n - 1]*h, cxTop = cx + f.off[n - 1]*h;
+    ctx.beginPath(); ctx.ellipse(cxTop, baseY - h, rxTop, Math.max(2, rxTop*0.2), 0, 0, Math.PI*2);
+    ctx.fillStyle = pal.c; ctx.fill();
+    ctx.strokeStyle = 'rgba(25,23,21,.5)'; ctx.lineWidth = 1; ctx.stroke();
+  }
+  function frame(){
+    raf = 0;
+    t += 0.016;
+    ctx.clearRect(0, 0, W, Hh);
+    const bg = ctx.createRadialGradient(W*.5, Hh*.5, 0, W*.5, Hh*.5, W*.62);
+    bg.addColorStop(0, '#FFFDF8'); bg.addColorStop(1, '#F3EDE0');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, Hh);
+    ctx.fillStyle = 'rgba(25,23,21,.045)';
+    ctx.beginPath(); ctx.arc(W*.5, Hh*.46, Hh*.36, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(25,23,21,.22)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(W*.06, Hh*.866); ctx.lineTo(W*.94, Hh*.866); ctx.stroke();
+    for (const f of forms) drawForm(f);
+    if (visible && !isReduce()) raf = requestAnimationFrame(frame);
+  }
+  function resize(){
+    const d = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth; Hh = cv.clientHeight;
+    cv.width = Math.max(1, Math.round(W*d)); cv.height = Math.max(1, Math.round(Hh*d));
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (!raf) frame();
+  }
+  function fire(){
+    seed = 1000 + Math.floor(Math.random()*9000);
+    build();
+    wrap.classList.remove('is-firing'); void wrap.offsetWidth; wrap.classList.add('is-firing');
+    if (!raf) frame();
+  }
+  $('#glazeFire').addEventListener('click', fire);
+  cv.addEventListener('click', fire);
+  cv.addEventListener('pointermove', function(e){
+    const r = cv.getBoundingClientRect();
+    mx = clamp((e.clientX - r.left)/r.width, 0, 1);
+  });
+  build();
+  resize();
+  resizeHandlers.push(resize);
+  if ('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ visible = es[0].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(frame); }, {threshold: 0}).observe(cv);
+  }
+}
+
+/* =========================================================
+   导航、窑温计、入场动画、启动
+   ========================================================= */
+function initNav(){
+  const nav = $('#nav'), toggle = $('#navToggle'), menu = $('#navMenu'), fill = $('#kilnFill'), temp = $('#kilnTemp'), toTop = $('#toTop');
+  const links = $$('a[href^="#"]', menu);
+  const secs = links.map(function(a){ return $(a.getAttribute('href')); }).filter(Boolean);
+  let last = 0;
+  scrollHandlers.push(function(y){
+    const open = menu.classList.contains('is-open');
+    nav.classList.toggle('is-up', !open && y > last + 4 && y > 220);
+    last = y;
+    const p = clamp(y/Math.max(1, root.scrollHeight - window.innerHeight), 0, 1);
+    fill.style.transform = 'scaleY(' + f2(p) + ')';
+    temp.textContent = Math.round(20 + p*1280) + '℃';
+    toTop.classList.toggle('is-on', p > .55);
+  });
+  toggle.addEventListener('click', function(){
+    const open = menu.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+  });
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      menu.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    });
+  });
+  if ('IntersectionObserver' in window){
+    const io = new IntersectionObserver(function(ents){
+      ents.forEach(function(en){
+        if (!en.isIntersecting) return;
+        links.forEach(function(l){ l.classList.toggle('is-active', l.getAttribute('href') === '#' + en.target.id); });
+      });
+    }, {rootMargin: '-45% 0px -45% 0px'});
+    secs.forEach(function(s){ io.observe(s); });
+  }
+  toTop.addEventListener('click', function(){ window.scrollTo({top: 0, behavior: isReduce() ? 'auto' : 'smooth'}); });
+}
+function initReveal(){
+  const items = $$('[data-reveal]');
+  if (!('IntersectionObserver' in window)){ items.forEach(function(i){ i.classList.add('is-in'); }); return; }
+  const io = new IntersectionObserver(function(ents){
+    ents.forEach(function(en){
+      if (!en.isIntersecting) return;
+      en.target.classList.add('is-in');
+      io.unobserve(en.target);
+    });
+  }, {threshold: .14, rootMargin: '0px 0px -6% 0px'});
+  items.forEach(function(i){ io.observe(i); });
+}
+
+/* ---------- 启动 ---------- */
+initShards();
+initInk();
+initHero();
+initPatterns();
+initBridge();
+initMascot();
+initToys();
+initTilt();
+initGlaze();
+initHistory();
+initParallax();
+initNav();
+initReveal();
+onScrollTick();
+})();
+</script>
+</body>
+</html>
