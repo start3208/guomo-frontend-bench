@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "template": "tongti-v1",
+  "show": {
+    "name": "国模同题",
+    "episode": "第 01 期",
+    "subtitle": "3D · 网页 · 动画 · 游戏 同题对照",
+    "account": "@你的账号",
+    "watermark": "示意数据 · 非真实测评"
+  },
+  "models": {
+    "main": {
+      "name": "GLM-5.4",
+      "vendor": "智谱",
+      "spec": "1M 上下文 · 文本 / 图片 / 视频输入（示意）",
+      "tile": "GLM"
+    },
+    "a": {
+      "name": "DeepSeek V4.1",
+      "vendor": "深度求索",
+      "spec": "128K 上下文 · 文本输入（示意）",
+      "tile": "DS"
+    },
+    "b": {
+      "name": "Kimi K3.1",
+      "vendor": "月之暗面",
+      "spec": "256K 上下文 · 文本 / 图片输入（示意）",
+      "tile": "K"
+    }
+  },
+  "questions": [
+    {
+      "qid": "voxel",
+      "videos": {
+        "main": "videos/demo.mp4",
+        "a": "videos/demo.mp4",
+        "b": "videos/demo.mp4"
+      },
+      "scores": {
+        "main": {
+          "D1": 8.8,
+          "D2": 8.6,
+          "D5": 7.8,
+          "D6": 8.2
+        },
+        "a": {
+          "D1": 7.9,
+          "D2": 7.6,
+          "D5": 8,
+          "D6": 8.5
+        },
+        "b": {
+          "D1": 7.2,
+          "D2": 7.9,
+          "D5": 6.5,
+          "D6": 7
+        }
+      },
+      "comments": {
+        "a": "体积感和瀑布细节主角更好，DeepSeek 的帧率更稳",
+        "b": "Kimi 配色温暖，但灯笼和粒子都缺了"
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      }
+    },
+    {
+      "qid": "scene",
+      "videos": {
+        "main": "videos/demo.mp4",
+        "a": "videos/demo.mp4",
+        "b": "videos/demo.mp4"
+      },
+      "scores": {
+        "main": {
+          "D1": 8.2,
+          "D2": 8.9,
+          "D5": 7.6,
+          "D6": 7.4
+        },
+        "a": {
+          "D1": 8,
+          "D2": 7.8,
+          "D5": 8.2,
+          "D6": 8
+        },
+        "b": {
+          "D1": 7,
+          "D2": 8.1,
+          "D5": 6.8,
+          "D6": 6.9
+        }
+      },
+      "comments": {
+        "a": "霓虹和积水反光主角更出彩，DeepSeek 的机位切换更顺",
+        "b": "Kimi 氛围到位，但蒸汽和雨滴偏少"
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      }
+    },
+    {
+      "qid": "ceramic",
+      "videos": {
+        "main": "videos/demo.mp4",
+        "a": "videos/demo.mp4",
+        "b": "videos/demo.mp4"
+      },
+      "scores": {
+        "main": {
+          "D2": 8.7,
+          "D5": 8.1,
+          "D6": 8
+        },
+        "a": {
+          "D2": 7.6,
+          "D5": 8.4,
+          "D6": 8.3
+        },
+        "b": {
+          "D2": 8,
+          "D5": 7.2,
+          "D6": 7.5
+        }
+      },
+      "comments": {
+        "a": "主角留白和撞色更有设计感，DeepSeek 的时间轴交互更顺手",
+        "b": "Kimi 版式好看，但器型插画偏简单"
+      },
+      "focus": {
+        "main": 0,
+        "a": 0,
+        "b": 0.5
+      }
+    },
+    {
+      "qid": "melon",
+      "videos": {
+        "main": "videos/demo.mp4",
+        "a": "videos/demo.mp4",
+        "b": "videos/demo.mp4"
+      },
+      "scores": {
+        "main": {
+          "D2": 8,
+          "D3": 8.6,
+          "D4": 7.8,
+          "D6": 8.1
+        },
+        "a": {
+          "D2": 7.4,
+          "D3": 7.2,
+          "D4": 8.3,
+          "D6": 8
+        },
+        "b": {
+          "D2": 7.9,
+          "D3": 6.8,
+          "D4": 6.5,
+          "D6": 7.2
+        }
+      },
+      "comments": {
+        "a": "主角分镜节奏更像真动画，DeepSeek 的音效更到位",
+        "b": "Kimi 画面可爱，但桥段讲得不完整"
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      }
+    },
+    {
+      "qid": "mario",
+      "videos": {
+        "main": "videos/demo.mp4",
+        "a": "videos/demo.mp4",
+        "b": "videos/demo.mp4"
+      },
+      "scores": {
+        "main": {
+          "D1": 7.9,
+          "D2": 8.2,
+          "D4": 7,
+          "D5": 8.4,
+          "D6": 7.6
+        },
+        "a": {
+          "D1": 8.3,
+          "D2": 7.5,
+          "D4": 7.4,
+          "D5": 7.9,
+          "D6": 8.2
+        },
+        "b": {
+          "D1": 7.1,
+          "D2": 7,
+          "D4": 6.2,
+          "D5": 7.2,
+          "D6": 6.8
+        }
+      },
+      "comments": {
+        "a": "主角手感更轻快，DeepSeek 的碰撞更扎实",
+        "b": "Kimi 还原了问号箱，但跳跃手感偏飘"
+      },
+      "focus": {
+        "main": 0,
+        "a": 0.5,
+        "b": 0.5
+      }
+    }
+  ],
+  "summary": {
+    "verdict": "GLM-5.4 赢在审美和编导；交互、音效和工程性能，DeepSeek 更稳"
+  },
+  "bgm": {
+    "mode": "default"
+  },
+  "output": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  }
+}

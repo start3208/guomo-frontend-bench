@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "template": "tongti-v1",
+  "show": {
+    "name": "国模同题",
+    "episode": "第 02 期",
+    "subtitle": "3D · 网页 · 音乐 PV · 游戏 同题对照",
+    "account": ", 不走丢",
+    "watermark": "模型对比 · 一轮直出",
+    "harness": "Harness：MiniMax Code",
+    "smoothIntro": true
+  },
+  "models": {
+    "main": {
+      "name": "DeepSeek-Flash-1214",
+      "vendor": "深度求索",
+      "spec": "同题作品对照",
+      "tile": "DS",
+      "logo": "deepseek"
+    },
+    "a": {
+      "name": "MiniMax-M4",
+      "vendor": "MiniMax",
+      "spec": "同题作品对照",
+      "tile": "M4",
+      "logo": "minimax"
+    },
+    "b": {
+      "name": "kimi-k3.1-pro",
+      "vendor": "月之暗面",
+      "spec": "同题作品对照",
+      "tile": "K",
+      "logo": "kimi"
+    }
+  },
+  "questions": [
+    {
+      "qid": "scene",
+      "videos": {
+        "main": "videos/scene_main.mp4",
+        "a": "videos/scene_a.mp4",
+        "b": "videos/scene_b.mp4"
+      },
+      "scores": {
+        "main": {
+          "D1": 8.2,
+          "D2": 8.2,
+          "D5": 8.1,
+          "D6": 7.9
+        },
+        "a": {
+          "D1": 8.8,
+          "D2": 9,
+          "D5": 8.4,
+          "D6": 7
+        },
+        "b": {
+          "D1": 5.8,
+          "D2": 6.2,
+          "D5": 6.8,
+          "D6": 6.6
+        }
+      },
+      "comments": {
+        "a": "DeepSeek 的摊位细节多，M4 的雨雾撑起了整条街。",
+        "b": "DeepSeek 的地面像镜子，Kimi 的雨滴和建模仍显生硬。"
+      },
+      "start": {
+        "main": 0.6,
+        "a": 0.5,
+        "b": 6
+      },
+      "timing": {
+        "single": 3.6,
+        "cmp": 12.5,
+        "score": 5
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      },
+      "workAudio": false,
+      "compareAudio": false,
+      "compareFocus": "看街景纵深与积水反光"
+    },
+    {
+      "qid": "marble-run",
+      "videos": {
+        "main": "videos/marble-run_main.mp4",
+        "a": "videos/marble-run_a.mp4",
+        "b": "videos/marble-run_b.mp4"
+      },
+      "scores": {
+        "main": {
+          "D1": 7.9,
+          "D2": 9.2,
+          "D5": 8.5,
+          "D6": 8.8
+        },
+        "a": {
+          "D1": 8.9,
+          "D2": 8.2,
+          "D5": 8.8,
+          "D6": 8.8
+        },
+        "b": {
+          "D1": 5.3,
+          "D2": 6.4,
+          "D5": 7.7,
+          "D6": 8.3
+        }
+      },
+      "comments": {
+        "a": "M4 的机械结构没有硬伤，还有跟随视角与计数器。",
+        "b": "DeepSeek 的弯轨有扭曲，Kimi 的升降台两端明显穿模。"
+      },
+      "start": {
+        "main": 0.6,
+        "a": 0,
+        "b": 0
+      },
+      "timing": {
+        "single": 3.6,
+        "cmp": 16.1,
+        "score": 5
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      },
+      "workAudio": true,
+      "compareAudio": true,
+      "noDuck": true,
+      "compareFocus": "看弯道与升降交接",
+      "audioMix": {
+        "includeMainInCompare": true,
+        "workGainDb": -6
+      }
+    },
+    {
+      "qid": "tea",
+      "videos": {
+        "main": "videos/tea_main.mp4",
+        "a": "videos/tea_a.mp4",
+        "b": "videos/tea_b.mp4"
+      },
+      "scores": {
+        "main": {
+          "D2": 7.8,
+          "D5": 8.3,
+          "D6": 8.6
+        },
+        "a": {
+          "D2": 8.3,
+          "D5": 8.3,
+          "D6": 8.8
+        },
+        "b": {
+          "D2": 6.4,
+          "D5": 6.2,
+          "D6": 8.1
+        }
+      },
+      "comments": {
+        "a": "DeepSeek 换壶冲泡，M4 从器具、计时一直做到出汤与品鉴。",
+        "b": "两家都有明暗硬切，Kimi 的冲泡主要靠步骤文字提示。"
+      },
+      "start": {
+        "main": 0,
+        "a": 0,
+        "b": 0
+      },
+      "timing": {
+        "single": 3.6,
+        "cmp": 16.1,
+        "score": 5
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      },
+      "workAudio": false,
+      "compareAudio": false,
+      "wideCompare": true,
+      "compareFocus": "看器具切换与出汤反馈"
+    },
+    {
+      "qid": "spider",
+      "videos": {
+        "main": "videos/spider_main.mp4",
+        "a": "videos/spider_a.mp4",
+        "b": "videos/spider_b.mp4"
+      },
+      "scores": {
+        "main": {
+          "D1": 7.2,
+          "D2": 7.6,
+          "D4": 8.2,
+          "D5": 6.8,
+          "D6": 8.5
+        },
+        "a": {
+          "D1": 8.4,
+          "D2": 8.9,
+          "D4": 8.4,
+          "D5": 9,
+          "D6": 8.8
+        },
+        "b": {
+          "D1": 6.2,
+          "D2": 5.1,
+          "D4": 6.9,
+          "D5": 6.1,
+          "D6": 7.8
+        }
+      },
+      "comments": {
+        "a": "DeepSeek 能直接扑虫，M4 要先织好网，再靠近猎物。",
+        "b": "Kimi 可以自己绕出一张网，但虫、网和背景不易分辨。"
+      },
+      "start": {
+        "main": 0,
+        "a": 0,
+        "b": 0
+      },
+      "timing": {
+        "single": 3.6,
+        "cmp": 17.9,
+        "score": 5
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      },
+      "workAudio": true,
+      "compareAudio": true,
+      "wideCompare": true,
+      "audioMix": {
+        "bgmDb": -4,
+        "compareBgmDb": -4
+      },
+      "compareFocus": "看织网与进食判定"
+    },
+    {
+      "qid": "pv",
+      "videos": {
+        "main": "videos/pv_main.mp4",
+        "a": "videos/pv_a.mp4",
+        "b": "videos/pv_b.mp4"
+      },
+      "scores": {
+        "main": {
+          "D2": 7.8,
+          "D3": 6.9,
+          "D4": 8.1,
+          "D6": 8.4
+        },
+        "a": {
+          "D2": 8,
+          "D3": 7.8,
+          "D4": 8.2,
+          "D6": 8.6
+        },
+        "b": {
+          "D2": 6.1,
+          "D3": 4.4,
+          "D4": 6.7,
+          "D6": 8
+        }
+      },
+      "comments": {
+        "a": "DeepSeek 动效进步明显，切镜头像换背景。M4 用面具带出高潮，后段太依赖粒子。",
+        "b": "Kimi 的配色有味道，进入副歌后仍围着同一朵花打转。"
+      },
+      "start": {
+        "main": 3.6,
+        "a": 1.791044776119403,
+        "b": 14.328358208955224
+      },
+      "timing": {
+        "single": 1.8,
+        "cmp": 12.5,
+        "score": 5
+      },
+      "focus": {
+        "main": 0.5,
+        "a": 0.5,
+        "b": 0.5
+      },
+      "workAudio": true,
+      "compareAudio": false,
+      "wideCompare": true,
+      "continuousAudio": true,
+      "audioMix": {
+        "bgmDb": -34,
+        "song": {
+          "file": "audio/春岚-节目原声.flac",
+          "start": 2,
+          "lead": 2,
+          "tail": 1.5,
+          "gainDb": -5.2
+        }
+      },
+      "liveLead": true,
+      "compareFocus": "看同一句歌词的分镜"
+    }
+  ],
+  "summary": {
+    "verdict": "同一道拉面题，DeepSeek 从 7.4 进到 8.1。两家的弹珠也很接近。差距最大的是蜘蛛：M4 的布网真正决定了捕食。",
+    "previousDeepSeek": {
+      "label": "DeepSeek V4.1 · EP01",
+      "source": "两期题组不同",
+      "scores": {
+        "D1": 7.3,
+        "D2": 7,
+        "D3": 6.8,
+        "D4": 7.5,
+        "D5": 7,
+        "D6": 7.8
+      }
+    }
+  },
+  "bgm": {
+    "mode": "none",
+    "bpm": 134
+  },
+  "output": {
+    "width": 3840,
+    "height": 2160,
+    "fps": 30,
+    "exactFrames": true,
+    "revision": "compare-cut-01",
+    "motionSfxGainDb": -3,
+    "pace": [
+      [
+        1,
+        9,
+        1.6
+      ],
+      [
+        12,
+        14,
+        2
+      ],
+      [
+        16,
+        17.8,
+        2
+      ],
+      [
+        49,
+        51,
+        2
+      ],
+      [
+        53,
+        55,
+        2
+      ],
+      [
+        94,
+        96,
+        2
+      ],
+      [
+        98,
+        100,
+        2
+      ],
+      [
+        139,
+        141,
+        2
+      ],
+      [
+        143,
+        145,
+        2
+      ],
+      [
+        187,
+        189,
+        2
+      ],
+      [
+        223,
+        225,
+        2
+      ]
+    ]
+  },
+  "accent": "#2F5BFF",
+  "accent2": "#FF7A3D"
+}

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>国模同题 · 模版一 出片台</title>
+<link rel="preload" href="/files/app/template/fonts/NotoSansSC-VF.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="/ui/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">T1</div>
+    <div>
+      <div class="brand-title">国模同题 · 模版一 出片台</div>
+      <div class="brand-sub">TONGTI · TEMPLATE 01 · RENDER DESK</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="ep-pick"><span>选择期</span><select id="ep-select" aria-label="选择期"></select></label>
+    <form id="new-ep" class="new-ep" autocomplete="off">
+      <input id="new-ep-id" type="text" placeholder="新一期 id，如 ep02" maxlength="64" spellcheck="false" aria-label="新一期的 id">
+      <button class="btn" type="submit">新建一期</button>
+    </form>
+    <button id="btn-sample" class="btn btn-soft" type="button">载入示例</button>
+  </div>
+</header>
+
+<main class="layout">
+  <div class="col-main">
+    <section id="empty-state" class="card empty" hidden>
+      <div class="empty-mark">T1</div>
+      <h2>还没有任何一期</h2>
+      <p>在右上角填一个 id（字母、数字、- 和 _）新建一期，或者先载入示例，看看填好的样子。</p>
+      <button id="empty-sample" class="btn btn-primary btn-lg" type="button">载入示例</button>
+    </section>
+
+    <div id="editor" class="editor" hidden>
+      <section class="card" id="sec-show">
+        <div class="sec-head"><h2>本期信息</h2><span class="sec-en">EPISODE</span><span class="sec-aside" id="ep-path"></span></div>
+        <div class="grid-3">
+          <label class="field"><span>栏目名</span><input type="text" data-bind="show.name" placeholder="国模同题"></label>
+          <label class="field"><span>期数</span><input type="text" data-bind="show.episode" placeholder="第 01 期"></label>
+          <label class="field"><span>账号名</span><input type="text" data-bind="show.account" placeholder="@你的账号"></label>
+          <label class="field span-2"><span>副标题</span><input type="text" data-bind="show.subtitle" placeholder="3D · 网页 · 动画 · 游戏 同题对照"></label>
+          <label class="field"><span>水印文字<em>可空</em></span><input type="text" data-bind="show.watermark" placeholder="不填就不加水印"></label>
+          <label class="field span-3"><span>结尾一句话总结<em>雷达图页底部</em></span><input type="text" data-bind="summary.verdict" placeholder="如：GLM-5.4 赢在审美和编导；交互和工程性能 DeepSeek 更稳"></label>
+        </div>
+      </section>
+
+      <section class="card" id="sec-models">
+        <div class="sec-head"><h2>三个模型</h2><span class="sec-en">MODELS</span><span class="sec-aside">主角是本期测评对象，A、B 是对照</span></div>
+        <div class="models" id="models"></div>
+      </section>
+
+      <div class="list-head"><h2>五道题</h2><span class="sec-en">QUESTIONS</span><span class="sec-aside">按模版一的顺序：每题三段作品录屏、打分、两条点评</span></div>
+      <div id="questions" class="questions"></div>
+    </div>
+  </div>
+
+  <aside class="col-side" id="side" hidden>
+    <section class="card" id="sec-render">
+      <div class="sec-head"><h2>出片</h2><span class="sec-en">RENDER</span></div>
+      <div id="check"></div>
+      <div class="render-btns">
+        <button class="btn btn-lg btn-soft" id="btn-preview" type="button">快速预览（半分辨率）</button>
+        <button class="btn btn-lg btn-primary" id="btn-final" type="button">正式出片</button>
+      </div>
+      <div class="job" id="job"></div>
+      <div class="outs" id="outs"></div>
+    </section>
+    <section class="card" id="sec-bgm">
+      <div class="sec-head"><h2>配乐</h2><span class="sec-en">BGM</span></div>
+      <div id="bgm"></div>
+    </section>
+  </aside>
+</main>
+
+<div class="save-pill" id="save-pill" hidden><i class="d"></i><span></span></div>
+<div class="toast" id="toast" hidden></div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-bg" data-close="1"></div>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modal-title"></h3><button class="modal-x" type="button" data-close="1" aria-label="关闭">×</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+<script src="/ui/brand-marks.js"></script>
+<script src="/ui/app.js"></script>
+</body>
+</html>

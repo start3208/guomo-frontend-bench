@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>蛛网猎场 · 蜘蛛捕食</title>
+<style>
+:root{--panel:rgba(14,28,18,.74);--line:rgba(255,255,255,.13);--text:#eef7ea;--amber:#ffd166;--silk:#9be7ff;--danger:#ff6b5e}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0e1a0c;color:var(--text);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.hidden{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#bars{position:absolute;left:16px;top:14px;padding:10px 12px 8px;width:264px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0}
+.bar svg{width:18px;height:18px;flex:none;fill:currentColor;fill-opacity:.25;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bar .lbl{font-size:12px;opacity:.88;width:30px;flex:none}
+.bar .track{flex:1;height:12px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar .fill{height:100%;border-radius:6px;width:50%}
+.bar .val{width:28px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;opacity:.92}
+#bar-sat{color:#ffd9a8}
+#bar-sat .fill{background:linear-gradient(90deg,#ff7a59,#ffd166 45%,#8be36a)}
+#bar-silk{color:#bfefff}
+#bar-silk .fill{background:linear-gradient(90deg,#58c7f3,#d7f6ff)}
+#bars.low #bar-sat .track{animation:lowpulse .55s infinite alternate}
+#bars.nosilk #bar-silk .track{animation:lowpulse .3s infinite alternate}
+@keyframes lowpulse{from{box-shadow:0 0 0 0 rgba(255,90,70,0)}to{box-shadow:0 0 0 3px rgba(255,90,70,.8)}}
+#buff{margin-top:6px;font-size:12px;color:#e3ff9a;display:flex;justify-content:space-between}
+#buff b{font-variant-numeric:tabular-nums}
+#scorebox{position:absolute;right:16px;top:14px;padding:8px 16px 7px;text-align:right;min-width:150px}
+#score{font-size:30px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff7dc}
+#best{font-size:12px;opacity:.7}
+#combo{position:absolute;right:16px;top:92px;padding:6px 14px 8px;display:flex;align-items:center;gap:10px;transition:opacity .25s,transform .12s;transform-origin:right center}
+#combo.off{opacity:0;transform:scale(.8)}
+#combo.pop{transform:scale(1.2)}
+#combo-n{font-size:26px;font-weight:900;color:var(--amber);font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+#combo .cr{font-size:12px;opacity:.88}
+#combo .track{width:74px;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:3px}
+#combo .fill{height:100%;background:var(--amber);width:100%}
+#clock{position:absolute;left:50%;top:14px;transform:translateX(-50%);padding:5px 14px;font-size:13px;letter-spacing:2px;display:flex;gap:8px;align-items:center}
+#clock i{width:12px;height:12px;border-radius:50%;background:#ffd166;box-shadow:0 0 8px #ffd166;display:inline-block}
+#clock.night i{background:#dfe7ff;box-shadow:0 0 8px #dfe7ff}
+#toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-8px);padding:8px 18px;border-radius:999px;background:rgba(20,30,20,.84);border:1px solid var(--line);font-size:15px;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);padding:9px 20px;font-size:15px;max-width:min(780px,82vw);text-align:center;opacity:0;transition:opacity .35s}
+#hint.show{opacity:1}
+#keys{position:absolute;left:16px;bottom:14px;font-size:12px;opacity:.66;text-shadow:0 1px 3px rgba(0,0,0,.85)}
+body.touch #keys{display:none}
+#touch-btns{position:absolute;right:16px;bottom:178px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+#touch-btns button{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(14,28,18,.7);color:#eef7ea;font:700 13px inherit;font-family:inherit;cursor:pointer}
+#touch-btns button:active{background:rgba(255,209,102,.5)}
+#minimap{position:absolute;right:16px;bottom:14px;width:200px;height:150px;border-radius:10px;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:.93}
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(8,18,10,.35),rgba(4,10,5,.82));z-index:10}
+.card{width:min(700px,92vw);max-height:94vh;overflow:auto;padding:26px 32px 28px;border-radius:20px;background:linear-gradient(180deg,rgba(24,44,28,.94),rgba(14,28,18,.96));border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.card h1{margin:0 0 4px;font-size:44px;letter-spacing:8px;font-weight:900;text-align:center;background:linear-gradient(180deg,#fff7d6,#ffd166 60%,#f4a23a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card .sub{text-align:center;opacity:.82;letter-spacing:3px;margin-bottom:16px;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 18px;margin:14px 0 6px}
+.k{display:flex;align-items:center;gap:6px;font-size:14px}
+.k span{margin-left:4px}
+kbd{display:inline-block;min-width:28px;text-align:center;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-bottom-width:3px;font-family:inherit;font-size:12px;font-weight:700}
+.touch-tip{font-size:12.5px;opacity:.72;text-align:center;margin-top:8px}
+.tips{margin:14px 0 0;padding:0;list-style:none;font-size:13.5px;line-height:1.75;opacity:.93}
+.tips li{padding-left:18px;position:relative}
+.tips li::before{content:"";position:absolute;left:4px;top:.72em;width:6px;height:6px;border-radius:50%;background:var(--amber)}
+.tips b{color:var(--amber);font-weight:700}
+.btn{display:block;margin:22px auto 0;padding:13px 46px;font-size:18px;font-weight:800;letter-spacing:4px;color:#1c2a12;border:0;border-radius:999px;background:linear-gradient(180deg,#ffe08a,#f6b23c);box-shadow:0 6px 0 #b97a1e,0 12px 24px rgba(0,0,0,.35);cursor:pointer;font-family:inherit;transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b97a1e,0 6px 14px rgba(0,0,0,.35)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 4px}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums;color:#fff7dc}
+.stat span{font-size:12px;opacity:.72}
+#over-title{font-size:36px;letter-spacing:6px}
+@media (max-width:720px){.grid{grid-template-columns:1fr}.card h1{font-size:34px}.stats{grid-template-columns:repeat(2,1fr)}#keys{display:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="hud" class="hidden">
+  <div id="bars" class="panel">
+    <div class="bar" id="bar-sat">
+      <svg viewBox="0 0 24 24"><circle cx="14.5" cy="9.5" r="5.5"/><path d="M10.6 13.4L5.6 18.4"/><circle cx="4.4" cy="17.6" r="1.7"/><circle cx="6.4" cy="19.6" r="1.7"/></svg>
+      <span class="lbl">饱食</span><div class="track"><div class="fill"></div></div><span class="val">80</span>
+    </div>
+    <div class="bar" id="bar-silk">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/><circle cx="12" cy="12" r="4"/></svg>
+      <span class="lbl">丝量</span><div class="track"><div class="fill"></div></div><span class="val">100</span>
+    </div>
+    <div id="buff" class="hidden"><span>萤光加成 · 得分×2 · 吐丝加速</span><b id="buff-t">12</b></div>
+  </div>
+  <div id="scorebox" class="panel">
+    <div id="score">0</div>
+    <div id="best">最高 0</div>
+  </div>
+  <div id="combo" class="panel off">
+    <div id="combo-n">x2</div>
+    <div class="cr"><span>连击</span><div class="track"><div class="fill"></div></div></div>
+  </div>
+  <div id="clock" class="panel"><i></i><span id="clock-txt">清晨</span></div>
+  <div id="toast"></div>
+  <div id="hint" class="panel"></div>
+  <div id="keys">WASD 移动 · Shift 冲刺 · 左键 吐丝 · 右键/空格 收丝 · P 暂停 · M 静音</div>
+  <div id="touch-btns" class="hidden"><button id="tb-cut">收丝</button><button id="tb-pause">暂停</button></div>
+  <canvas id="minimap" width="200" height="150"></canvas>
+</div>
+
+<div id="ov-start" class="overlay">
+  <div class="card">
+    <h1>蛛网猎场</h1>
+    <div class="sub">林间织网 · 捕食飞虫 · 躲开天敌</div>
+    <div class="grid">
+      <div class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>爬行（方向键也行）</span></div>
+      <div class="k"><kbd>Shift</kbd><span>冲刺（更耗饱食度）</span></div>
+      <div class="k"><kbd>左键</kbd><span>吐丝：先粘一个支点，再粘下一个</span></div>
+      <div class="k"><kbd>右键</kbd><kbd>空格</kbd><span>收丝 / 剪断</span></div>
+      <div class="k"><kbd>P</kbd><span>暂停</span></div>
+      <div class="k"><kbd>M</kbd><span>静音</span></div>
+    </div>
+    <div class="touch-tip">触屏：左半屏拖动移动（推到边缘冲刺），右半屏点按吐丝</div>
+    <ul class="tips">
+      <li>飞虫撞上蛛丝会被粘住，爬过去就能吃掉。苍蝇、蜜蜂、蜻蜓、蝴蝶、萤火虫各有习性。</li>
+      <li>丝线一头粘在支点上，再朝另一个支点吐丝就连成一根；<b>三根相连成网</b>，才拦得住横冲直撞的蜻蜓。</li>
+      <li>饱食度归零就饿晕。连续捕食有<b>连击倍率</b>，被蜇、被抓会清空连击。</li>
+      <li>鸟影落下的红圈是俯冲点：跑开，或躲到<b>树冠下</b>；水边青蛙的舌头也很快。</li>
+    </ul>
+    <button class="btn" id="btn-start">开始捕食</button>
+  </div>
+</div>
+
+<div id="ov-pause" class="overlay hidden">
+  <div class="card">
+    <h1 id="pause-title" style="font-size:36px;letter-spacing:6px">已暂停</h1>
+    <div class="sub">按 P 或 Esc 继续</div>
+    <div class="grid">
+      <div class="k"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>爬行</span></div>
+      <div class="k"><kbd>Shift</kbd><span>冲刺</span></div>
+      <div class="k"><kbd>左键</kbd><span>吐丝</span></div>
+      <div class="k"><kbd>右键</kbd><kbd>空格</kbd><span>收丝</span></div>
+    </div>
+    <button class="btn" id="btn-resume">继续</button>
+  </div>
+</div>
+
+<div id="ov-over" class="overlay hidden">
+  <div class="card">
+    <h1 id="over-title">饿晕了</h1>
+    <div class="sub" id="over-sub">蜘蛛饿得走不动了</div>
+    <div class="stats" id="over-stats"></div>
+    <button class="btn" id="btn-restart">再来一局</button>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ============ 0. 基础工具 ============ */
+const TAU = Math.PI * 2, PI = Math.PI;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const hypot = Math.hypot;
+const rnd = (a, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a);
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+const ease = t => t * t * (3 - 2 * t);
+const easeOut = t => 1 - (1 - t) * (1 - t);
+function angDiff(a, b) { let d = (b - a) % TAU; if (d > PI) d -= TAU; else if (d < -PI) d += TAU; return d; }
+function mulberry32(a) {
+  return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+// 线段相交：返回沿第一条线段的 t 与沿第二条的 u
+function segSeg(x1, y1, x2, y2, x3, y3, x4, y4) {
+  const d1x = x2 - x1, d1y = y2 - y1, d2x = x4 - x3, d2y = y4 - y3, den = d1x * d2y - d1y * d2x;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((x3 - x1) * d2y - (y3 - y1) * d2x) / den, u = ((x3 - x1) * d1y - (y3 - y1) * d1x) / den;
+  if (!(t >= 0 && t <= 1 && u >= 0 && u <= 1)) return null; // 写成这样 NaN 也会被拒绝
+  return { t, u };
+}
+function segParam(px, py, ax, ay, bx, by) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
+  return l2 < 1e-9 ? 0 : clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1);
+}
+function distPointSeg(px, py, ax, ay, bx, by) {
+  const u = segParam(px, py, ax, ay, bx, by);
+  return hypot(px - (ax + (bx - ax) * u), py - (ay + (by - ay) * u));
+}
+// 射线（单位方向）与圆：返回命中距离，未命中返回 -1
+function rayCircle(ox, oy, dx, dy, cx, cy, r) {
+  const fx = ox - cx, fy = oy - cy, b = fx * dx + fy * dy, c = fx * fx + fy * fy - r * r;
+  if (c > 0 && b > 0) return -1;
+  const disc = b * b - c; if (disc < 0) return -1;
+  const t = -b - Math.sqrt(disc); return t < 0 ? 0 : t;
+}
+function roundRect(g, x, y, w, h, r) { if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+
+/* ============ 1. Web Audio 合成音效 ============ */
+const AudioSys = (() => {
+  let ctx = null, master = null, noiseBuf = null, muted = false;
+  const SCALE = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98, 1760.0, 2093.0, 2349.32];
+  const SFX_GAIN = 1.6;
+  function init(offline, withAmbient) {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx = offline || new AC(); } catch (e) { ctx = null; return; }
+    if (!offline && ctx.state === 'suspended') ctx.resume();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 20; comp.ratio.value = 5; comp.attack.value = 0.003; comp.release.value = 0.2;
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.85;
+    master.connect(comp); comp.connect(ctx.destination);
+    const len = Math.floor(ctx.sampleRate * 2); noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const d = noiseBuf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    // 环境风声
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 430;
+    const g = ctx.createGain(); g.gain.value = 0.032;
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.11; const lg = ctx.createGain(); lg.gain.value = 0.016;
+    lfo.connect(lg); lg.connect(g.gain);
+    if (!offline || withAmbient) { src.connect(lp); lp.connect(g); g.connect(master); src.start(); lfo.start(); }
+  }
+  function reset() { ctx = null; master = null; }
+  function tone(o) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (o.delay || 0);
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(o.f0, t0);
+    if (o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1), t0 + o.dur);
+    const peak = (o.vol || 0.15) * SFX_GAIN, a = o.attack || 0.004; // 起音 → 保持 → 衰减，听起来才清脆不虚
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + a);
+    g.gain.setValueAtTime(peak, t0 + a + (o.dur - a) * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+    let node = osc;
+    if (o.vib) {
+      const l = ctx.createOscillator(), lg = ctx.createGain();
+      l.frequency.value = o.vib; lg.gain.value = o.vibDepth || 20;
+      l.connect(lg); lg.connect(osc.frequency); l.start(t0); l.stop(t0 + o.dur + 0.05);
+    }
+    if (o.trem) {
+      const l = ctx.createOscillator(), lg = ctx.createGain(), tg = ctx.createGain();
+      l.type = 'square'; l.frequency.value = o.trem; lg.gain.value = 0.5; tg.gain.value = 0.5;
+      l.connect(lg); lg.connect(tg.gain); node.connect(tg); node = tg;
+      l.start(t0); l.stop(t0 + o.dur + 0.05);
+    }
+    node.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + o.dur + 0.05);
+  }
+  function noise(o) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime + (o.delay || 0);
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = o.type || 'bandpass';
+    f.frequency.setValueAtTime(o.f0, t0);
+    if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t0 + o.dur);
+    f.Q.value = o.q || 1;
+    const g = ctx.createGain(), peak = (o.vol || 0.15) * SFX_GAIN, a = o.attack || 0.003;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(peak, t0 + a);
+    g.gain.setValueAtTime(peak, t0 + a + (o.dur - a) * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + o.dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(t0, Math.random() * 1.5); src.stop(t0 + o.dur + 0.05);
+  }
+  return {
+    init, reset,
+    get ready() { return !!ctx; },
+    get muted() { return muted; },
+    toggleMute() { muted = !muted; if (master) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.02); return muted; },
+    spit() { noise({ dur: 0.1, vol: 0.22, type: 'bandpass', f0: 2200, f1: 6500, q: 1.3 }); tone({ type: 'sine', f0: 480, f1: 920, dur: 0.07, vol: 0.07 }); },
+    fizzle() { noise({ dur: 0.12, vol: 0.09, type: 'highpass', f0: 5000, f1: 2000, q: 0.7 }); },
+    anchor() { tone({ type: 'triangle', f0: 1450 + Math.random() * 260, f1: 1900, dur: 0.07, vol: 0.14 }); noise({ dur: 0.02, vol: 0.14, type: 'highpass', f0: 5000, q: 0.5 }); },
+    strand(len) { const f = 260 + len * 1.1; tone({ type: 'triangle', f0: f, f1: f * 1.9, dur: 0.13, vol: 0.1 }); tone({ type: 'sine', f0: f * 2, f1: f * 3.2, dur: 0.1, vol: 0.05, delay: 0.03 }); noise({ dur: 0.02, vol: 0.08, type: 'highpass', f0: 6000, q: 0.5 }); },
+    snap() { noise({ dur: 0.05, vol: 0.16, type: 'highpass', f0: 2500, q: 0.8 }); tone({ type: 'square', f0: 880, f1: 220, dur: 0.09, vol: 0.06 }); },
+    deny() { tone({ type: 'square', f0: 190, f1: 150, dur: 0.09, vol: 0.1 }); },
+    stuck(heavy) { tone({ type: 'sawtooth', f0: heavy ? 260 : 330, f1: heavy ? 140 : 180, dur: 0.22, vol: 0.07 }); tone({ type: 'sine', f0: 1200, f1: 700, dur: 0.1, vol: 0.08 }); noise({ dur: 0.05, vol: 0.08, type: 'bandpass', f0: 3000, q: 2 }); },
+    tear() { noise({ dur: 0.09, vol: 0.16, type: 'highpass', f0: 1800, f1: 5000, q: 0.9 }); tone({ type: 'sawtooth', f0: 520, f1: 140, dur: 0.12, vol: 0.07 }); },
+    eat(combo) {
+      for (let i = 0; i < 3; i++) noise({ dur: 0.03, vol: 0.13, delay: i * 0.045, type: 'bandpass', f0: 1700 + i * 600, q: 2.2 });
+      const f = SCALE[Math.min(SCALE.length - 1, Math.max(0, combo - 1))];
+      tone({ type: 'sine', f0: f, dur: 0.34, vol: 0.16, delay: 0.05 });
+      tone({ type: 'triangle', f0: f * 2.005, dur: 0.22, vol: 0.06, delay: 0.05 });
+      tone({ type: 'sine', f0: f * 1.5, dur: 0.3, vol: 0.05, delay: 0.09 });
+    },
+    breakFree() { tone({ type: 'triangle', f0: 700, f1: 300, dur: 0.12, vol: 0.09 }); },
+    birdWarn() { tone({ type: 'sine', f0: 2700, f1: 1500, dur: 0.55, vol: 0.11, vib: 14, vibDepth: 60 }); tone({ type: 'sine', f0: 2700, f1: 1500, dur: 0.5, vol: 0.07, delay: 0.06, vib: 11, vibDepth: 60 }); },
+    owlWarn() { tone({ type: 'sine', f0: 392, f1: 330, dur: 0.32, vol: 0.16 }); tone({ type: 'sine', f0: 370, f1: 294, dur: 0.5, vol: 0.16, delay: 0.42 }); },
+    dive() { noise({ dur: 0.36, vol: 0.24, type: 'bandpass', f0: 500, f1: 3200, q: 0.8, attack: 0.12 }); },
+    impact() { tone({ type: 'sine', f0: 130, f1: 42, dur: 0.3, vol: 0.4 }); noise({ dur: 0.22, vol: 0.22, type: 'lowpass', f0: 700, f1: 160, q: 0.7 }); },
+    hurt() { tone({ type: 'square', f0: 210, f1: 80, dur: 0.24, vol: 0.13 }); noise({ dur: 0.12, vol: 0.14, type: 'lowpass', f0: 900, f1: 200, q: 0.8 }); },
+    croak() { for (let i = 0; i < 2; i++) tone({ type: 'sawtooth', f0: 105 - i * 12, f1: 72, dur: 0.13, vol: 0.12, delay: i * 0.17, trem: 30 }); },
+    tongue() { noise({ dur: 0.09, vol: 0.2, type: 'bandpass', f0: 700, f1: 4200, q: 1.6 }); tone({ type: 'sine', f0: 300, f1: 140, dur: 0.08, vol: 0.14, delay: 0.07 }); },
+    buzz() { tone({ type: 'sawtooth', f0: 205, f1: 235, dur: 0.45, vol: 0.08, trem: 42 }); },
+    sting() { tone({ type: 'square', f0: 1500, f1: 500, dur: 0.12, vol: 0.09 }); noise({ dur: 0.05, vol: 0.1, type: 'highpass', f0: 3000 }); },
+    heartbeat() { tone({ type: 'sine', f0: 70, f1: 45, dur: 0.12, vol: 0.3 }); tone({ type: 'sine', f0: 62, f1: 40, dur: 0.12, vol: 0.24, delay: 0.17 }); },
+    buff() { [0, 2, 4, 7].forEach((s, i) => tone({ type: 'sine', f0: SCALE[s] * 2, dur: 0.2, vol: 0.09, delay: i * 0.06 })); },
+    gameOver() { [392, 329.63, 261.63, 196].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.32, vol: 0.14, delay: i * 0.2 })); },
+    start() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone({ type: 'triangle', f0: f, dur: 0.22, vol: 0.1, delay: i * 0.08 })); },
+    ui() { tone({ type: 'sine', f0: 880, f1: 1100, dur: 0.06, vol: 0.12 }); },
+    chirp(night) {
+      if (!ctx) return;
+      if (night) { const n = 3 + ((Math.random() * 3) | 0); for (let i = 0; i < n; i++) tone({ type: 'sine', f0: 4300 + Math.random() * 200, dur: 0.035, vol: 0.042, delay: i * 0.07 }); }
+      else { const base = 2400 + Math.random() * 1600, n = 2 + ((Math.random() * 4) | 0); for (let i = 0; i < n; i++) tone({ type: 'sine', f0: base * (1 + rnd(-0.08, 0.08)), f1: base * (1 + rnd(0.1, 0.35)), dur: 0.06 + Math.random() * 0.05, vol: 0.04, delay: i * (0.09 + Math.random() * 0.05) }); }
+    }
+  };
+})();
+
+/* ============ 2. 输入 ============ */
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d', { alpha: false });
+const keys = Object.create(null);
+const mouse = { x: innerWidth / 2, y: innerHeight / 2, wx: 0, wy: 0 };
+let fireQueued = false, cutQueued = false, inputOverride = null;
+const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight', 'KeyP', 'KeyM', 'KeyR', 'KeyQ', 'Escape', 'Enter']);
+addEventListener('keydown', e => {
+  if (GAME_KEYS.has(e.code)) e.preventDefault();
+  if (e.repeat) return;
+  keys[e.code] = true;
+  onKey(e.code);
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (game.state === 'play') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && game.state === 'play') pause(); });
+addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+canvas.addEventListener('mousedown', e => {
+  mouse.x = e.clientX; mouse.y = e.clientY;
+  if (e.button === 0) fireQueued = true; else if (e.button === 2) cutQueued = true;
+  e.preventDefault();
+});
+addEventListener('contextmenu', e => e.preventDefault());
+function getMove() {
+  if (inputOverride) return { x: inputOverride.mx || 0, y: inputOverride.my || 0, sprint: !!inputOverride.sprint };
+  if (touch.stickId !== null) return { x: touch.mx, y: touch.my, sprint: hypot(touch.mx, touch.my) > 0.85 };
+  let x = ((keys.KeyD || keys.ArrowRight) ? 1 : 0) - ((keys.KeyA || keys.ArrowLeft) ? 1 : 0);
+  let y = ((keys.KeyS || keys.ArrowDown) ? 1 : 0) - ((keys.KeyW || keys.ArrowUp) ? 1 : 0);
+  const l = hypot(x, y); if (l > 0) { x /= l; y /= l; }
+  return { x, y, sprint: !!(keys.ShiftLeft || keys.ShiftRight) };
+}
+// 触屏：左半屏拖动 = 移动（推到边缘冲刺），右半屏点按 = 瞄准并吐丝
+const touch = { stickId: null, aimId: null, sx: 0, sy: 0, mx: 0, my: 0, used: false };
+canvas.addEventListener('touchstart', e => {
+  if (game.state !== 'play') return;
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.clientX < innerWidth * 0.45 && touch.stickId === null) { touch.stickId = t.identifier; touch.sx = t.clientX; touch.sy = t.clientY; touch.mx = 0; touch.my = 0; }
+    else { mouse.x = t.clientX; mouse.y = t.clientY; touch.aimId = t.identifier; fireQueued = true; }
+  }
+  if (!touch.used) { touch.used = true; document.body.classList.add('touch'); document.getElementById('touch-btns').classList.remove('hidden'); toast('左侧拖动移动，右侧点按吐丝', 3); }
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === touch.stickId) { let dx = t.clientX - touch.sx, dy = t.clientY - touch.sy; const l = hypot(dx, dy), R = 56; if (l > R) { dx = dx / l * R; dy = dy / l * R; } touch.mx = dx / R; touch.my = dy / R; }
+    else if (t.identifier === touch.aimId) { mouse.x = t.clientX; mouse.y = t.clientY; }
+  }
+}, { passive: false });
+const touchEnd = e => { for (const t of e.changedTouches) { if (t.identifier === touch.stickId) { touch.stickId = null; touch.mx = touch.my = 0; } if (t.identifier === touch.aimId) touch.aimId = null; } };
+canvas.addEventListener('touchend', touchEnd); canvas.addEventListener('touchcancel', touchEnd);
+function getAim() {
+  if (inputOverride && inputOverride.ax !== undefined) return { x: inputOverride.ax, y: inputOverride.ay };
+  return { x: mouse.wx, y: mouse.wy };
+}
+
+/* ============ 3. 世界：林间空地 ============ */
+const WORLD = { W: 2800, H: 2100, M: 120, spawn: { x: 1400, y: 1040 } };
+
+function genWorld(seed) {
+  const R = mulberry32(seed);
+  const rr = (a, b) => a + R() * (b - a);
+  const W = WORLD.W, H = WORLD.H, M = WORLD.M, sp = WORLD.spawn;
+  const w = { trees: [], rocks: [], shrooms: [], flowers: [], twigs: [], reeds: [], frogs: [], pads: [], lights: [], clusters: [], solids: [], anchors: [] };
+  const pond = { x: 1930, y: 1400, rx: 340, ry: 255, p0: rr(0, TAU), p1: rr(0, TAU), p2: rr(0, TAU) };
+  w.pond = pond;
+  const pondK = th => 1 + 0.15 * Math.sin(2 * th + pond.p0) + 0.08 * Math.sin(3 * th + pond.p1) + 0.04 * Math.sin(5 * th + pond.p2);
+  w.pondPt = (th, k) => { const kk = pondK(th) * (k || 1); return { x: pond.x + Math.cos(th) * pond.rx * kk, y: pond.y + Math.sin(th) * pond.ry * kk }; };
+  w.inPond = (x, y, k) => { const dx = (x - pond.x) / pond.rx, dy = (y - pond.y) / pond.ry, r = hypot(dx, dy); if (r > 2.4) return false; return r < pondK(Math.atan2(dy, dx)) * (k || 1); };
+  w.outPond = (x, y, k) => {
+    const dx = (x - pond.x) / pond.rx, dy = (y - pond.y) / pond.ry, r = hypot(dx, dy) || 1e-6, th = Math.atan2(dy, dx), lim = pondK(th) * (k || 1);
+    if (r >= lim) return null; const s = lim / r; return { x: pond.x + dx * s * pond.rx, y: pond.y + dy * s * pond.ry };
+  };
+  const gap = (list, x, y, r, g) => { for (const o of list) if (hypot(o.x - x, o.y - y) < r + o.r + g) return false; return true; };
+
+  // 出生点旁的“教学”支点：三根枯枝 + 一块小石头
+  for (let i = 0; i < 3; i++) { const a = -PI / 2 + i * TAU / 3; w.twigs.push({ x: sp.x + Math.cos(a) * 190, y: sp.y + Math.sin(a) * 150, r: 13, rot: rr(0, TAU), len: rr(20, 28), kind: 'twig' }); }
+  w.rocks.push({ x: sp.x, y: sp.y + 165, r: 18, seed: (R() * 1e9) | 0, kind: 'rock' });
+  // 出生点三角网内放一点“教材”：两只蘑菇（招苍蝇）和一小丛花（招蜜蜂、蝴蝶）
+  w.shrooms.push({ x: sp.x - 58, y: sp.y - 52, r: 13, rot: -0.2, kind: 0, kind2: 'shroom' });
+  w.shrooms.push({ x: sp.x + 62, y: sp.y + 34, r: 11, rot: 0.25, kind: 1, kind2: 'shroom' });
+  const sf = [];
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + 0.4, f = { x: sp.x + 18 + Math.cos(a) * 26, y: sp.y - 82 + Math.sin(a) * 20, col: i % 2 ? '#ffd166' : '#ff6b8b', r: 8, rot: a, ph: a * 2 }; w.flowers.push(f); sf.push(f); }
+  w.clusters.push({ x: sp.x + 18, y: sp.y - 82, r: 0, flowers: sf });
+
+  let tries = 0;
+  while (w.trees.length < 34 && tries++ < 8000) {
+    const x = rr(M + 70, W - M - 70), y = rr(M + 70, H - M - 70), r = rr(24, 42);
+    if (w.inPond(x, y, 1.5) || hypot(x - sp.x, y - sp.y) < 300) continue;
+    if (!gap(w.trees, x, y, r, 235)) continue;
+    const autumn = R() < 0.14;
+    w.trees.push({ x, y, r, cr: r * 2.3 + rr(34, 56), autumn, rot: rr(0, TAU), ci: autumn ? 3 : ((R() * 3) | 0), hide: 0, kind: 'tree' });
+  }
+  tries = 0;
+  while (w.rocks.length < 28 && tries++ < 8000) {
+    const x = rr(M + 30, W - M - 30), y = rr(M + 30, H - M - 30), r = rr(15, 34);
+    if (w.inPond(x, y, 1.2) || hypot(x - sp.x, y - sp.y) < 250) continue;
+    if (!gap(w.trees, x, y, r, 40) || !gap(w.rocks, x, y, r, 100)) continue;
+    w.rocks.push({ x, y, r, seed: (R() * 1e9) | 0, kind: 'rock' });
+  }
+  tries = 0;
+  while (w.shrooms.length < 18 && tries++ < 5000) {
+    const x = rr(M + 60, W - M - 60), y = rr(M + 60, H - M - 60), r = rr(10, 16);
+    if (w.inPond(x, y, 1.26) || hypot(x - sp.x, y - sp.y) < 260) continue;
+    if (!gap(w.trees, x, y, r, 34) || !gap(w.rocks, x, y, r, 28) || !gap(w.shrooms, x, y, r, 46)) continue;
+    w.shrooms.push({ x, y, r, rot: rr(-0.35, 0.35), kind: R() < 0.72 ? 0 : 1, kind2: 'shroom' });
+  }
+  const palette = ['#ff6b8b', '#ffd166', '#ffffff', '#c792ff', '#ff9f43', '#7fd6ff'];
+  tries = 0;
+  while (w.clusters.length < 17 && tries++ < 5000) {
+    const cx = rr(M + 80, W - M - 80), cy = rr(M + 80, H - M - 80);
+    if (w.inPond(cx, cy, 1.24) || hypot(cx - sp.x, cy - sp.y) < 150) continue;
+    if (!gap(w.trees, cx, cy, 55, 15) || !gap(w.rocks, cx, cy, 50, 10) || !gap(w.clusters, cx, cy, 0, 190)) continue;
+    const col = palette[(R() * palette.length) | 0], n = 3 + ((R() * 4) | 0), list = [];
+    for (let i = 0; i < n; i++) {
+      const a = rr(0, TAU), dd = rr(6, 66), fx = cx + Math.cos(a) * dd, fy = cy + Math.sin(a) * dd;
+      if (!gap(w.trees, fx, fy, 10, 8) || !gap(w.rocks, fx, fy, 8, 4)) continue;
+      const f = { x: fx, y: fy, col, r: rr(6.5, 9.5), rot: rr(0, TAU), ph: rr(0, TAU) }; w.flowers.push(f); list.push(f);
+    }
+    if (list.length) w.clusters.push({ x: cx, y: cy, r: 0, flowers: list });
+  }
+  tries = 0;
+  while (w.twigs.length < 40 && tries++ < 8000) {
+    const x = rr(M + 40, W - M - 40), y = rr(M + 40, H - M - 40);
+    if (w.inPond(x, y, 1.16) || hypot(x - sp.x, y - sp.y) < 250) continue;
+    if (!gap(w.trees, x, y, 12, 26) || !gap(w.rocks, x, y, 12, 22) || !gap(w.shrooms, x, y, 12, 22) || !gap(w.twigs, x, y, 0, 150)) continue;
+    w.twigs.push({ x, y, r: 13, rot: rr(0, TAU), len: rr(20, 28), kind: 'twig' });
+  }
+  // 池塘：岸边青蛙 + 芦苇（都能挂丝）
+  for (const a of [0.45, 2.7, 4.55]) {
+    const th = a + rr(-0.18, 0.18), p = w.pondPt(th, 1.2);
+    w.frogs.push({ x: p.x, y: p.y, r: 24, ang: th + PI, baseAng: th + PI, charge: 0, cd: 0, tongue: 0, tgx: 0, tgy: 0, kind: 'frog' });
+  }
+  tries = 0;
+  while (w.reeds.length < 20 && tries++ < 4000) {
+    const th = rr(0, TAU), p = w.pondPt(th, rr(1.04, 1.12));
+    if (!gap(w.frogs, p.x, p.y, 0, 95) || !gap(w.reeds, p.x, p.y, 0, 44) || !gap(w.trees, p.x, p.y, 10, 20) || !gap(w.rocks, p.x, p.y, 10, 16)) continue;
+    w.reeds.push({ x: p.x, y: p.y, r: 7, ph: rr(0, TAU), n: 2 + ((R() * 3) | 0), kind: 'reed' });
+  }
+  tries = 0;
+  while (w.pads.length < 10 && tries++ < 3000) {
+    const p = w.pondPt(rr(0, TAU), rr(0.08, 0.7)), r = rr(15, 27);
+    if (!gap(w.pads, p.x, p.y, r, 10)) continue;
+    w.pads.push({ x: p.x, y: p.y, r, rot: rr(0, TAU), flower: R() < 0.35 });
+  }
+  // 蜂巢挂在离出生点较远的一棵树上
+  let ht = null, bd = 1e9;
+  for (const t of w.trees) { const dd = hypot(t.x - 780, t.y - 600); if (dd < bd) { bd = dd; ht = t; } }
+  const ha = Math.atan2(pond.y - ht.y, pond.x - ht.x);
+  w.hive = { x: ht.x + Math.cos(ha) * (ht.r + 9), y: ht.y + Math.sin(ha) * (ht.r + 9), r: 15, tree: ht };
+  for (let i = 0; i < 34; i++) w.lights.push({ x: rr(0, W), y: rr(0, H), r: rr(90, 210), ph: rr(0, TAU), sp: rr(0.15, 0.4) });
+  w.solids = w.trees.concat(w.rocks, w.shrooms, w.reeds, w.frogs);
+  w.anchors = w.trees.concat(w.rocks, w.shrooms, w.reeds, w.twigs);
+  return w;
+}
+
+function noiseGrid(R, gw, gh) { const a = new Float32Array(gw * gh); for (let i = 0; i < a.length; i++) a[i] = R(); return { a, gw, gh }; }
+function vnoise(g, u, v) {
+  const x = u * (g.gw - 1), y = v * (g.gh - 1), x0 = x | 0, y0 = y | 0;
+  const x1 = Math.min(g.gw - 1, x0 + 1), y1 = Math.min(g.gh - 1, y0 + 1);
+  const fx = ease(x - x0), fy = ease(y - y0), a = g.a[y0 * g.gw + x0], b = g.a[y0 * g.gw + x1], c = g.a[y1 * g.gw + x0], d = g.a[y1 * g.gw + x1];
+  return lerp(lerp(a, b, fx), lerp(c, d, fx), fy);
+}
+
+// 地面层只画一次：苔地、草叶、落叶、石块、池塘、树影
+function buildGround(w) {
+  const W = WORLD.W, H = WORLD.H, M = WORLD.M;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d');
+  const R = mulberry32(4242);
+  const rr = (a, b) => a + R() * (b - a);
+  const sc = 6, nw = Math.ceil(W / sc), nh = Math.ceil(H / sc);
+  const nc = document.createElement('canvas'); nc.width = nw; nc.height = nh;
+  const ng = nc.getContext('2d'), img = ng.createImageData(nw, nh), d = img.data;
+  const G1 = noiseGrid(R, 22, 16), G2 = noiseGrid(R, 64, 48), G3 = noiseGrid(R, 170, 128), G4 = noiseGrid(R, 40, 30);
+  for (let y = 0; y < nh; y++) for (let x = 0; x < nw; x++) {
+    const u = x / nw, v = y / nh;
+    const n = 0.45 * vnoise(G1, u, v) + 0.33 * vnoise(G2, u, v) + 0.22 * vnoise(G3, u, v);
+    let r = lerp(50, 112, n), gg = lerp(86, 150, n), b = lerp(40, 62, n);
+    const k = clamp((vnoise(G4, u, v) - 0.6) / 0.2, 0, 1) * 0.78;
+    r = lerp(r, 126, k); gg = lerp(gg, 106, k); b = lerp(b, 66, k);
+    const i = (y * nw + x) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255;
+  }
+  ng.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  g.drawImage(nc, 0, 0, W, H);
+
+  g.lineCap = 'round';
+  const greens = ['#3f6f2c', '#4f8a35', '#6aa544', '#2f5a24', '#7fb850', '#5c9440'];
+  for (let i = 0; i < 12000; i++) {
+    const x = R() * W, y = R() * H; if (w.inPond(x, y, 1.1)) continue;
+    g.strokeStyle = greens[(R() * greens.length) | 0]; g.globalAlpha = 0.22 + R() * 0.45; g.lineWidth = 1 + R() * 1.2;
+    const n = 2 + ((R() * 3) | 0), a0 = -PI / 2 + (R() - 0.5) * 1.2;
+    for (let j = 0; j < n; j++) { const a = a0 + (R() - 0.5) * 1.4, l = 5 + R() * 8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  }
+  g.globalAlpha = 1;
+  const leafCols = ['#8a6a2f', '#a07a35', '#6f5a2e', '#b8862b', '#7d4f2a', '#c79a3a', '#5e7a2f'];
+  for (let i = 0; i < 1000; i++) {
+    const x = R() * W, y = R() * H; if (w.inPond(x, y, 1.06)) continue;
+    const rx = rr(5, 9.5), ry = rx * rr(0.45, 0.62), a = R() * PI;
+    g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = rr(0.4, 0.8); g.fillStyle = leafCols[(R() * leafCols.length) | 0];
+    g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(60,40,15,0.5)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-rx, 0); g.lineTo(rx, 0); g.stroke();
+    g.restore();
+  }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 280; i++) {
+    const x = R() * W, y = R() * H; if (w.inPond(x, y, 1.04)) continue;
+    const r = rr(2, 5);
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.beginPath(); g.ellipse(x + 1.5, y + 2, r * 1.1, r * 0.8, 0, 0, TAU); g.fill();
+    g.fillStyle = ['#9c9d96', '#b3b2a8', '#7f8279'][(R() * 3) | 0]; g.beginPath(); g.ellipse(x, y, r, r * 0.75, R() * PI, 0, TAU); g.fill();
+  }
+  // 枯枝（可挂丝的小支点）
+  for (const t of w.twigs) {
+    g.save(); g.translate(t.x, t.y); g.rotate(t.rot);
+    g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 5; g.beginPath(); g.moveTo(-t.len + 3, 5); g.lineTo(t.len + 3, 5); g.stroke();
+    g.strokeStyle = '#6b4a2e'; g.lineWidth = 5.5; g.beginPath(); g.moveTo(-t.len, 0); g.lineTo(t.len, 0); g.moveTo(t.len * 0.2, 0); g.lineTo(t.len * 0.75, -t.len * 0.6); g.moveTo(-t.len * 0.3, 0); g.lineTo(-t.len * 0.7, t.len * 0.5); g.stroke();
+    g.strokeStyle = '#9a744c'; g.lineWidth = 2; g.beginPath(); g.moveTo(-t.len, -1.2); g.lineTo(t.len, -1.2); g.stroke();
+    g.restore();
+  }
+  // 林缘：越往外越暗，越密
+  const edge = (x0, y0, x1, y1, rx, ry, rw, rh) => {
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(6,16,7,0.92)'); gr.addColorStop(0.6, 'rgba(8,20,9,0.55)'); gr.addColorStop(1, 'rgba(8,20,9,0)');
+    g.fillStyle = gr; g.fillRect(rx, ry, rw, rh);
+  };
+  edge(0, 0, 0, M + 30, 0, 0, W, M + 30); edge(0, H, 0, H - M - 30, 0, H - M - 30, W, M + 30);
+  edge(0, 0, M + 30, 0, 0, 0, M + 30, H); edge(W, 0, W - M - 30, 0, W - M - 30, 0, M + 30, H);
+  const bush = ['#12301a', '#1a3f20', '#224d24', '#0e2614'];
+  for (let i = 0; i < 1100; i++) {
+    const side = (R() * 4) | 0, t = R(), off = R() * R() * (M + 10), r = rr(22, 56);
+    let x, y;
+    if (side === 0) { x = t * W; y = off; } else if (side === 1) { x = t * W; y = H - off; } else if (side === 2) { x = off; y = t * H; } else { x = W - off; y = t * H; }
+    g.fillStyle = bush[(R() * bush.length) | 0]; g.globalAlpha = rr(0.5, 0.9); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  // 树冠投在地上的影子
+  for (const t of w.trees) {
+    const cx = t.x + t.cr * 0.2, cy = t.y + t.cr * 0.26, rad = t.cr * 1.05;
+    const gr = g.createRadialGradient(cx, cy, rad * 0.2, cx, cy, rad);
+    gr.addColorStop(0, 'rgba(8,22,10,0.5)'); gr.addColorStop(0.7, 'rgba(8,22,10,0.28)'); gr.addColorStop(1, 'rgba(8,22,10,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rad, 0, TAU); g.fill();
+  }
+  // 石头
+  for (const r of w.rocks) {
+    const RR = mulberry32(r.seed), n = 9, pts = [];
+    for (let i = 0; i < n; i++) { const a = i / n * TAU, k = r.r * (0.84 + RR() * 0.28); pts.push([r.x + Math.cos(a) * k, r.y + Math.sin(a) * k]); }
+    const path = (ox, oy) => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0] + ox, p[1] + oy) : g.moveTo(p[0] + ox, p[1] + oy)); g.closePath(); };
+    g.fillStyle = 'rgba(0,0,0,0.3)'; path(5, 7); g.fill();
+    const gr = g.createRadialGradient(r.x - r.r * 0.35, r.y - r.r * 0.4, r.r * 0.1, r.x, r.y, r.r * 1.15);
+    gr.addColorStop(0, '#c2c4bc'); gr.addColorStop(0.55, '#8d9088'); gr.addColorStop(1, '#55584f');
+    g.fillStyle = gr; path(0, 0); g.fill();
+    g.strokeStyle = 'rgba(40,44,38,0.35)'; g.lineWidth = 1;
+    for (let i = 0; i < 3; i++) { const a = RR() * TAU, l = r.r * 0.5; g.beginPath(); g.moveTo(r.x + Math.cos(a) * r.r * 0.2, r.y + Math.sin(a) * r.r * 0.2); g.lineTo(r.x + Math.cos(a + 0.5) * l, r.y + Math.sin(a + 0.5) * l); g.stroke(); }
+    if (RR() < 0.55) { g.fillStyle = 'rgba(92,146,62,0.6)'; g.beginPath(); g.ellipse(r.x - r.r * 0.3, r.y - r.r * 0.35, r.r * 0.5, r.r * 0.3, RR() * PI, 0, TAU); g.fill(); }
+  }
+  // 池塘
+  const pondPath = k => { g.beginPath(); for (let i = 0; i <= 120; i++) { const p = w.pondPt(i / 120 * TAU, k); if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); } g.closePath(); };
+  pondPath(1.075); g.fillStyle = '#7f8252'; g.fill();
+  pondPath(1.04); g.fillStyle = '#b7ab76'; g.fill();
+  pondPath(1);
+  const pg = g.createRadialGradient(w.pond.x, w.pond.y, 20, w.pond.x, w.pond.y, w.pond.rx * 1.15);
+  pg.addColorStop(0, '#1b5262'); pg.addColorStop(0.55, '#2a7a87'); pg.addColorStop(0.9, '#4fa3a4'); pg.addColorStop(1, '#86c8b8');
+  g.fillStyle = pg; g.fill();
+  g.strokeStyle = 'rgba(215,242,236,0.4)'; g.lineWidth = 3; g.stroke();
+  for (const p of w.pads) {
+    g.save(); g.translate(p.x, p.y); g.rotate(p.rot);
+    g.fillStyle = 'rgba(0,30,30,0.28)'; g.beginPath(); g.arc(3, 4, p.r, 0.35, TAU - 0.1); g.lineTo(3, 4); g.closePath(); g.fill();
+    const gr = g.createRadialGradient(-p.r * 0.3, -p.r * 0.3, 2, 0, 0, p.r); gr.addColorStop(0, '#7cc45a'); gr.addColorStop(1, '#3f8f3c');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, p.r, 0.35, TAU - 0.1); g.lineTo(0, 0); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(30,80,30,0.45)'; g.lineWidth = 1;
+    for (let i = 0; i < 7; i++) { const a = 0.6 + i * (TAU - 0.95) / 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * p.r * 0.92, Math.sin(a) * p.r * 0.92); g.stroke(); }
+    if (p.flower) {
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.fillStyle = i % 2 ? '#ffd6e8' : '#ff9ec4'; g.beginPath(); g.ellipse(Math.cos(a) * 5, Math.sin(a) * 5, 5.5, 2.6, a, 0, TAU); g.fill(); }
+      g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(0, 0, 2.4, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  return cv;
+}
+
+// 树冠贴图（俯视：枝干从树干向外辐射，叶团挂在枝头）
+function makeCanopy(seed, autumn) {
+  const S = 440, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), R = mulberry32(seed), cx = S / 2, cy = S / 2;
+  const pal = autumn ? ['#7a4a12', '#b8741a', '#e0a030', '#f3cf62'] : ['#1f4d22', '#2f6e2c', '#4a9438', '#7cc257'];
+  const ends = [], nb = 6 + ((R() * 3) | 0);
+  g.lineCap = 'round';
+  for (let i = 0; i < nb; i++) {
+    const a = i / nb * TAU + (R() - 0.5) * 0.5, len = S * 0.5 * (0.62 + R() * 0.3);
+    const mx = cx + Math.cos(a + 0.22) * len * 0.5, my = cy + Math.sin(a + 0.22) * len * 0.5;
+    const ex = cx + Math.cos(a) * len, ey = cy + Math.sin(a) * len;
+    g.strokeStyle = '#4a3423'; g.lineWidth = 10; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+    g.strokeStyle = '#6a4c33'; g.lineWidth = 4; g.beginPath(); g.moveTo(cx, cy); g.quadraticCurveTo(mx, my, ex, ey); g.stroke();
+    ends.push({ x: ex, y: ey, a });
+  }
+  const blobs = [];
+  for (const e of ends) {
+    const n = 3 + ((R() * 2) | 0);
+    for (let j = 0; j < n; j++) {
+      const a = e.a + (R() - 0.5) * 1.5, r = 30 + R() * 28;
+      let d = S * 0.5 * (0.36 + R() * 0.3);
+      if (d - r < 62) d = r + 62 + R() * 10;
+      blobs.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, r });
+    }
+  }
+  blobs.sort((p, q) => q.r - p.r);
+  for (const b of blobs) {
+    const gr = g.createRadialGradient(b.x - b.r * 0.3, b.y - b.r * 0.35, b.r * 0.1, b.x, b.y, b.r);
+    gr.addColorStop(0, pal[3]); gr.addColorStop(0.45, pal[2]); gr.addColorStop(1, pal[0]);
+    g.fillStyle = gr; g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill();
+  }
+  for (let i = 0; i < 420; i++) {
+    const b = blobs[(R() * blobs.length) | 0], a = R() * TAU, d = Math.sqrt(R()) * b.r * 0.95;
+    g.fillStyle = R() < 0.5 ? pal[3] : pal[1]; g.globalAlpha = 0.25 + R() * 0.35;
+    g.beginPath(); g.ellipse(b.x + Math.cos(a) * d, b.y + Math.sin(a) * d, 3 + R() * 4, 1.6 + R() * 2, R() * PI, 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  return c;
+}
+
+const world = genWorld(20260915);
+const ground = buildGround(world);
+const canopies = [makeCanopy(11, false), makeCanopy(23, false), makeCanopy(37, false), makeCanopy(51, true)];
+
+
+/* ============ 4. 状态与常量 ============ */
+const SPEED = 255, SPRINT = 395, TURN = 15;
+const MAX_STRAND = 480, BOLT_RANGE = 370, BOLT_SPEED = 1900, SNAP_NODE = 18, WEB_MIN = 3, COMBO_WINDOW = 5, DAY_LEN = 240;
+const game = {
+  state: 'menu', time: 0, menuT: 0, dayT: 0.14, score: 0, combo: 0, comboT: 0, maxCombo: 0, buffT: 0, aim: null, best: 0, stats: null,
+  tut: 0, tutT: 0, hintHold: 0, ambT: 4, miss: 0, firstBird: false, firstFrog: false, firstBee: false, firstDragon: false, firstWeb: false, overShown: false
+};
+function newStats() { return { fly: 0, bee: 0, dragonfly: 0, butterfly: 0, firefly: 0, total: 0, strands: 0, hits: 0, lost: 0, causes: {} }; }
+game.stats = newStats();
+try { game.best = parseInt(localStorage.getItem('spider-hunt-best') || '0', 10) || 0; } catch (e) { game.best = 0; }
+const spider = { x: 0, y: 0, vx: 0, vy: 0, angle: -PI / 2, speed: 0, satiety: 80, silk: 100, stun: 0, invuln: 0, fireCd: 0, aimT: 0, spitT: 0, sway: 0, moved: 0, pulled: null, heartT: 0, legs: [] };
+const web = { nodes: [], strands: [], loose: null, bolt: null, nextId: 1, dirty: false };
+const prey = [];
+const fx = [], floats = [];
+const bird = { state: 'none', t: 0, dur: 1.6, timer: 30, x: 0, y: 0, tx: 0, ty: 0, sx: 0, sy: 0, ang: 0, r: 80, scale: 1, night: false };
+const cam = { x: 0, y: 0, shx: 0, shy: 0, shake: 0 };
+const view = { scale: 1, dpr: 1, maxDpr: 2 };
+
+/* ============ 5. 蜘蛛：程序化步态 ============ */
+// 局部坐标：+x 朝前，+y 朝右；grp 为交替落地的两组（典型四足步态）
+const LEGS = [
+  { hx: 11, hy: -5, rx: 40, ry: -28, l1: 27, l2: 33, grp: 0, bend: -1 },
+  { hx: 6, hy: -8.5, rx: 16, ry: -48, l1: 25, l2: 31, grp: 1, bend: -1 },
+  { hx: 1, hy: -9, rx: -14, ry: -48, l1: 25, l2: 31, grp: 0, bend: -1 },
+  { hx: -3, hy: -7.5, rx: -34, ry: -34, l1: 27, l2: 34, grp: 1, bend: -1 },
+  { hx: 11, hy: 5, rx: 40, ry: 28, l1: 27, l2: 33, grp: 1, bend: 1 },
+  { hx: 6, hy: 8.5, rx: 16, ry: 48, l1: 25, l2: 31, grp: 0, bend: 1 },
+  { hx: 1, hy: 9, rx: -14, ry: 48, l1: 25, l2: 31, grp: 1, bend: 1 },
+  { hx: -3, hy: 7.5, rx: -34, ry: 34, l1: 27, l2: 34, grp: 0, bend: 1 }
+];
+function initLegs() {
+  const sp = spider, c = Math.cos(sp.angle), s = Math.sin(sp.angle);
+  sp.legs = LEGS.map(d => ({ def: d, x: sp.x + d.rx * c - d.ry * s, y: sp.y + d.rx * s + d.ry * c, fx: 0, fy: 0, tx: 0, ty: 0, t: 0, dur: 0.08, lift: 0, stepping: false }));
+}
+// 被舌头卷走时，八条腿直接收回到身体周围
+function snapLegs() {
+  const sp = spider, c = Math.cos(sp.angle), s = Math.sin(sp.angle);
+  for (const L of sp.legs) { const d = L.def; L.x = sp.x + d.rx * c - d.ry * s; L.y = sp.y + d.rx * s + d.ry * c; L.stepping = false; L.lift = 0; }
+}
+// 两段式腿的逆运动学：给定髋与足，求膝
+function legIK(hx, hy, fx, fy, l1, l2, bend) {
+  const dx = fx - hx, dy = fy - hy;
+  let d = hypot(dx, dy);
+  const maxd = l1 + l2 - 0.5, mind = Math.abs(l1 - l2) + 0.5;
+  if (d > maxd) { fx = hx + dx / d * maxd; fy = hy + dy / d * maxd; d = maxd; }
+  if (d < mind) d = mind;
+  const a = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1));
+  const ka = Math.atan2(dy, dx) + bend * a;
+  return { kx: hx + Math.cos(ka) * l1, ky: hy + Math.sin(ka) * l1, fx, fy };
+}
+function collideSpider(x, y) {
+  const r = 15;
+  for (let it = 0; it < 2; it++) {
+    for (const s of world.solids) {
+      const dx = x - s.x, dy = y - s.y, d = hypot(dx, dy), m = s.r + r;
+      if (d < m) { if (d > 1e-4) { x += dx / d * (m - d); y += dy / d * (m - d); } else x += m; }
+    }
+    const o = world.outPond(x, y, 1.035); if (o) { x = o.x; y = o.y; }
+  }
+  x = clamp(x, WORLD.M - 20, WORLD.W - WORLD.M + 20); y = clamp(y, WORLD.M - 20, WORLD.H - WORLD.M + 20);
+  return [x, y];
+}
+function updateLegs(dt, speed) {
+  const sp = spider, ca = Math.cos(sp.angle), sa = Math.sin(sp.angle);
+  const lv = sp.speed > 1 ? Math.min(1, 22 / sp.speed) : 1, lead = 0.09 * lv; // 前瞻量封顶 22px，八条腿步幅才一致
+  const stepping = [0, 0];
+  for (const L of sp.legs) if (L.stepping) stepping[L.def.grp]++;
+  for (const L of sp.legs) {
+    const d = L.def;
+    // 理想落点：静止位置 + 速度前瞻
+    const hx = sp.x + d.rx * ca - d.ry * sa + sp.vx * lead, hy = sp.y + d.rx * sa + d.ry * ca + sp.vy * lead;
+    if (L.stepping) {
+      L.t += dt / L.dur;
+      let tx = hx + sp.vx * 0.05 * lv, ty = hy + sp.vy * 0.05 * lv;
+      // 落点必须在腿长范围内，否则画出来的脚会“够不着”
+      const hpx = sp.x + d.hx * ca - d.hy * sa, hpy = sp.y + d.hx * sa + d.hy * ca, lim = (d.l1 + d.l2) * 0.96, dd = hypot(tx - hpx, ty - hpy);
+      if (dd > lim) { tx = hpx + (tx - hpx) / dd * lim; ty = hpy + (ty - hpy) / dd * lim; }
+      L.tx = tx; L.ty = ty;
+      const k = ease(Math.min(1, L.t));
+      L.x = lerp(L.fx, L.tx, k); L.y = lerp(L.fy, L.ty, k);
+      L.lift = Math.sin(PI * Math.min(1, L.t));
+      if (L.t >= 1) { L.stepping = false; L.lift = 0; L.x = L.tx; L.y = L.ty; }
+    } else {
+      const dist = hypot(L.x - hx, L.y - hy);
+      const hpx = sp.x + d.hx * ca - d.hy * sa, hpy = sp.y + d.hx * sa + d.hy * ca, hipDist = hypot(L.x - hpx, L.y - hpy), reach = d.l1 + d.l2;
+      if (hipDist > reach * 1.5) { L.x = hx; L.y = hy; L.lift = 0; continue; } // 被拽飞（被舌头卷走之类）：直接落回理想位置
+      const thresh = speed > 30 ? 14 : 8;
+      // 另一组腿都落地才迈步；被拖得太远、或腿已经够不着落点时强行迈
+      if ((dist > thresh && stepping[1 - d.grp] === 0) || dist > 36 || hipDist > reach * 0.97) {
+        L.stepping = true; L.t = 0; L.fx = L.x; L.fy = L.y; L.tx = hx; L.ty = hy;
+        L.dur = clamp(0.1 - speed * 0.00012, 0.05, 0.1);
+        stepping[d.grp]++;
+      }
+    }
+  }
+}
+function updateSpider(dt, playing) {
+  const sp = spider;
+  sp.stun = Math.max(0, sp.stun - dt); sp.invuln = Math.max(0, sp.invuln - dt);
+  sp.fireCd = Math.max(0, sp.fireCd - dt); sp.aimT = Math.max(0, sp.aimT - dt); sp.spitT = Math.max(0, sp.spitT - dt);
+  if (sp.pulled) { // 被青蛙舌头拖走
+    const f = sp.pulled.frog; sp.pulled.t += dt;
+    const k = clamp(sp.pulled.t / 0.24, 0, 1);
+    const mx = f.x + Math.cos(f.ang) * 26, my = f.y + Math.sin(f.ang) * 26;
+    sp.x = lerp(sp.pulled.fx, mx, k * k); sp.y = lerp(sp.pulled.fy, my, k * k); sp.vx = sp.vy = 0; sp.speed = 0;
+    if (k >= 1) {
+      sp.pulled = null; hurt(18, '被青蛙吞了！', 'frog');
+      const a = f.ang; sp.x = f.x + Math.cos(a) * 34; sp.y = f.y + Math.sin(a) * 34;
+      const o = world.outPond(sp.x, sp.y, 1.06); if (o) { sp.x = o.x; sp.y = o.y; }
+      sp.vx = Math.cos(a) * 900; sp.vy = Math.sin(a) * 900; sp.stun = 0.5;
+    }
+    updateLegs(dt, 0);
+    return;
+  }
+  const mv = sp.stun > 0 ? { x: 0, y: 0, sprint: false } : getMove();
+  const maxS = (mv.sprint ? SPRINT : SPEED) * (sp.satiety < 25 ? 0.86 : 1) * (playing ? 1 : 0.45);
+  const tvx = mv.x * maxS, tvy = mv.y * maxS;
+  const dvx = tvx - sp.vx, dvy = tvy - sp.vy, dv = hypot(dvx, dvy);
+  const acc = (mv.x || mv.y) ? 2600 : 3400;
+  if (dv <= acc * dt) { sp.vx = tvx; sp.vy = tvy; } else { sp.vx += dvx / dv * acc * dt; sp.vy += dvy / dv * acc * dt; }
+  let nx = sp.x + sp.vx * dt, ny = sp.y + sp.vy * dt;
+  const c = collideSpider(nx, ny); nx = c[0]; ny = c[1];
+  const rvx = (nx - sp.x) / dt, rvy = (ny - sp.y) / dt;
+  sp.moved += hypot(nx - sp.x, ny - sp.y);
+  sp.x = nx; sp.y = ny;
+  sp.speed = hypot(rvx, rvy);
+  // 朝向：移动时朝前进方向；刚吐丝或静止时盯着准星
+  const aim = getAim();
+  let want = sp.angle;
+  if (sp.aimT > 0 || sp.speed < 30) { if (hypot(aim.x - sp.x, aim.y - sp.y) > 4) want = Math.atan2(aim.y - sp.y, aim.x - sp.x); }
+  else want = Math.atan2(rvy, rvx);
+  const da = angDiff(sp.angle, want);
+  sp.angle += clamp(da, -TURN * dt, TURN * dt);
+  sp.sway += (clamp(-da * 0.4, -0.32, 0.32) - sp.sway) * (1 - Math.exp(-dt * 10));
+  updateLegs(dt, sp.speed);
+  if (playing) {
+    const sprinting = mv.sprint && sp.speed > SPEED * 1.1;
+    sp.satiety -= dt * (Math.min(1.8, 0.5 + game.time * 0.0025) + (sprinting ? 0.9 : 0)); // 越活越饿
+    sp.silk = Math.min(100, sp.silk + dt * (game.buffT > 0 ? 24 : 8));
+    if (sp.satiety < 25) { sp.heartT -= dt; if (sp.heartT <= 0) { sp.heartT = 1.15; AudioSys.heartbeat(); } }
+  }
+}
+
+/* ============ 6. 蛛丝与蛛网 ============ */
+function strandCost(len) { return 4 + len / 16; }
+function mkStrand(a, b) {
+  const s = { id: web.nextId++, a, b, len: hypot(b.x - a.x, b.y - a.y), hp: 4, born: game.time, vib: 0, comp: 1, catches: 0, dead: false };
+  a.deg++; b.deg++; return s;
+}
+function dropStrand(s) {
+  if (s.dead) return;
+  s.dead = true; s.a.deg--; s.b.deg--;
+  const i = web.strands.indexOf(s); if (i >= 0) web.strands.splice(i, 1);
+  web.dirty = true;
+  for (const p of prey) if (p.state === 'stuck' && p.strand === s) releasePrey(p, true);
+}
+function damageStrand(s, n) {
+  s.hp -= n; s.vib = 1;
+  if (s.hp <= 0) { const mx = (s.a.x + s.b.x) / 2, my = (s.a.y + s.b.y) / 2; spawnFx('silk', mx, my, 10); dropStrand(s); AudioSys.snap(); }
+}
+function recomputeComponents() {
+  const parent = new Map();
+  const find = x => { let r = x; while (parent.get(r) !== r) r = parent.get(r); let c = x; while (c !== r) { const nx = parent.get(c); parent.set(c, r); c = nx; } return r; };
+  for (const n of web.nodes) parent.set(n.id, n.id);
+  for (const s of web.strands) { const ra = find(s.a.id), rb = find(s.b.id); if (ra !== rb) parent.set(ra, rb); }
+  const cnt = new Map();
+  for (const s of web.strands) { const r = find(s.a.id); cnt.set(r, (cnt.get(r) || 0) + 1); }
+  for (const s of web.strands) s.comp = cnt.get(find(s.a.id));
+}
+// 丝的落点：优先粘射线上的支点（树干/石头/蘑菇/芦苇/枯枝），可以隔着已有的网吐；射线上没有支点才粘到丝线上
+function castSilk(ox, oy, dx, dy, maxT) {
+  let best = maxT, res = null;
+  for (const s of world.anchors) { const t = rayCircle(ox, oy, dx, dy, s.x, s.y, s.r - 1); if (t >= 0 && t < best) { best = t; res = { type: s.kind === 'twig' ? 'twig' : 'solid', ref: s }; } }
+  if (!res) { // 射线上没有支点，才粘到已有的丝线上
+    for (const s of web.strands) {
+      const ex = ox + dx * best, ey = oy + dy * best;
+      const h = segSeg(ox, oy, ex, ey, s.a.x, s.a.y, s.b.x, s.b.y);
+      if (h) { best = h.t * best; res = { type: 'strand', ref: s }; }
+    }
+  }
+  if (!res) return null;
+  res.t = best; res.x = ox + dx * best; res.y = oy + dy * best;
+  return res;
+}
+function candidateNode(h) {
+  if (h.type === 'strand') {
+    const s = h.ref;
+    if (hypot(h.x - s.a.x, h.y - s.a.y) < SNAP_NODE) return s.a;
+    if (hypot(h.x - s.b.x, h.y - s.b.y) < SNAP_NODE) return s.b;
+    return { x: h.x, y: h.y };
+  }
+  for (const n of web.nodes) if (n.host === h.ref && hypot(n.x - h.x, n.y - h.y) < SNAP_NODE) return n;
+  return { x: h.x, y: h.y };
+}
+// 在已有丝线上开一个结：把丝线一分为二
+function splitAt(x, y, preferId) {
+  let s = null;
+  for (const q of web.strands) if (q.id === preferId) { s = q; break; }
+  if (!s) { let bd = 1.5; for (const q of web.strands) { const dd = distPointSeg(x, y, q.a.x, q.a.y, q.b.x, q.b.y); if (dd < bd) { bd = dd; s = q; } } }
+  if (!s) return null;
+  if (hypot(x - s.a.x, y - s.a.y) < SNAP_NODE) return s.a;
+  if (hypot(x - s.b.x, y - s.b.y) < SNAP_NODE) return s.b;
+  const n = { id: web.nextId++, x, y, deg: 0, host: null };
+  web.nodes.push(n);
+  const s1 = mkStrand(s.a, n), s2 = mkStrand(n, s.b);
+  s1.hp = s2.hp = s.hp; s1.born = s2.born = s.born; s1.catches = s.catches;
+  web.strands.splice(web.strands.indexOf(s), 1, s1, s2);
+  s.dead = true; s.a.deg--; s.b.deg--;
+  for (const p of prey) if (p.state === 'stuck' && p.strand === s) {
+    const d1 = distPointSeg(p.x, p.y, s1.a.x, s1.a.y, s1.b.x, s1.b.y), d2 = distPointSeg(p.x, p.y, s2.a.x, s2.a.y, s2.b.x, s2.b.y);
+    p.strand = d1 <= d2 ? s1 : s2; p.u = segParam(p.x, p.y, p.strand.a.x, p.strand.a.y, p.strand.b.x, p.strand.b.y);
+  }
+  web.dirty = true;
+  return n;
+}
+// 连一根新丝；与旧丝交叉处自动打结
+function addStrand(a, b) {
+  if (!a || !b || a === b) return [];
+  for (const s of web.strands) if ((s.a === a && s.b === b) || (s.a === b && s.b === a)) return [];
+  const hits = [];
+  for (const s of web.strands) {
+    const h = segSeg(a.x, a.y, b.x, b.y, s.a.x, s.a.y, s.b.x, s.b.y);
+    if (!h || h.t < 0.001 || h.t > 0.999) continue;
+    hits.push({ t: h.t, x: a.x + (b.x - a.x) * h.t, y: a.y + (b.y - a.y) * h.t, s });
+  }
+  hits.sort((p, q) => p.t - q.t);
+  const chain = [{ x: a.x, y: a.y, node: a }];
+  for (const h of hits) {
+    const last = chain[chain.length - 1];
+    if (hypot(last.x - h.x, last.y - h.y) < 8) continue;
+    const n = splitAt(h.x, h.y, h.s.id);
+    if (!n || n === a || n === b) continue;
+    chain.push({ x: n.x, y: n.y, node: n });
+  }
+  chain.push({ x: b.x, y: b.y, node: b });
+  const created = [];
+  for (let i = 0; i < chain.length - 1; i++) {
+    const A = chain[i].node, B = chain[i + 1].node;
+    if (A === B) continue;
+    let dup = false;
+    for (const s of web.strands) if ((s.a === A && s.b === B) || (s.a === B && s.b === A)) { dup = true; break; }
+    if (dup) continue;
+    const s = mkStrand(A, B); web.strands.push(s); created.push(s);
+  }
+  web.dirty = true;
+  return created;
+}
+function fireSilk() {
+  const sp = spider;
+  if (sp.fireCd > 0 || web.bolt || sp.stun > 0 || sp.pulled || game.state !== 'play') return;
+  if (sp.silk < 6) { AudioSys.deny(); toast('丝量不足', 1.2); return; }
+  const aim = getAim();
+  const a = Math.atan2(aim.y - sp.y, aim.x - sp.x), dx = Math.cos(a), dy = Math.sin(a);
+  web.bolt = { x: sp.x + dx * 14, y: sp.y + dy * 14, dx, dy, left: BOLT_RANGE };
+  sp.fireCd = 0.14; sp.aimT = 0.7; sp.spitT = 0.2;
+  AudioSys.spit();
+}
+function resolveBoltHit(h) {
+  const sp = spider;
+  let node = null;
+  if (h.type === 'strand') node = splitAt(h.x, h.y, h.ref.id);
+  else {
+    node = candidateNode(h);
+    if (!node.id) { node = { id: web.nextId++, x: node.x, y: node.y, deg: 0, host: h.ref }; web.nodes.push(node); }
+  }
+  if (!node) { AudioSys.fizzle(); return; }
+  const prev = web.loose;
+  let made = 0, len = 0;
+  if (prev && prev !== node) {
+    len = hypot(prev.x - node.x, prev.y - node.y);
+    if (len > MAX_STRAND) { toast('太远了，丝线够不着', 1.5); AudioSys.deny(); }
+    else if (len >= 14) {
+      const cost = strandCost(len);
+      if (sp.silk < cost) { toast('丝量不足', 1.4); AudioSys.deny(); }
+      else { const created = addStrand(prev, node); if (created.length) { sp.silk -= cost; made = created.length; game.stats.strands += made; } }
+    }
+  }
+  web.loose = node; web.dirty = true;
+  if (made) { AudioSys.strand(len); spawnFx('spark', node.x, node.y, 5); } else AudioSys.anchor();
+  spawnFx('silk', h.x, h.y, 3);
+}
+function updateWeb(dt, playing) {
+  const sp = spider;
+  for (const s of web.strands) if (s.vib > 0) s.vib = Math.max(0, s.vib - dt * 1.8);
+  if (playing) {
+    if (fireQueued) { fireQueued = false; fireSilk(); }
+    if (cutQueued) { cutQueued = false; if (web.loose) { web.loose = null; AudioSys.snap(); spawnFx('silk', sp.x, sp.y, 4); } }
+  } else { fireQueued = cutQueued = false; }
+  const b = web.bolt;
+  if (b) {
+    const step = Math.min(BOLT_SPEED * dt, b.left);
+    const h = castSilk(b.x, b.y, b.dx, b.dy, b.left); // 沿途有支点就直奔支点，不会被半路的丝线拦下
+    if (h && h.t <= step) { web.bolt = null; resolveBoltHit(h); }
+    else {
+      b.x += b.dx * step; b.y += b.dy * step; b.left -= step;
+      if (b.left <= 0.5) {
+        web.bolt = null; sp.silk = Math.max(0, sp.silk - 2); AudioSys.fizzle(); spawnFx('silk', b.x, b.y, 3);
+        if (playing && game.tut < 4 && ++game.miss === 2) flashHint('丝线没碰到东西：对准树干、石头、蘑菇或枯枝再吐', 4);
+      }
+    }
+  }
+  if (web.loose && hypot(sp.x - web.loose.x, sp.y - web.loose.y) > MAX_STRAND + 70) { web.loose = null; AudioSys.snap(); toast('丝线绷断了', 1.4); }
+  if (web.dirty) {
+    web.dirty = false; recomputeComponents();
+    if (web.strands.length > 150) dropStrand(web.strands[0]);
+    if (web.nodes.length > 420) web.nodes = web.nodes.filter(n => n.deg > 0 || n === web.loose);
+    if (!game.firstWeb && web.strands.some(s => s.comp >= WEB_MIN)) { game.firstWeb = true; toast('连成网了！结实的网才拦得住蜻蜓', 3); }
+  }
+}
+function computeAim() {
+  const sp = spider, aim = getAim();
+  const a = Math.atan2(aim.y - sp.y, aim.x - sp.x), dx = Math.cos(a), dy = Math.sin(a);
+  const ox = sp.x + dx * 14, oy = sp.y + dy * 14;
+  const h = castSilk(ox, oy, dx, dy, BOLT_RANGE);
+  let ghost = null;
+  if (h && web.loose) {
+    const n = candidateNode(h);
+    if (n !== web.loose) {
+      const len = hypot(n.x - web.loose.x, n.y - web.loose.y);
+      ghost = { x: n.x, y: n.y, len, ok: len <= MAX_STRAND && len >= 14 && sp.silk >= strandCost(len) };
+    }
+  }
+  return { ox, oy, dx, dy, hit: h, ghost, ex: h ? h.x : ox + dx * BOLT_RANGE, ey: h ? h.y : oy + dy * BOLT_RANGE };
+}
+
+function resetGame() {
+  game.time = 0; game.dayT = 0.14; game.score = 0; game.combo = 0; game.comboT = 0; game.maxCombo = 0; game.buffT = 0;
+  game.tut = 0; game.tutT = 0; game.hintHold = 0; game.miss = 0;
+  game.firstBird = game.firstFrog = game.firstBee = game.firstDragon = game.firstWeb = game.overShown = false;
+  game.stats = newStats();
+  web.nodes.length = 0; web.strands.length = 0; web.loose = null; web.bolt = null; web.dirty = false;
+  prey.length = 0; fx.length = 0; floats.length = 0;
+  const sp = spider;
+  sp.x = WORLD.spawn.x; sp.y = WORLD.spawn.y; sp.vx = sp.vy = 0; sp.angle = -PI / 2; sp.speed = 0; sp.satiety = 80; sp.silk = 100;
+  sp.stun = 0; sp.invuln = 0; sp.fireCd = 0; sp.aimT = 0; sp.spitT = 0; sp.moved = 0; sp.pulled = null; sp.heartT = 0; sp.sway = 0;
+  initLegs();
+  bird.state = 'none'; bird.timer = 60; bird.night = false;
+  for (const f of world.frogs) { f.charge = 0; f.cd = 0; f.tongue = 0; f.ang = f.baseAng; }
+  cam.x = sp.x; cam.y = sp.y; cam.shake = 0;
+  for (const k in spawnT) spawnT[k] = rnd(0.3, 1.5);
+  for (let i = 0; i < 3; i++) spawnPrey('fly');
+  for (let i = 0; i < 3; i++) { const m = world.shrooms[i], p = makePrey('fly', m.x + rnd(-20, 20), m.y - rnd(20, 40)); p.home = { x: m.x, y: m.y - 24 }; prey.push(p); } // 出生点的蘑菇旁先有苍蝇
+  for (let i = 0; i < 3; i++) spawnPrey('bee');
+  for (let i = 0; i < 2; i++) spawnPrey('dragonfly');
+  for (let i = 0; i < 2; i++) spawnPrey('butterfly');
+  spawnPrey('firefly');
+  inputOverride = null; fireQueued = cutQueued = false;
+}
+
+
+/* ============ 7. 飞虫：各有习性 ============ */
+const PREY = {
+  fly:       { name: '苍蝇',   r: 7,  value: 10, food: 8,  speed: 105, turn: 7,   accel: 5, escape: 12,  h: 12, wing: 55 },
+  bee:       { name: '蜜蜂',   r: 9,  value: 25, food: 14, speed: 135, turn: 5,   accel: 4, escape: 10,  h: 14, wing: 60 },
+  dragonfly: { name: '蜻蜓',   r: 12, value: 60, food: 26, speed: 300, turn: 3.4, accel: 3, escape: 8,   h: 24, wing: 48, heavy: true },
+  butterfly: { name: '蝴蝶',   r: 11, value: 35, food: 18, speed: 80,  turn: 5,   accel: 4, escape: 10,  h: 16, wing: 9 },
+  firefly:   { name: '萤火虫', r: 6,  value: 50, food: 10, speed: 42,  turn: 2.6, accel: 2, escape: 14,  h: 9,  wing: 30 }
+};
+const spawnT = { fly: 0, bee: 0, dragonfly: 0, butterfly: 0, firefly: 0 };
+
+function makePrey(type, x, y) {
+  const p = {
+    type, def: PREY[type], x, y, vx: 0, vy: 0, dx: 1, dy: 0, speed: 0, heading: rnd(TAU), state: 'fly', mode: 'fly', modeT: 0,
+    age: rnd(10), wing: rnd(TAU), seed: rnd(100), immuneT: 0, strand: null, u: 0, escapeT: 0, escapeMax: 1, struggle: 0, t: 0, dead: false,
+    home: { x, y }, tx: x, ty: y, tgtT: 0, wait: rnd(0.2, 1), dart: 0, jit: 0, calmT: 3, visits: 0, flower: null, variant: (Math.random() * 3) | 0
+  };
+  p.dx = Math.cos(p.heading); p.dy = Math.sin(p.heading);
+  if (type === 'bee') { p.mode = 'toFlower'; p.calmT = 4; pickFlower(p); }
+  else if (type === 'dragonfly') { p.mode = 'hover'; p.modeT = rnd(0.2, 0.8); }
+  else if (type === 'butterfly') pickButterTarget(p);
+  return p;
+}
+function pickFlower(p) {
+  let best = null, bs = -1e9;
+  for (let i = 0; i < 12; i++) {
+    const f = pick(world.flowers), d = hypot(f.x - p.x, f.y - p.y);
+    if (d < 120) continue;
+    const s = -Math.abs(d - 380) + Math.random() * 220;
+    if (s > bs) { bs = s; best = f; }
+  }
+  p.flower = best || pick(world.flowers);
+}
+function pickButterTarget(p) {
+  let best = null, bs = -1e9;
+  for (let i = 0; i < 10; i++) {
+    const f = pick(world.flowers), d = hypot(f.x - p.x, f.y - p.y);
+    const s = -Math.abs(d - 520) + Math.random() * 260;
+    if (s > bs) { bs = s; best = f; }
+  }
+  p.flower = best || pick(world.flowers);
+}
+function pickDragonTarget(p) {
+  const pond = world.pond;
+  if (Math.random() < 0.22) { // 偶尔远征到岸上远处
+    const a = rnd(TAU), r = pond.rx * rnd(1.45, 1.9);
+    p.tx = clamp(pond.x + Math.cos(a) * r, WORLD.M, WORLD.W - WORLD.M); p.ty = clamp(pond.y + Math.sin(a) * r, WORLD.M, WORLD.H - WORLD.M);
+  } else { const q = world.pondPt(rnd(TAU), rnd(0.12, 1.42)); p.tx = q.x; p.ty = q.y; }
+}
+function spawnPrey(type) {
+  const sp = spider;
+  if (type === 'fly') { // 成群出现在蘑菇旁
+    const m = pick(world.shrooms), hx = m.x + rnd(-30, 30), hy = m.y - rnd(18, 46), n = 2 + ((Math.random() * 3) | 0);
+    for (let i = 0; i < n; i++) { const p = makePrey('fly', hx + rnd(-24, 24), hy + rnd(-24, 24)); p.home = { x: hx + rnd(-30, 30), y: hy + rnd(-30, 30) }; prey.push(p); }
+    return;
+  }
+  if (type === 'bee') { const h = world.hive; prey.push(makePrey('bee', h.x + rnd(-5, 5), h.y + rnd(-5, 5))); return; }
+  if (type === 'dragonfly') { const q = world.pondPt(rnd(TAU), rnd(0.1, 0.7)); prey.push(makePrey('dragonfly', q.x, q.y)); return; }
+  if (type === 'butterfly') {
+    let f = null;
+    for (let i = 0; i < 12; i++) { const c = pick(world.clusters); if (hypot(c.x - sp.x, c.y - sp.y) > 520) { f = pick(c.flowers); break; } }
+    if (!f) f = pick(world.flowers);
+    prey.push(makePrey('butterfly', f.x + rnd(-20, 20), f.y - rnd(20, 50)));
+    return;
+  }
+  if (type === 'firefly') {
+    let t = null;
+    for (let i = 0; i < 12; i++) { const q = pick(world.trees); if (hypot(q.x - sp.x, q.y - sp.y) > 420) { t = q; break; } }
+    if (!t) t = pick(world.trees);
+    const a = rnd(TAU), p = makePrey('firefly', t.x + Math.cos(a) * t.cr * 0.7, t.y + Math.sin(a) * t.cr * 0.7);
+    p.home = { x: p.x, y: p.y }; prey.push(p);
+  }
+}
+function maintainPrey(dt) {
+  const t = game.time, night = game.dayT > 0.7 && game.dayT < 0.95;
+  const target = {
+    fly: 9 + Math.min(5, (t / 60) | 0), bee: 5 + Math.min(3, (t / 90) | 0), dragonfly: 2 + Math.min(2, (t / 120) | 0),
+    butterfly: 4 + Math.min(2, (t / 90) | 0), firefly: night ? 4 : 1
+  };
+  const cnt = { fly: 0, bee: 0, dragonfly: 0, butterfly: 0, firefly: 0 };
+  for (const p of prey) if (p.state !== 'eaten') cnt[p.type]++;
+  for (const k in target) {
+    if (cnt[k] < target[k]) {
+      spawnT[k] -= dt;
+      if (spawnT[k] <= 0) { spawnPrey(k); spawnT[k] = k === 'fly' ? rnd(4, 8) : k === 'bee' ? rnd(4, 8) : rnd(3.5, 7); }
+    }
+  }
+}
+// 飞虫撞上蛛丝
+function tryStick(p, x0, y0, x1, y1) {
+  for (const s of web.strands) {
+    const minx = Math.min(s.a.x, s.b.x) - 14, maxx = Math.max(s.a.x, s.b.x) + 14, miny = Math.min(s.a.y, s.b.y) - 14, maxy = Math.max(s.a.y, s.b.y) + 14;
+    if ((x0 < minx && x1 < minx) || (x0 > maxx && x1 > maxx) || (y0 < miny && y1 < miny) || (y0 > maxy && y1 > maxy)) continue;
+    const h = segSeg(x0, y0, x1, y1, s.a.x, s.a.y, s.b.x, s.b.y);
+    if (!h) continue;
+    const hx = s.a.x + (s.b.x - s.a.x) * h.u, hy = s.a.y + (s.b.y - s.a.y) * h.u;
+    if (p.def.heavy && s.comp < WEB_MIN) { // 蜻蜓撞断单薄的丝
+      spawnFx('silk', hx, hy, 10); floatText('撞断了！', hx, hy - 12, '#ff9f43', 15);
+      AudioSys.tear(); dropStrand(s);
+      if (!game.firstDragon) { game.firstDragon = true; flashHint('蜻蜓撞断了单根丝：把三根丝连成网才粘得住它', 6); }
+      continue;
+    }
+    p.state = 'stuck'; p.strand = s; p.u = h.u; p.escapeT = p.escapeMax = p.def.escape; p.struggle = 0; p.vx = p.vy = 0; p.speed = 0;
+    s.vib = 1; s.catches++;
+    AudioSys.stuck(p.def.heavy); spawnFx('silk', hx, hy, 4);
+    return true;
+  }
+  return false;
+}
+function releasePrey(p, burst) {
+  p.state = 'fly'; p.strand = null; p.immuneT = 1.6;
+  if (burst) { const a = rnd(TAU); p.vx = Math.cos(a) * 210; p.vy = Math.sin(a) * 210; p.speed = 210; p.dx = Math.cos(a); p.dy = Math.sin(a); p.tgtT = 0; p.wait = 0; p.dart = 0; }
+  if (p.type === 'bee') p.calmT = 6;
+}
+function sting(p) {
+  const sp = spider, a = Math.atan2(sp.y - p.y, sp.x - p.x);
+  sp.vx = Math.cos(a) * 520; sp.vy = Math.sin(a) * 520;
+  p.mode = 'toFlower'; p.calmT = 8; p.modeT = 0;
+  hurt(8, '被蜜蜂蜇了！', 'bee'); AudioSys.sting();
+}
+function updatePrey(p, dt) {
+  const d = p.def, sp = spider;
+  p.age += dt; p.wing += dt * d.wing;
+  if (p.immuneT > 0) p.immuneT -= dt;
+  if (p.state === 'eaten') {
+    p.t += dt; const k = 1 - Math.exp(-dt * 14);
+    p.x = lerp(p.x, sp.x, k); p.y = lerp(p.y, sp.y, k);
+    if (p.t > 0.4) p.dead = true;
+    return;
+  }
+  if (p.state === 'stuck') {
+    const s = p.strand;
+    if (!s || s.dead) { releasePrey(p, true); return; }
+    p.escapeT -= dt; p.struggle += dt;
+    const nx = -(s.b.y - s.a.y) / s.len, ny = (s.b.x - s.a.x) / s.len;
+    const wob = Math.sin(p.struggle * 27) * 2.4 * (0.35 + 0.65 * p.escapeT / p.escapeMax);
+    p.x = lerp(s.a.x, s.b.x, p.u) + nx * wob; p.y = lerp(s.a.y, s.b.y, p.u) + ny * wob;
+    s.vib = Math.min(1, s.vib + dt * 5);
+    if (p.escapeT <= 0) {
+      floatText('挣脱了', p.x, p.y - 14, '#cfe3d0', 14);
+      damageStrand(s, 1); if (!s.dead) releasePrey(p, true);
+      AudioSys.breakFree();
+    }
+    return;
+  }
+
+  let want = 0;
+  switch (p.type) {
+    case 'fly': { // 苍蝇：绕着蘑菇乱飞，停停走走，偶尔猛冲一下
+      p.wait -= dt; p.tgtT -= dt;
+      if (p.dart > 0) { p.dart -= dt; want = 320; }
+      else if (p.wait > 0) want = 0;
+      else {
+        if (p.tgtT <= 0 || hypot(p.tx - p.x, p.ty - p.y) < 22) {
+          const far = Math.random() < 0.45, a = rnd(TAU), r = far ? rnd(180, 420) : rnd(40, 200);
+          p.tx = clamp(p.home.x + Math.cos(a) * r, WORLD.M, WORLD.W - WORLD.M); p.ty = clamp(p.home.y + Math.sin(a) * r, WORLD.M, WORLD.H - WORLD.M);
+          p.tgtT = rnd(2, 4.5); p.jit = rnd(-0.8, 0.8);
+          if (Math.random() < 0.55) p.wait = rnd(0.25, 1.2);
+          if (Math.random() < 0.3) { p.dart = rnd(0.15, 0.3); const b = rnd(TAU); p.dx = Math.cos(b); p.dy = Math.sin(b); }
+        }
+        if (p.dart <= 0) { const a = Math.atan2(p.ty - p.y, p.tx - p.x) + Math.sin(p.age * 7 + p.seed) * 0.5 + p.jit * 0.4; p.dx = Math.cos(a); p.dy = Math.sin(a); }
+        want = d.speed;
+      }
+      break;
+    }
+    case 'bee': { // 蜜蜂：花→花→回巢，靠近它会被蜇
+      p.calmT -= dt;
+      const ds = hypot(sp.x - p.x, sp.y - p.y), canBite = sp.invuln <= 0 && sp.stun <= 0 && !sp.pulled && game.state === 'play';
+      if (p.mode === 'angry') {
+        p.modeT -= dt;
+        const a = Math.atan2(sp.y - p.y, sp.x - p.x); p.dx = Math.cos(a); p.dy = Math.sin(a);
+        want = p.modeT > 2.2 ? 0 : 200; // 先原地嗡 0.7 秒示威，再追上来蜇
+        if (p.modeT <= 0 || ds > 230) { p.mode = 'toFlower'; p.calmT = 7; }
+        else if (ds < 26 && p.modeT <= 2.2 && canBite) sting(p);
+        break;
+      }
+      if (p.calmT <= 0 && ds < 78 && canBite) {
+        p.mode = 'angry'; p.modeT = 2.9; AudioSys.buzz();
+        if (!game.firstBee) { game.firstBee = true; flashHint('蜜蜂被惹毛了！别停在它身边——引它撞进蛛网也行', 5); }
+        break;
+      }
+      if (p.mode === 'gather') {
+        p.modeT -= dt;
+        const a = p.age * 3.2; p.tx = p.flower.x + Math.cos(a) * 7; p.ty = p.flower.y + Math.sin(a) * 7;
+        const dd = hypot(p.tx - p.x, p.ty - p.y);
+        if (dd > 1) { p.dx = (p.tx - p.x) / dd; p.dy = (p.ty - p.y) / dd; }
+        want = dd > 4 ? 60 : 0;
+        if (p.modeT <= 0) { p.visits++; if (p.visits >= 5) p.mode = 'toHive'; else { pickFlower(p); p.mode = 'toFlower'; } }
+      } else if (p.mode === 'toFlower') {
+        const dd = hypot(p.flower.x - p.x, p.flower.y - p.y);
+        const a = Math.atan2(p.flower.y - p.y, p.flower.x - p.x) + Math.sin(p.age * 5 + p.seed) * 0.22;
+        p.dx = Math.cos(a); p.dy = Math.sin(a); want = d.speed;
+        if (dd < 14) { p.mode = 'gather'; p.modeT = rnd(2.4, 4.2); }
+      } else {
+        const dd = hypot(world.hive.x - p.x, world.hive.y - p.y);
+        const a = Math.atan2(world.hive.y - p.y, world.hive.x - p.x); p.dx = Math.cos(a); p.dy = Math.sin(a); want = d.speed;
+        if (dd < 18) { p.dead = true; return; }
+      }
+      break;
+    }
+    case 'dragonfly': { // 蜻蜓：绕着池塘直线冲刺、悬停
+      if (p.mode === 'hover') { p.modeT -= dt; want = 0; if (p.modeT <= 0) { pickDragonTarget(p); p.mode = 'dash'; } }
+      else {
+        const dd = hypot(p.tx - p.x, p.ty - p.y);
+        const a = Math.atan2(p.ty - p.y, p.tx - p.x); p.dx = Math.cos(a); p.dy = Math.sin(a);
+        want = d.speed * clamp(dd / 110, 0.4, 1);
+        if (dd < 26) { p.mode = 'hover'; p.modeT = rnd(0.35, 1.2); }
+      }
+      break;
+    }
+    case 'butterfly': { // 蝴蝶：慢慢扑扇着在花丛间飘，很怕蜘蛛
+      const ds = hypot(sp.x - p.x, sp.y - p.y);
+      if (p.mode === 'flee') {
+        p.modeT -= dt;
+        const a = Math.atan2(p.y - sp.y, p.x - sp.x) + Math.sin(p.age * 6) * 0.5; p.dx = Math.cos(a); p.dy = Math.sin(a); want = 175;
+        if (p.modeT <= 0) p.mode = 'fly';
+      } else if (ds < 115 && sp.stun <= 0 && !sp.pulled && game.state === 'play') {
+        p.mode = 'flee'; p.modeT = rnd(1.1, 1.8);
+        const a = Math.atan2(p.y - sp.y, p.x - sp.x); p.dx = Math.cos(a); p.dy = Math.sin(a); want = 175;
+      } else if (p.mode === 'sit') { p.modeT -= dt; want = 0; if (p.modeT <= 0) { pickButterTarget(p); p.mode = 'fly'; } }
+      else {
+        const dd = hypot(p.flower.x - p.x, p.flower.y - p.y);
+        const a = Math.atan2(p.flower.y - p.y, p.flower.x - p.x) + Math.sin(p.age * 2.4 + p.seed) * 0.7;
+        p.dx = Math.cos(a); p.dy = Math.sin(a);
+        want = d.speed * (0.5 + 0.8 * Math.abs(Math.sin(p.wing)));
+        if (dd < 18) { p.mode = 'sit'; p.modeT = rnd(1.2, 2.6); }
+      }
+      break;
+    }
+    default: { // 萤火虫：慢慢飘，夜里更多
+      p.tgtT -= dt;
+      if (p.tgtT <= 0 || hypot(p.tx - p.x, p.ty - p.y) < 18) {
+        const a = rnd(TAU), r = rnd(60, 280);
+        p.tx = clamp(p.home.x + Math.cos(a) * r, WORLD.M, WORLD.W - WORLD.M); p.ty = clamp(p.home.y + Math.sin(a) * r, WORLD.M, WORLD.H - WORLD.M);
+        p.tgtT = rnd(3, 6);
+      }
+      const a = Math.atan2(p.ty - p.y, p.tx - p.x) + Math.sin(p.age * 1.7 + p.seed) * 0.5;
+      p.dx = Math.cos(a); p.dy = Math.sin(a); want = d.speed;
+    }
+  }
+
+  // 避障：绕开树干石头，绕开池塘（蜻蜓除外）
+  let ax = p.dx, ay = p.dy;
+  for (const s of world.solids) {
+    const ddx = p.x - s.x, ddy = p.y - s.y, dd = hypot(ddx, ddy), m = s.r + d.r + 18;
+    if (dd < m && dd > 0.01) { const k = (m - dd) / 18 * 2.4; ax += ddx / dd * k; ay += ddy / dd * k; }
+  }
+  if (p.type !== 'dragonfly') { const o = world.outPond(p.x, p.y, 1.12); if (o) { ax += (o.x - p.x) / 36 * 1.8; ay += (o.y - p.y) / 36 * 1.8; } }
+  if (p.x < WORLD.M + 20) ax += 1.6; else if (p.x > WORLD.W - WORLD.M - 20) ax -= 1.6;
+  if (p.y < WORLD.M + 20) ay += 1.6; else if (p.y > WORLD.H - WORLD.M - 20) ay -= 1.6;
+  const wantAng = Math.atan2(ay, ax);
+  const cur = p.speed > 4 ? Math.atan2(p.vy, p.vx) : wantAng;
+  const na = cur + clamp(angDiff(cur, wantAng), -d.turn * dt, d.turn * dt);
+  p.speed += (want - p.speed) * (1 - Math.exp(-dt * d.accel));
+  p.vx = Math.cos(na) * p.speed; p.vy = Math.sin(na) * p.speed;
+  const x0 = p.x, y0 = p.y;
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  for (const s of world.solids) {
+    const ddx = p.x - s.x, ddy = p.y - s.y, dd = hypot(ddx, ddy), m = s.r + d.r;
+    if (dd < m && dd > 0.01) { p.x = s.x + ddx / dd * m; p.y = s.y + ddy / dd * m; }
+  }
+  p.heading += angDiff(p.heading, na) * (1 - Math.exp(-dt * 12));
+  if (p.immuneT <= 0 && web.strands.length) tryStick(p, x0, y0, p.x, p.y);
+}
+function eatPrey(p) {
+  const sp = spider, st = game.stats, s = p.strand;
+  p.state = 'eaten'; p.t = 0;
+  if (s && !s.dead) s.catches++;
+  game.combo = game.comboT > 0 ? game.combo + 1 : 1;
+  game.comboT = COMBO_WINDOW;
+  if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+  const big = s && s.comp >= 5;
+  const pts = Math.round(p.def.value * Math.min(6, game.combo) * (big ? 1.3 : 1) * (game.buffT > 0 ? 2 : 1));
+  game.score += pts; st[p.type]++; st.total++;
+  sp.satiety = Math.min(100, sp.satiety + p.def.food); sp.silk = Math.min(100, sp.silk + 10);
+  AudioSys.eat(game.combo);
+  floatText('+' + pts, p.x, p.y - 18, '#ffd166', 16 + Math.min(10, game.combo * 2));
+  if (game.combo >= 2) { floatText('连击 x' + game.combo, sp.x, sp.y - 38, '#ff9f43', 18); pulseCombo(); }
+  if (big) floatText('大网加成', sp.x, sp.y - 58, '#9be7ff', 14);
+  spawnFx('silk', p.x, p.y, 8); spawnFx('spark', p.x, p.y, 6);
+  if (p.type === 'firefly') { game.buffT = 12; AudioSys.buff(); toast('萤光加成：吐丝加速、得分翻倍', 2.6); }
+  if (s && !s.dead && --s.hp <= 0) { spawnFx('silk', (s.a.x + s.b.x) / 2, (s.a.y + s.b.y) / 2, 8); dropStrand(s); } // 丝线也会磨损
+}
+function eatCheck() {
+  const sp = spider; if (sp.stun > 0 || sp.pulled) return;
+  for (const p of prey) if (p.state === 'stuck' && hypot(p.x - sp.x, p.y - sp.y) < 30) eatPrey(p);
+}
+
+/* ============ 8. 天敌：飞鸟与青蛙 ============ */
+function underCanopy(x, y) { for (const t of world.trees) if (hypot(x - t.x, y - t.y) < t.cr * 0.8) return true; return false; }
+function startBird() {
+  const b = bird, sp = spider;
+  b.night = game.dayT > 0.7 && game.dayT < 0.95;
+  let tx = sp.x, ty = sp.y;
+  b.track = true;
+  if (underCanopy(sp.x, sp.y)) { // 蜘蛛躲在树冠下：改去叼网上的猎物
+    let best = null, bd = 700;
+    for (const p of prey) if (p.state === 'stuck') { const dd = hypot(p.x - sp.x, p.y - sp.y); if (dd < bd) { bd = dd; best = p; } }
+    if (best) { tx = best.x; ty = best.y; b.track = false; }
+  }
+  b.tx = tx; b.ty = ty; b.state = 'warn'; b.t = 0;
+  b.dur = clamp(1.8 - game.time / 700, 1.25, 1.8);
+  if (b.night) AudioSys.owlWarn(); else AudioSys.birdWarn();
+  if (!game.firstBird) { game.firstBird = true; flashHint('天上来了！躲开红圈，躲到树冠下最安全', 5); }
+}
+function birdImpact() {
+  const b = bird, sp = spider;
+  cam.shake = Math.max(cam.shake, 0.5); AudioSys.impact();
+  spawnFx('dust', b.tx, b.ty, 14);
+  for (let i = web.strands.length - 1; i >= 0; i--) {
+    const s = web.strands[i];
+    if (distPointSeg(b.tx, b.ty, s.a.x, s.a.y, s.b.x, s.b.y) < b.r * 0.85) { spawnFx('silk', (s.a.x + s.b.x) / 2, (s.a.y + s.b.y) / 2, 6); dropStrand(s); }
+  }
+  for (const p of prey) if (p.state === 'stuck' && hypot(p.x - b.tx, p.y - b.ty) < b.r) { p.dead = true; game.stats.lost++; floatText('被叼走了', p.x, p.y - 14, '#ff9f43', 15); }
+  if (hypot(sp.x - b.tx, sp.y - b.ty) < b.r && sp.invuln <= 0 && !sp.pulled) {
+    if (underCanopy(sp.x, sp.y)) floatText('树冠掩护！', sp.x, sp.y - 34, '#8be36a', 17);
+    else {
+      const a = Math.atan2(sp.y - b.ty, sp.x - b.tx);
+      sp.vx = Math.cos(a) * 520; sp.vy = Math.sin(a) * 520;
+      hurt(24, '被鸟啄了一口！', 'bird');
+    }
+  }
+}
+function updateBird(dt) {
+  const b = bird, sp = spider;
+  if (b.state === 'none') {
+    if (game.time < 26) return;
+    b.timer -= dt;
+    if (b.timer <= 0) startBird();
+    return;
+  }
+  b.t += dt;
+  if (b.state === 'warn') {
+    if (b.track && b.t < 0.5) { const k = 1 - Math.exp(-dt * 7); b.tx = lerp(b.tx, sp.x + sp.vx * 0.3, k); b.ty = lerp(b.ty, sp.y + sp.vy * 0.3, k); }
+    if (b.t >= b.dur) {
+      b.state = 'dive'; b.t = 0; b.ang = rnd(TAU);
+      b.sx = b.tx + Math.cos(b.ang) * 1150; b.sy = b.ty + Math.sin(b.ang) * 1150;
+      AudioSys.dive();
+    }
+  } else if (b.state === 'dive') {
+    const k = clamp(b.t / 0.32, 0, 1);
+    b.x = lerp(b.sx, b.tx, easeOut(k)); b.y = lerp(b.sy, b.ty, easeOut(k)); b.scale = lerp(2.1, 1, k);
+    if (k >= 1) { birdImpact(); b.state = 'leave'; b.t = 0; }
+  } else if (b.state === 'leave') {
+    const k = clamp(b.t / 0.9, 0, 1);
+    b.x = b.tx - Math.cos(b.ang) * k * 1300; b.y = b.ty - Math.sin(b.ang) * k * 1300; b.scale = lerp(1, 2.3, k);
+    if (k >= 1) { b.state = 'none'; b.timer = Math.max(9, 24 - game.time / 40) + rnd(0, 5); }
+  }
+}
+function updateFrogs(dt) {
+  const sp = spider;
+  for (const f of world.frogs) {
+    if (f.tongue > 0) f.tongue -= dt;
+    if (f.cd > 0) { f.cd -= dt; f.charge = 0; continue; }
+    if (sp.pulled && sp.pulled.frog === f) continue;
+    let tgt = null, isSpider = false;
+    const ds = hypot(sp.x - f.x, sp.y - f.y);
+    if (ds < 250 && sp.invuln <= 0 && sp.stun <= 0 && !sp.pulled) { tgt = sp; isSpider = true; }
+    else { let bd = 235; for (const p of prey) if (p.state === 'stuck') { const dd = hypot(p.x - f.x, p.y - f.y); if (dd < bd) { bd = dd; tgt = p; } } }
+    if (!tgt) { f.charge = Math.max(0, f.charge - dt * 1.6); continue; }
+    const want = Math.atan2(tgt.y - f.y, tgt.x - f.x);
+    f.ang += clamp(angDiff(f.ang, want), -2.3 * dt, 2.3 * dt);
+    const diff = Math.abs(angDiff(f.ang, want));
+    if (diff < 0.5) {
+      if (f.charge === 0) { AudioSys.croak(); if (isSpider && !game.firstFrog) { game.firstFrog = true; flashHint('青蛙盯上你了：它的舌头很快，别停在它面前', 5); } }
+      f.charge += dt / 0.95;
+    } else f.charge = Math.max(0, f.charge - dt);
+    if (f.charge >= 1 && diff < 0.3) {
+      f.charge = 0; f.cd = 5; f.tongue = 0.3; f.tgx = tgt.x; f.tgy = tgt.y;
+      AudioSys.tongue();
+      if (isSpider) { sp.pulled = { frog: f, t: 0, fx: sp.x, fy: sp.y }; snapLegs(); }
+      else { tgt.dead = true; game.stats.lost++; floatText('蛙口夺食', tgt.x, tgt.y - 14, '#ff9f43', 15); }
+    }
+  }
+}
+
+/* ============ 9. 粒子、飘字、受伤 ============ */
+function spawnFx(type, x, y, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rnd(TAU), v = type === 'dust' ? rnd(30, 110) : rnd(60, 220);
+    fx.push({ type, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0, max: type === 'dust' ? rnd(0.4, 0.8) : rnd(0.25, 0.55), size: type === 'dust' ? rnd(5, 11) : rnd(1.5, 3), drag: type === 'dust' ? 3 : 5 });
+  }
+  if (fx.length > 400) fx.splice(0, fx.length - 400);
+}
+function updateFx(dt) {
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i]; f.life += dt; f.x += f.vx * dt; f.y += f.vy * dt;
+    const k = Math.exp(-dt * f.drag); f.vx *= k; f.vy *= k;
+    if (f.life >= f.max) fx.splice(i, 1);
+  }
+}
+function floatText(text, x, y, color, size) { floats.push({ text, x, y, color, size: size || 16, life: 0, max: 1.15 }); if (floats.length > 40) floats.shift(); }
+function updateFloats(dt) { for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.life += dt; if (f.life >= f.max) floats.splice(i, 1); } }
+function hurt(amount, msg, cause) {
+  const sp = spider;
+  sp.satiety = Math.max(0, sp.satiety - amount); sp.invuln = 1.5;
+  game.combo = 0; game.comboT = 0; game.stats.hits++;
+  if (cause) game.stats.causes[cause] = (game.stats.causes[cause] || 0) + 1;
+  cam.shake = Math.max(cam.shake, 0.45);
+  AudioSys.hurt(); toast(msg, 1.8);
+  floatText('-' + Math.round(amount), sp.x, sp.y - 30, '#ff6b5e', 22);
+  spawnFx('dust', sp.x, sp.y, 8);
+}
+
+
+/* ============ 10. 渲染 ============ */
+let animT = 0;
+const DAY_KEYS = [[0.0, 255, 236, 214], [0.1, 255, 255, 255], [0.52, 255, 255, 255], [0.62, 255, 205, 160], [0.7, 150, 150, 205], [0.76, 104, 120, 178], [0.92, 104, 120, 178], [0.97, 200, 180, 190], [1.0, 255, 236, 214]];
+function dayTint(t) {
+  for (let i = 0; i < DAY_KEYS.length - 1; i++) {
+    const a = DAY_KEYS[i], b = DAY_KEYS[i + 1];
+    if (t >= a[0] && t <= b[0]) { const k = (t - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], k), lerp(a[2], b[2], k), lerp(a[3], b[3], k)]; }
+  }
+  return [255, 255, 255];
+}
+function nightAmount() { return clamp((255 - dayTint(game.dayT)[1]) / 140, 0, 1); }
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, view.maxDpr);
+  view.dpr = dpr;
+  const w = Math.max(320, innerWidth), h = Math.max(240, innerHeight);
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+  view.scale = clamp(Math.min(w / 1180, h / 680), 0.6, 1.8);
+}
+function updateCanopyHide(dt) {
+  const sp = spider;
+  for (const t of world.trees) {
+    let tg = hypot(sp.x - t.x, sp.y - t.y) < t.cr + 10 ? 1 : 0;
+    if (!tg) for (const p of prey) if (p.state === 'stuck' && hypot(p.x - t.x, p.y - t.y) < t.cr) { tg = 0.85; break; }
+    t.hide += (tg - t.hide) * (1 - Math.exp(-dt * 8));
+  }
+}
+
+const PREY_DRAW = {
+  fly(p) {
+    const f = Math.sin(p.wing);
+    ctx.fillStyle = 'rgba(225,240,255,0.42)';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-1.5, s * 5, 6.2, 2.6, s * (0.55 + f * 0.5), 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#2c3038'; ctx.beginPath(); ctx.ellipse(-1, 0, 5.6, 3.7, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#1d2026'; ctx.beginPath(); ctx.arc(5, 0, 2.7, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#c8402f'; ctx.beginPath(); ctx.arc(5.7, -1.9, 1.7, 0, TAU); ctx.arc(5.7, 1.9, 1.7, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.ellipse(-2, -1.2, 3, 1, 0, 0, TAU); ctx.fill();
+  },
+  bee(p) {
+    const f = Math.sin(p.wing);
+    ctx.fillStyle = 'rgba(230,245,255,0.5)';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(0, s * 6.5, 6.8, 3.1, s * (0.45 + f * 0.4), 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#f6c343'; ctx.beginPath(); ctx.ellipse(-2.5, 0, 7.2, 5, 0, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(-2.5, 0, 7.2, 5, 0, 0, TAU); ctx.clip();
+    ctx.fillStyle = '#2a2118'; ctx.fillRect(-7.4, -6, 2.4, 12); ctx.fillRect(-3.2, -6, 2.4, 12); ctx.fillRect(1, -6, 2.2, 12);
+    ctx.restore();
+    ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(4, 0, 3.9, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e9b93a'; ctx.beginPath(); ctx.arc(3.4, 0, 2.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#221a12'; ctx.beginPath(); ctx.arc(8, 0, 2.9, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#221a12'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(9.6, -1.2); ctx.lineTo(12.6, -3); ctx.moveTo(9.6, 1.2); ctx.lineTo(12.6, 3); ctx.stroke();
+    ctx.fillStyle = '#221a12'; ctx.beginPath(); ctx.moveTo(-9.5, -1.2); ctx.lineTo(-12.4, 0); ctx.lineTo(-9.5, 1.2); ctx.closePath(); ctx.fill();
+  },
+  dragonfly(p) {
+    const f = Math.sin(p.wing), col = p.variant === 0 ? '#2f80ed' : p.variant === 1 ? '#e5533d' : '#27ae60';
+    ctx.fillStyle = 'rgba(215,238,255,0.5)';
+    for (const s of [-1, 1]) {
+      ctx.beginPath(); ctx.ellipse(4, s * 12, 4.2, 11 + f * 1.5, s * 0.12, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(-2, s * 11, 4.6, 10 - f * 1.5, -s * 0.2, 0, TAU); ctx.fill();
+    }
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = col; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(-24, 0); ctx.stroke();
+    ctx.strokeStyle = 'rgba(10,20,40,0.5)'; ctx.lineWidth = 3.2; ctx.setLineDash([1.6, 3.2]); ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-24, 0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = '#2b3a4a'; ctx.beginPath(); ctx.ellipse(2.5, 0, 5.6, 4, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(2.5, 0, 3, 1.8, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#22303c'; ctx.beginPath(); ctx.arc(8.8, 0, 3.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8fe3a0'; ctx.beginPath(); ctx.arc(9.6, -2, 2.1, 0, TAU); ctx.arc(9.6, 2, 2.1, 0, TAU); ctx.fill();
+  },
+  butterfly(p) {
+    const o = 0.28 + 0.72 * Math.abs(Math.sin(p.wing));
+    const pal = [['#ff9f1c', '#2b1d0e'], ['#4aa3ff', '#10254a'], ['#fff3d6', '#5a4a3a']][p.variant];
+    for (const s of [-1, 1]) {
+      ctx.save(); ctx.scale(1, s * o);
+      ctx.fillStyle = pal[0]; ctx.beginPath(); ctx.ellipse(3, 8.5, 7.5, 6.5, 0.35, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(-4, 6.5, 5.5, 5, -0.4, 0, TAU); ctx.fill();
+      ctx.fillStyle = pal[1]; ctx.beginPath(); ctx.ellipse(6.2, 11.5, 3.6, 2.8, 0.35, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(4.6, 9.4, 1.1, 0, TAU); ctx.fill();
+      ctx.restore();
+    }
+    ctx.fillStyle = '#2a2118'; ctx.beginPath(); ctx.ellipse(0, 0, 6.5, 1.7, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#2a2118'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(6, -0.8); ctx.lineTo(10.5, -3.2); ctx.moveTo(6, 0.8); ctx.lineTo(10.5, 3.2); ctx.stroke();
+  },
+  firefly(p) {
+    const pulse = 0.55 + 0.45 * Math.sin(p.age * 3 + p.seed);
+    ctx.fillStyle = 'rgba(214,255,110,' + (0.35 * pulse).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(-3.5, 0, 7, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#3b3326'; ctx.beginPath(); ctx.ellipse(0, 0, 5.2, 2.7, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#e6ff7a'; ctx.beginPath(); ctx.ellipse(-3.2, 0, 2.3, 2, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#c04a2a'; ctx.beginPath(); ctx.arc(4.6, 0, 1.9, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(225,240,255,0.4)'; ctx.beginPath(); ctx.ellipse(-1, -3, 4, 1.6, -0.4, 0, TAU); ctx.ellipse(-1, 3, 4, 1.6, 0.4, 0, TAU); ctx.fill();
+  }
+};
+function drawPrey(p, t) {
+  const d = p.def;
+  if (p.state !== 'stuck' && p.state !== 'eaten') { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(p.x + d.h * 0.45, p.y + d.h * 0.7, d.r * 0.9, d.r * 0.6, 0, 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.heading + (p.state === 'stuck' ? Math.sin(p.struggle * 31) * 0.5 : 0)); ctx.scale(1.3, 1.3);
+  if (p.state === 'eaten') { const k = 1 - clamp(p.t / 0.4, 0, 1); ctx.scale(k, k); }
+  PREY_DRAW[p.type](p, t);
+  ctx.restore();
+  if (p.type === 'bee' && p.mode === 'angry' && p.state === 'fly') { ctx.fillStyle = '#ff5a4a'; ctx.font = '900 18px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', p.x, p.y - 16); }
+  if (p.state === 'stuck') {
+    const wrap = 1 - p.escapeT / p.escapeMax, n = 2 + Math.floor(wrap * 5);
+    ctx.strokeStyle = 'rgba(255,255,255,0.88)'; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
+    for (let i = 0; i < n; i++) { const a = i * 1.9 + p.struggle * 0.3; ctx.beginPath(); ctx.moveTo(p.x + Math.cos(a) * d.r, p.y + Math.sin(a) * d.r); ctx.lineTo(p.x - Math.cos(a + 0.6) * d.r, p.y - Math.sin(a + 0.6) * d.r); ctx.stroke(); }
+    const k = p.escapeT / p.escapeMax;
+    ctx.strokeStyle = k < 0.3 ? '#ff6b5e' : 'rgba(255,255,255,0.8)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(p.x, p.y, d.r + 6, -PI / 2, -PI / 2 + TAU * k); ctx.stroke();
+  }
+}
+function drawPond(t) {
+  for (let i = 0; i < 7; i++) {
+    const ph = (t * 0.22 + i * 0.37) % 1, p = world.pondPt(i * 2.4, 0.25 + ((i * 0.37) % 0.5)), r = 6 + ph * 34;
+    ctx.strokeStyle = 'rgba(220,245,245,' + ((1 - ph) * 0.3).toFixed(3) + ')'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(p.x, p.y, r, r * 0.75, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1.5;
+  for (let i = 0; i < 14; i++) {
+    const p = world.pondPt(i * 1.7 + 0.3, 0.2 + ((i * 0.29) % 0.7)), l = 14 + 8 * Math.sin(t * 1.3 + i);
+    ctx.beginPath(); ctx.moveTo(p.x - l, p.y + Math.sin(t + i) * 2); ctx.lineTo(p.x + l, p.y + Math.sin(t + i) * 2); ctx.stroke();
+  }
+}
+function drawPlants(t, vis, behind) {
+  const sy = spider.y;
+  for (const f of world.flowers) {
+    if (!vis(f.x, f.y, 16) || (f.y < sy) !== behind) continue;
+    ctx.save(); ctx.translate(f.x, f.y);
+    ctx.fillStyle = '#3f7d33'; ctx.beginPath(); ctx.ellipse(4, 3, 6, 2.6, 0.5, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(-4, 4, 5.5, 2.4, -0.6, 0, TAU); ctx.fill();
+    ctx.rotate(Math.sin(t * 1.6 + f.ph) * 0.12 + f.rot);
+    const n = 6, pr = f.r * 0.62;
+    ctx.fillStyle = f.col;
+    for (let i = 0; i < n; i++) { const a = i / n * TAU; ctx.beginPath(); ctx.ellipse(Math.cos(a) * pr, Math.sin(a) * pr, f.r * 0.5, f.r * 0.32, a, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#ffcf40'; ctx.beginPath(); ctx.arc(0, 0, f.r * 0.3, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  for (const m of world.shrooms) {
+    if (!vis(m.x, m.y, 26) || (m.y < sy) !== behind) continue;
+    ctx.save(); ctx.translate(m.x, m.y); ctx.rotate(m.rot);
+    ctx.fillStyle = 'rgba(0,0,0,0.26)'; ctx.beginPath(); ctx.ellipse(3, 4, m.r * 1.15, m.r * 0.6, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#efe6cf'; roundRect(ctx, -m.r * 0.28, -m.r * 0.3, m.r * 0.56, m.r * 1.05, m.r * 0.2); ctx.fill();
+    ctx.fillStyle = m.kind === 0 ? '#d8433b' : '#c98a3a';
+    ctx.beginPath(); ctx.ellipse(0, -m.r * 0.35, m.r, m.r * 0.8, 0, PI, TAU); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#f3e3c8'; ctx.beginPath(); ctx.ellipse(0, -m.r * 0.35, m.r, m.r * 0.26, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.arc(-m.r * 0.45, -m.r * 0.7, m.r * 0.14, 0, TAU); ctx.arc(m.r * 0.1, -m.r * 0.9, m.r * 0.17, 0, TAU); ctx.arc(m.r * 0.5, -m.r * 0.62, m.r * 0.12, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  ctx.lineCap = 'round';
+  for (const r of world.reeds) {
+    if (!vis(r.x, r.y, 60) || (r.y < sy) !== behind) continue;
+    for (let i = 0; i < r.n; i++) {
+      const ox = (i - (r.n - 1) / 2) * 6.5, h = 30 + (i % 2) * 10 + ((r.ph * 10) % 8), sw = Math.sin(t * 1.4 + r.ph + i) * 0.1;
+      const bx = r.x + ox, by = r.y, tx = bx + Math.sin(sw) * h, ty = by - Math.cos(sw) * h * 0.92;
+      ctx.strokeStyle = i % 2 ? '#5d8a3a' : '#6f9c45'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(bx, by); ctx.quadraticCurveTo(bx + sw * 18, by - h * 0.5, tx, ty); ctx.stroke();
+      if (i % 2 === 0) { ctx.strokeStyle = '#6b4423'; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(lerp(bx, tx, 0.78), lerp(by, ty, 0.78)); ctx.lineTo(lerp(bx, tx, 0.96), lerp(by, ty, 0.96)); ctx.stroke(); }
+    }
+  }
+}
+function drawHive() {
+  const h = world.hive;
+  ctx.save(); ctx.translate(h.x, h.y);
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(3, 5, 15, 13, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 5; i++) { const yy = -12 + i * 6, w = 13 - Math.abs(i - 2) * 2.6; ctx.fillStyle = i % 2 ? '#c98a2b' : '#e0a83a'; ctx.beginPath(); ctx.ellipse(0, yy, w, 4.4, 0, 0, TAU); ctx.fill(); }
+  ctx.fillStyle = '#3a2410'; ctx.beginPath(); ctx.arc(0, 4, 3.6, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawFrogs(t, vis) {
+  for (const f of world.frogs) {
+    if (!vis(f.x, f.y, 290)) continue;
+    if (f.charge > 0) { // 攻击范围预警
+      ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.ang);
+      ctx.fillStyle = 'rgba(255,80,60,' + (0.05 + f.charge * 0.16).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 250, -0.32, 0.32); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#ff6b5e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 36, -PI / 2, -PI / 2 + TAU * Math.min(1, f.charge)); ctx.stroke();
+    }
+    if (f.tongue > 0) {
+      const mx = f.x + Math.cos(f.ang) * 20, my = f.y + Math.sin(f.ang) * 20;
+      ctx.strokeStyle = '#e86a8a'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(f.tgx, f.tgy); ctx.stroke();
+      ctx.fillStyle = '#ff9db5'; ctx.beginPath(); ctx.arc(f.tgx, f.tgy, 6, 0, TAU); ctx.fill();
+    }
+    ctx.save(); ctx.translate(f.x, f.y);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(4, 6, 27, 21, 0, 0, TAU); ctx.fill();
+    ctx.rotate(f.ang);
+    const br = 1 + Math.sin(t * 2.2 + f.x) * 0.035, g1 = '#5fae3d', g2 = '#3f8a2c';
+    ctx.fillStyle = g2;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(-12, s * 15, 13, 6.5, s * 0.5, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(-1, s * 21, 7, 3.2, s * 0.2, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.ellipse(12, s * 14, 7, 3, -s * 0.5, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = g1; ctx.beginPath(); ctx.ellipse(-2, 0, 21 * br, 16 * br, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(40,90,30,0.55)';
+    ctx.beginPath(); ctx.arc(-9, -6, 3.2, 0, TAU); ctx.arc(-4, 6, 2.6, 0, TAU); ctx.arc(-13, 3, 2.2, 0, TAU); ctx.arc(1, -3, 2, 0, TAU); ctx.fill();
+    ctx.fillStyle = g1; ctx.beginPath(); ctx.ellipse(14, 0, 11, 12, 0, 0, TAU); ctx.fill();
+    for (const s of [-1, 1]) {
+      ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(15, s * 8.5, 5.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#f5d76e'; ctx.beginPath(); ctx.arc(16, s * 8.8, 3.6, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#111'; ctx.beginPath(); ctx.ellipse(17, s * 8.8, f.charge > 0 ? 1.2 : 1.7, 3, 0, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+    if (f.cd > 0) { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.font = '700 13px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('z z', f.x + 16, f.y - 22 - Math.sin(t * 2) * 3); }
+    else if (f.charge > 0) { ctx.fillStyle = '#ff6b5e'; ctx.font = '900 22px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', f.x, f.y - 30); }
+  }
+}
+function drawWeb(t, vis) {
+  const sp = spider;
+  ctx.lineCap = 'round';
+  if (web.loose) {
+    const n = web.loose, len = hypot(sp.x - n.x, sp.y - n.y), sag = Math.min(42, len * 0.16) * (1 - clamp(sp.speed / 500, 0, 0.7));
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.quadraticCurveTo((n.x + sp.x) / 2 + sag * 0.25, (n.y + sp.y) / 2 + sag, sp.x, sp.y); ctx.stroke();
+  }
+  for (const s of web.strands) {
+    const mx = (s.a.x + s.b.x) / 2, my = (s.a.y + s.b.y) / 2;
+    if (!vis(mx, my, s.len / 2 + 12)) continue;
+    const nx = -(s.b.y - s.a.y) / s.len, ny = (s.b.x - s.a.x) / s.len;
+    const sag = Math.min(7, s.len * 0.025) + Math.sin(t * 38 + s.id) * s.vib * 3.5;
+    const gx = mx + nx * sag, gy = my + ny * sag;
+    const grow = clamp((game.time - s.born) / 0.18, 0, 1), strong = s.comp >= WEB_MIN;
+    ctx.strokeStyle = strong ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.62)'; ctx.lineWidth = strong ? 1.9 : 1.3;
+    ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y);
+    if (grow >= 1) ctx.quadraticCurveTo(gx, gy, s.b.x, s.b.y);
+    else ctx.quadraticCurveTo(lerp(s.a.x, gx, grow), lerp(s.a.y, gy, grow), lerp(s.a.x, s.b.x, grow), lerp(s.a.y, s.b.y, grow));
+    ctx.stroke();
+    const nd = Math.floor(s.len / 46 * (0.4 + 0.6 * s.hp / 4));
+    for (let i = 1; i <= nd; i++) {
+      const u = i / (nd + 1), v = 1 - u, tw = 0.5 + 0.5 * Math.sin(t * 2.2 + s.id * 1.7 + i * 2.1);
+      ctx.fillStyle = 'rgba(228,248,255,' + (0.3 + 0.6 * tw).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(v * v * s.a.x + 2 * v * u * gx + u * u * s.b.x, v * v * s.a.y + 2 * v * u * gy + u * u * s.b.y, 1.1 + tw * 1.2, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  for (const n of web.nodes) if (n.deg > 0 && vis(n.x, n.y, 6)) { ctx.beginPath(); ctx.arc(n.x, n.y, 2.4, 0, TAU); ctx.fill(); }
+  const b = web.bolt;
+  if (b) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(sp.x, sp.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, 3.2, 0, TAU); ctx.fill();
+  }
+}
+function drawAim(t) {
+  const a = game.aim;
+  if (!a || game.state !== 'play' || spider.stun > 0 || spider.pulled) return;
+  ctx.save(); ctx.setLineDash([3, 9]); ctx.lineDashOffset = -t * 46;
+  ctx.strokeStyle = a.hit ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(a.ox, a.oy); ctx.lineTo(a.ex, a.ey); ctx.stroke(); ctx.restore();
+  if (a.hit) { ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(a.ex, a.ey, 5.5 + Math.sin(t * 8), 0, TAU); ctx.stroke(); }
+  if (a.ghost) {
+    const n = web.loose;
+    ctx.save(); ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = a.ghost.ok ? 'rgba(150,255,180,0.75)' : 'rgba(255,110,90,0.75)'; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(a.ghost.x, a.ghost.y); ctx.stroke(); ctx.restore();
+  }
+}
+function drawSpider(t) {
+  const sp = spider, ca = Math.cos(sp.angle), sa = Math.sin(sp.angle);
+  const blink = sp.invuln > 0 && (Math.floor(t * 18) % 2 === 0);
+  const legs = [];
+  for (const L of sp.legs) {
+    const d = L.def, hx = sp.x + d.hx * ca - d.hy * sa, hy = sp.y + d.hx * sa + d.hy * ca;
+    let fx = L.x, fy = L.y;
+    if (L.lift > 0) { fx = hx + (fx - hx) * (1 - 0.18 * L.lift); fy = hy + (fy - hy) * (1 - 0.18 * L.lift); }
+    const ik = legIK(hx, hy, fx, fy, d.l1, d.l2, d.bend);
+    legs.push({ hx, hy, kx: ik.kx, ky: ik.ky, fx: ik.fx, fy: ik.fy, lift: L.lift });
+  }
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 3.2; ctx.beginPath();
+  for (const l of legs) { ctx.moveTo(l.hx + 4, l.hy + 6); ctx.lineTo(l.kx + 5, l.ky + 8); ctx.lineTo(l.fx + 4 + l.lift * 6, l.fy + 6 + l.lift * 8); }
+  ctx.stroke();
+  ctx.fillStyle = 'rgba(0,0,0,0.24)';
+  ctx.beginPath(); ctx.ellipse(sp.x - 17 * ca + 5, sp.y - 17 * sa + 8, 16, 11, sp.angle, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(sp.x + 4 * ca + 5, sp.y + 4 * sa + 8, 11, 9.5, sp.angle, 0, TAU); ctx.fill();
+  if (blink) return;
+  for (const l of legs) {
+    ctx.strokeStyle = '#2b1d14'; ctx.lineWidth = 4.4; ctx.beginPath(); ctx.moveTo(l.hx, l.hy); ctx.lineTo(l.kx, l.ky); ctx.stroke();
+    ctx.strokeStyle = '#b5651d'; ctx.beginPath(); ctx.moveTo(lerp(l.hx, l.kx, 0.36), lerp(l.hy, l.ky, 0.36)); ctx.lineTo(lerp(l.hx, l.kx, 0.62), lerp(l.hy, l.ky, 0.62)); ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const u0 = i / 4, u1 = (i + 1) / 4;
+      ctx.strokeStyle = i % 2 ? '#1f150f' : '#d98a2e'; ctx.lineWidth = 3.4 - i * 0.55;
+      ctx.beginPath(); ctx.moveTo(lerp(l.kx, l.fx, u0), lerp(l.ky, l.fy, u0)); ctx.lineTo(lerp(l.kx, l.fx, u1), lerp(l.ky, l.fy, u1)); ctx.stroke();
+    }
+    ctx.fillStyle = '#3a2a1e'; ctx.beginPath(); ctx.arc(l.kx, l.ky, 2.5, 0, TAU); ctx.fill();
+  }
+  ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.angle);
+  ctx.save(); ctx.translate(-2, 0); ctx.rotate(sp.sway);
+  ctx.beginPath(); ctx.ellipse(-15, 0, 15.5, 10.5, 0, 0, TAU);
+  ctx.save(); ctx.clip();
+  const ag = ctx.createRadialGradient(-19, -4, 2, -15, 0, 17); ag.addColorStop(0, '#fff1a8'); ag.addColorStop(0.6, '#f2c53d'); ag.addColorStop(1, '#b98a1e');
+  ctx.fillStyle = ag; ctx.fillRect(-34, -13, 34, 26);
+  ctx.fillStyle = '#1b1712'; for (let i = 0; i < 5; i++) ctx.fillRect(-29.5 + i * 5.4, -13, 2.3, 26);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; for (let i = 0; i < 4; i++) ctx.fillRect(-27.2 + i * 5.4, -13, 1, 26);
+  ctx.fillStyle = 'rgba(27,23,18,0.5)'; ctx.beginPath(); ctx.ellipse(-15, 0, 10, 2.2, 0, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(40,28,12,0.65)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.ellipse(-15, 0, 15.5, 10.5, 0, 0, TAU); ctx.stroke();
+  ctx.fillStyle = '#3a2a1e'; ctx.beginPath(); ctx.arc(-31, 0, 2.4, 0, TAU); ctx.fill();
+  ctx.restore();
+  const cg = ctx.createRadialGradient(2, -3, 1, 4, 0, 11.5); cg.addColorStop(0, '#eef0e6'); cg.addColorStop(0.6, '#b9bdb0'); cg.addColorStop(1, '#787d70');
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.ellipse(4, 0, 11, 9.5, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(40,44,38,0.35)'; ctx.beginPath(); ctx.ellipse(4, 0, 6.5, 2, 0, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 0.8;
+  for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; ctx.beginPath(); ctx.moveTo(4 + Math.cos(a) * 9.5, Math.sin(a) * 8.2); ctx.lineTo(4 + Math.cos(a) * 12.6, Math.sin(a) * 11); ctx.stroke(); }
+  const pw = Math.sin(t * 7) * 1.2;
+  ctx.strokeStyle = '#2b1d14'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(12, -3.4); ctx.lineTo(17.5, -4.6 + pw); ctx.moveTo(12, 3.4); ctx.lineTo(17.5, 4.6 - pw); ctx.stroke();
+  ctx.fillStyle = '#0d0d0f';
+  ctx.beginPath(); ctx.arc(12.6, -2.6, 1.7, 0, TAU); ctx.arc(12.6, 2.6, 1.7, 0, TAU); ctx.arc(10.6, -5.6, 1.2, 0, TAU); ctx.arc(10.6, 5.6, 1.2, 0, TAU); ctx.arc(9.4, -1.3, 0.9, 0, TAU); ctx.arc(9.4, 1.3, 0.9, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.arc(13.1, -3.1, 0.55, 0, TAU); ctx.arc(13.1, 2.1, 0.55, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawFx() {
+  ctx.lineCap = 'round';
+  for (const f of fx) {
+    const k = 1 - f.life / f.max;
+    if (f.type === 'dust') { ctx.fillStyle = 'rgba(190,180,140,' + (0.34 * k).toFixed(3) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.size * (1 + (1 - k) * 1.6), 0, TAU); ctx.fill(); }
+    else if (f.type === 'silk') { ctx.strokeStyle = 'rgba(255,255,255,' + (0.9 * k).toFixed(3) + ')'; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - f.vx * 0.035, f.y - f.vy * 0.035); ctx.stroke(); }
+    else { ctx.fillStyle = 'rgba(255,250,205,' + k.toFixed(3) + ')'; ctx.beginPath(); ctx.arc(f.x, f.y, f.size * k + 0.6, 0, TAU); ctx.fill(); }
+  }
+}
+function drawTrunks(vis) {
+  for (const t of world.trees) {
+    if (!vis(t.x, t.y, t.r + 10)) continue;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(t.x + 5, t.y + 7, t.r * 1.08, t.r, 0, 0, TAU); ctx.fill();
+    const g = ctx.createRadialGradient(t.x - t.r * 0.3, t.y - t.r * 0.35, t.r * 0.1, t.x, t.y, t.r);
+    g.addColorStop(0, '#8a6645'); g.addColorStop(0.6, '#64472f'); g.addColorStop(1, '#3d2a1b');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(40,26,14,0.5)'; ctx.lineWidth = 1.2;
+    for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.arc(t.x, t.y, t.r * (i / 4), 0.3 + i, 2.4 + i * 1.3); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(86,138,60,0.55)'; ctx.beginPath(); ctx.ellipse(t.x - t.r * 0.35, t.y + t.r * 0.4, t.r * 0.4, t.r * 0.22, 0.6, 0, TAU); ctx.fill();
+  }
+}
+function drawCanopies(vis) {
+  for (const t of world.trees) {
+    if (!vis(t.x, t.y, t.cr + 10)) continue;
+    const k = t.cr / 220;
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot); ctx.scale(k, k);
+    ctx.globalAlpha = 0.94 - 0.62 * t.hide;
+    ctx.drawImage(canopies[t.ci], -220, -220);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+function drawBirdShadow() {
+  const b = bird; if (b.state === 'none') return;
+  if (b.state === 'warn') {
+    const k = clamp(b.t / b.dur, 0, 1), rr = b.r * (0.3 + 0.7 * ease(k));
+    ctx.fillStyle = 'rgba(12,10,24,' + (0.14 + 0.2 * k).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(b.tx, b.ty, rr, rr * 0.82, 0, 0, TAU); ctx.fill();
+  } else {
+    ctx.fillStyle = 'rgba(12,10,24,0.16)';
+    ctx.beginPath(); ctx.ellipse(b.x + 40 * b.scale, b.y + 60 * b.scale, 46 * b.scale, 30 * b.scale, b.ang, 0, TAU); ctx.fill();
+  }
+}
+function drawBirdRing(t) {
+  const b = bird; if (b.state !== 'warn') return;
+  const locked = b.t >= 0.5, safe = underCanopy(spider.x, spider.y) || hypot(spider.x - b.tx, spider.y - b.ty) > b.r + 60;
+  const pulse = locked ? 0.65 + 0.35 * Math.sin(t * 22) : 0.45;
+  ctx.save(); ctx.setLineDash([10, 8]); ctx.lineDashOffset = -t * 60;
+  ctx.strokeStyle = safe ? 'rgba(130,255,160,' + pulse.toFixed(2) + ')' : 'rgba(255,90,70,' + pulse.toFixed(2) + ')';
+  ctx.lineWidth = locked ? 3.2 : 2;
+  ctx.beginPath(); ctx.arc(b.tx, b.ty, b.r, 0, TAU); ctx.stroke(); ctx.restore();
+}
+function drawBird(t) {
+  const b = bird; if (b.state === 'none' || b.state === 'warn') return;
+  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.ang + PI); ctx.scale(b.scale, b.scale);
+  const flap = Math.sin(t * 26) * 0.22;
+  const c1 = b.night ? '#6d6a75' : '#6b4a2f', c2 = b.night ? '#4a4852' : '#4a3220', c3 = b.night ? '#c9c6d4' : '#c9a27a';
+  for (const s of [-1, 1]) {
+    ctx.fillStyle = c1; ctx.beginPath(); ctx.moveTo(10, s * 4); ctx.quadraticCurveTo(18, s * (46 + flap * 40), -6, s * (62 + flap * 40)); ctx.quadraticCurveTo(-4, s * 30, -16, s * 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(2, s * (38 + flap * 30)); ctx.quadraticCurveTo(4, s * (52 + flap * 40), -6, s * (62 + flap * 40)); ctx.quadraticCurveTo(-5, s * 44, -9, s * 30); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = c2; ctx.beginPath(); ctx.moveTo(-18, 0); ctx.lineTo(-44, -10); ctx.lineTo(-40, 0); ctx.lineTo(-44, 10); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c1; ctx.beginPath(); ctx.ellipse(0, 0, 24, 10, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = c3; ctx.beginPath(); ctx.arc(22, 0, b.night ? 10 : 8, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#f2b632'; ctx.beginPath(); ctx.moveTo(29, -3); ctx.lineTo(38, 0); ctx.lineTo(29, 3); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(25, -4, 1.6, 0, TAU); ctx.arc(25, 4, 1.6, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+function drawFloats() {
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const f of floats) {
+    const k = f.life / f.max, sc = k < 0.15 ? 0.6 + k / 0.15 * 0.4 : 1, y = f.y - easeOut(k) * 34;
+    ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+    ctx.font = '800 ' + (f.size * sc).toFixed(1) + 'px "PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+    ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,20,10,0.6)'; ctx.strokeText(f.text, f.x, y);
+    ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, y);
+  }
+  ctx.globalAlpha = 1;
+}
+function drawLights(t, vis) {
+  const night = nightAmount();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const l of world.lights) {
+    const x = l.x + Math.sin(t * l.sp + l.ph) * 40, y = l.y + Math.cos(t * l.sp * 0.8 + l.ph) * 30;
+    if (!vis(x, y, l.r)) continue;
+    const a = (0.1 + 0.03 * Math.sin(t * 0.7 + l.ph)) * (1 - night * 0.5), g = ctx.createRadialGradient(x, y, 0, x, y, l.r);
+    g.addColorStop(0, 'rgba(255,246,200,' + a.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,246,200,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - l.r, y - l.r, l.r * 2, l.r * 2);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+}
+function render() {
+  const cw = canvas.width, ch = canvas.height, t = animT;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#0d190b'; ctx.fillRect(0, 0, cw, ch);
+  const s = view.scale * view.dpr, cx = cam.x + cam.shx, cy = cam.y + cam.shy;
+  const setWorld = () => ctx.setTransform(s, 0, 0, s, cw / 2 - cx * s, ch / 2 - cy * s);
+  setWorld();
+  const hw = cw / 2 / s, hh = ch / 2 / s, vx0 = cx - hw, vy0 = cy - hh, vx1 = cx + hw, vy1 = cy + hh;
+  const vis = (x, y, r) => x + r > vx0 && x - r < vx1 && y + r > vy0 && y - r < vy1;
+  const sx = clamp(vx0, 0, WORLD.W), sy = clamp(vy0, 0, WORLD.H), ex = clamp(vx1, 0, WORLD.W), ey = clamp(vy1, 0, WORLD.H);
+  if (ex > sx && ey > sy) ctx.drawImage(ground, sx, sy, ex - sx, ey - sy, sx, sy, ex - sx, ey - sy);
+  if (vis(world.pond.x, world.pond.y, world.pond.rx * 1.6)) drawPond(t);
+  drawBirdShadow();
+  drawPlants(t, vis, true);
+  drawHive();
+  drawFrogs(t, vis);
+  drawWeb(t, vis);
+  drawAim(t);
+  drawSpider(t);
+  drawPlants(t, vis, false);
+  for (const p of prey) if (vis(p.x, p.y, 30)) drawPrey(p, t);
+  drawFx();
+  drawTrunks(vis);
+  drawCanopies(vis);
+  // 隔着树冠也能隐约看到丝线和被粘住的猎物
+  ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); for (const st of web.strands) { ctx.moveTo(st.a.x, st.a.y); ctx.lineTo(st.b.x, st.b.y); } ctx.stroke();
+  for (const p of prey) if (p.state === 'stuck') { ctx.globalAlpha = 0.6; drawPrey(p, t); ctx.globalAlpha = 1; }
+  drawBirdRing(t);
+  drawFloats();
+  drawLights(t, vis);
+  // 昼夜色调 + 夜间发光
+  const tint = dayTint(game.dayT), night = nightAmount();
+  if (tint[0] < 254 || tint[1] < 254 || tint[2] < 254) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = 'rgb(' + (tint[0] | 0) + ',' + (tint[1] | 0) + ',' + (tint[2] | 0) + ')'; ctx.fillRect(0, 0, cw, ch);
+    setWorld(); ctx.globalCompositeOperation = 'lighter';
+    if (night > 0.02) {
+      const sp = spider, g = ctx.createRadialGradient(sp.x, sp.y, 10, sp.x, sp.y, 170);
+      g.addColorStop(0, 'rgba(255,236,190,' + (0.17 * night).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,236,190,0)');
+      ctx.fillStyle = g; ctx.fillRect(sp.x - 170, sp.y - 170, 340, 340);
+      ctx.strokeStyle = 'rgba(190,215,255,' + (0.3 * night).toFixed(3) + ')'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); for (const st of web.strands) { ctx.moveTo(st.a.x, st.a.y); ctx.lineTo(st.b.x, st.b.y); } ctx.stroke();
+    }
+  }
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of prey) if (p.type === 'firefly' && p.state !== 'eaten' && vis(p.x, p.y, 50)) {
+    const pulse = 0.55 + 0.45 * Math.sin(p.age * 3 + p.seed), rr = 26 + pulse * 16, g = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, rr);
+    g.addColorStop(0, 'rgba(215,255,120,' + ((0.32 + 0.3 * night) * pulse).toFixed(3) + ')'); g.addColorStop(1, 'rgba(215,255,120,0)');
+    ctx.fillStyle = g; ctx.fillRect(p.x - rr, p.y - rr, rr * 2, rr * 2);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  drawBird(t);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const vg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.42)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, ch);
+  if (game.state === 'play' && spider.satiety < 25) {
+    const rg = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+    rg.addColorStop(0, 'rgba(255,40,30,0)'); rg.addColorStop(1, 'rgba(255,40,30,' + (0.16 + 0.14 * Math.sin(t * 6)).toFixed(3) + ')');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, cw, ch);
+  }
+  if (touch.stickId !== null) { // 虚拟摇杆
+    const d = view.dpr, R = 56 * d;
+    ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.arc(touch.sx * d, touch.sy * d, R, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.arc((touch.sx + touch.mx * 56) * d, (touch.sy + touch.my * 56) * d, 22 * d, 0, TAU); ctx.fill();
+  }
+}
+const mini = document.getElementById('minimap'), mctx = mini.getContext('2d');
+function drawMinimap() {
+  const mw = mini.width, mh = mini.height, sx = mw / WORLD.W, sy = mh / WORLD.H, t = animT;
+  mctx.clearRect(0, 0, mw, mh);
+  mctx.fillStyle = 'rgba(40,74,38,0.92)'; mctx.fillRect(0, 0, mw, mh);
+  mctx.fillStyle = '#3f97a0'; mctx.beginPath();
+  for (let i = 0; i <= 60; i++) { const p = world.pondPt(i / 60 * TAU, 1); if (i) mctx.lineTo(p.x * sx, p.y * sy); else mctx.moveTo(p.x * sx, p.y * sy); }
+  mctx.closePath(); mctx.fill();
+  mctx.fillStyle = 'rgba(18,48,22,0.95)';
+  for (const tr of world.trees) { mctx.beginPath(); mctx.arc(tr.x * sx, tr.y * sy, tr.cr * sx * 0.75, 0, TAU); mctx.fill(); }
+  mctx.strokeStyle = 'rgba(255,255,255,0.95)'; mctx.lineWidth = 1;
+  mctx.beginPath(); for (const s of web.strands) { mctx.moveTo(s.a.x * sx, s.a.y * sy); mctx.lineTo(s.b.x * sx, s.b.y * sy); } mctx.stroke();
+  mctx.fillStyle = '#f2c14e'; mctx.beginPath(); mctx.arc(world.hive.x * sx, world.hive.y * sy, 2.6, 0, TAU); mctx.fill();
+  for (const f of world.frogs) { mctx.fillStyle = f.cd > 0 ? '#6f8f5a' : '#9be36a'; mctx.beginPath(); mctx.arc(f.x * sx, f.y * sy, 2.6, 0, TAU); mctx.fill(); }
+  for (const p of prey) {
+    if (p.state === 'eaten') continue;
+    if (p.state === 'stuck') { if (Math.floor(t * 5) % 2 === 0) continue; mctx.fillStyle = '#ffb347'; mctx.fillRect(p.x * sx - 2, p.y * sy - 2, 4, 4); }
+    else { mctx.fillStyle = p.type === 'dragonfly' ? '#6ec1ff' : p.type === 'firefly' ? '#e6ff7a' : '#fff3b0'; mctx.fillRect(p.x * sx - 1, p.y * sy - 1, 2, 2); }
+  }
+  if (bird.state === 'warn') { mctx.strokeStyle = '#ff6b5e'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(bird.tx * sx, bird.ty * sy, 5, 0, TAU); mctx.stroke(); }
+  mctx.strokeStyle = 'rgba(255,255,255,0.45)'; mctx.lineWidth = 1;
+  const hw = canvas.width / 2 / (view.scale * view.dpr), hh = canvas.height / 2 / (view.scale * view.dpr);
+  mctx.strokeRect((cam.x - hw) * sx, (cam.y - hh) * sy, hw * 2 * sx, hh * 2 * sy);
+  mctx.fillStyle = '#ff5a4a'; mctx.beginPath(); mctx.arc(spider.x * sx, spider.y * sy, 3.2, 0, TAU); mctx.fill();
+  mctx.strokeStyle = '#fff'; mctx.lineWidth = 1.2; mctx.stroke();
+}
+
+
+/* ============ 11. HUD、流程与主循环 ============ */
+const $ = id => document.getElementById(id);
+const hud = $('hud'), bars = $('bars'), satFill = $('bar-sat').querySelector('.fill'), satVal = $('bar-sat').querySelector('.val');
+const silkFill = $('bar-silk').querySelector('.fill'), silkVal = $('bar-silk').querySelector('.val'), buffEl = $('buff'), buffT = $('buff-t');
+const scoreEl = $('score'), bestEl = $('best'), comboEl = $('combo'), comboN = $('combo-n'), comboFill = comboEl.querySelector('.fill');
+const clockEl = $('clock'), clockTxt = $('clock-txt'), toastEl = $('toast'), hintEl = $('hint');
+let toastTimer = 0, hintText = '', minimapT = 0, comboPopT = 0;
+const cache = {};
+function setText(el, key, v) { if (cache[key] !== v) { cache[key] = v; el.textContent = v; } }
+function setW(el, key, pct) { const v = Math.round(pct * 5) / 5; if (cache[key] !== v) { cache[key] = v; el.style.width = v + '%'; } }
+function toast(msg, dur) { toastEl.textContent = msg; toastEl.classList.add('show'); toastTimer = dur || 2.2; }
+function setHint(text) { if (hintText !== text) { hintText = text; hintEl.textContent = text; } hintEl.classList.add('show'); }
+function flashHint(text, dur) { setHint(text); game.hintHold = dur || 5; }
+function pulseCombo() { comboEl.classList.add('pop'); comboPopT = 0.12; }
+function showOverlay(id) { for (const k of ['ov-start', 'ov-pause', 'ov-over']) $(k).classList.toggle('hidden', k !== id); }
+function updateHud() {
+  const sp = spider, dt = game.dayT;
+  setW(satFill, 'sat', clamp(sp.satiety, 0, 100)); setText(satVal, 'satv', Math.max(0, Math.ceil(sp.satiety)));
+  setW(silkFill, 'silk', clamp(sp.silk, 0, 100)); setText(silkVal, 'silkv', Math.floor(sp.silk));
+  bars.classList.toggle('low', sp.satiety < 25); bars.classList.toggle('nosilk', sp.silk < 8);
+  setText(scoreEl, 'score', game.score); setText(bestEl, 'best', '最高 ' + game.best);
+  const comboOn = game.combo >= 2 && game.comboT > 0;
+  comboEl.classList.toggle('off', !comboOn);
+  if (comboOn) { setText(comboN, 'combo', 'x' + game.combo); setW(comboFill, 'combot', game.comboT / COMBO_WINDOW * 100); }
+  const phase = dt < 0.1 ? '清晨' : dt < 0.56 ? '白昼' : dt < 0.7 ? '黄昏' : dt < 0.95 ? '夜晚' : '破晓';
+  setText(clockTxt, 'clock', phase); clockEl.classList.toggle('night', dt > 0.7 && dt < 0.95);
+  buffEl.classList.toggle('hidden', game.buffT <= 0);
+  if (game.buffT > 0) setText(buffT, 'buff', Math.ceil(game.buffT) + 's');
+}
+function updateTutorial(dt) {
+  const st = game.stats;
+  if (game.hintHold > 0) { game.hintHold -= dt; if (game.hintHold <= 0) hintEl.classList.remove('show'); return; }
+  game.tutT += dt;
+  switch (game.tut) {
+    case 0: setHint(touch.used ? '左侧拖动移动（推到边缘冲刺），右侧点按吐丝' : 'WASD / 方向键移动，鼠标瞄准'); if (spider.moved > 260) game.tut = 1; break;
+    case 1: setHint(touch.used ? '点一下树干、石头或枯枝，吐出第一口丝' : '对准树干、石头或枯枝，点击左键吐出第一口丝'); if (web.loose || web.strands.length) game.tut = 2; break;
+    case 2: setHint(touch.used ? '丝线一头粘住了！再点另一个支点，把丝连起来' : '丝线一头粘住了！再对准另一个支点点击，把丝连起来'); if (web.strands.length) { game.tut = 3; game.tutT = 0; } break;
+    case 3: setHint('飞虫撞上蛛丝会被粘住——爬过去吃掉它（连成三角形就是一张结实的网）'); if (st.total > 0) { game.tut = 4; game.tutT = 0; } break;
+    case 4: setHint('连续捕食触发连击，分数翻倍上涨；别让饱食度见底'); if (game.tutT > 6) { game.tut = 5; hintEl.classList.remove('show'); } break;
+    default: if (!game.firstDragon && game.time > 50) { game.firstDragon = true; flashHint('池塘边的蜻蜓最值钱：单根丝拦不住它，三根相连成网才行', 6); }
+  }
+}
+function startGame() {
+  AudioSys.init(); AudioSys.start();
+  resetGame(); game.state = 'play';
+  showOverlay(null); hud.classList.remove('hidden');
+  toast('织一张网，开始捕食！', 2.6);
+}
+function pause() { if (game.state !== 'play') return; game.state = 'pause'; showOverlay('ov-pause'); }
+function resume() { if (game.state !== 'pause') return; game.state = 'play'; showOverlay(null); lastT = performance.now(); }
+function gameOver() {
+  game.state = 'over'; game.overShown = false; game.overT = 0;
+  AudioSys.gameOver(); hintEl.classList.remove('show'); toastEl.classList.remove('show');
+  if (game.score > game.best) { game.best = game.score; try { localStorage.setItem('spider-hunt-best', String(game.best)); } catch (e) { } }
+}
+function showGameOver() {
+  const st = game.stats, m = Math.floor(game.time / 60), sec = Math.floor(game.time % 60);
+  $('over-sub').textContent = (game.score > 0 && game.score >= game.best ? '新纪录！' : '') + '蜘蛛在这片林子里活了 ' + m + ' 分 ' + sec + ' 秒';
+  const rows = [['得分', game.score], ['最高连击', game.maxCombo > 1 ? 'x' + game.maxCombo : '—'], ['捕食', st.total], ['织丝', st.strands + ' 根'], ['苍蝇', st.fly], ['蜜蜂', st.bee], ['蜻蜓', st.dragonfly], ['蝴蝶 / 萤火虫', st.butterfly + ' / ' + st.firefly]];
+  $('over-stats').innerHTML = rows.map(r => '<div class="stat"><b>' + r[1] + '</b><span>' + r[0] + '</span></div>').join('');
+  showOverlay('ov-over'); game.overShown = true;
+}
+function onKey(code) {
+  if (code === 'KeyM') { const m = AudioSys.toggleMute(); toast(m ? '已静音' : '声音已开启', 1.2); return; }
+  if (game.state === 'menu') { if (code === 'Enter' || code === 'Space') startGame(); return; }
+  if (game.state === 'over') { if ((code === 'Enter' || code === 'Space' || code === 'KeyR') && game.overShown) startGame(); return; }
+  if (game.state === 'pause') { if (code === 'KeyP' || code === 'Escape' || code === 'Enter') resume(); return; }
+  if (code === 'KeyP' || code === 'Escape') { pause(); return; }
+  if (code === 'Space' || code === 'KeyQ') cutQueued = true;
+}
+function update(dt) {
+  const playing = game.state === 'play';
+  if (playing) {
+    game.time += dt; game.dayT = (game.dayT + dt / DAY_LEN) % 1;
+    if (game.comboT > 0) { game.comboT -= dt; if (game.comboT <= 0) game.combo = 0; }
+    if (game.buffT > 0) game.buffT = Math.max(0, game.buffT - dt);
+  } else { // 标题画面：蜘蛛自己绕圈走，展示步态
+    game.menuT += dt; const a = game.menuT * 1.64;
+    inputOverride = { mx: Math.cos(a), my: Math.sin(a), sprint: false };
+  }
+  updateSpider(dt, playing);
+  updateWeb(dt, playing);
+  maintainPrey(dt);
+  for (const p of prey) updatePrey(p, dt);
+  if (playing) { eatCheck(); updateBird(dt); updateFrogs(dt); updateTutorial(dt); }
+  updateFx(dt); updateFloats(dt);
+  for (let i = prey.length - 1; i >= 0; i--) if (prey[i].dead) prey.splice(i, 1);
+  game.aim = playing ? computeAim() : null;
+  game.ambT -= dt;
+  if (game.ambT <= 0) { game.ambT = rnd(3.5, 8); AudioSys.chirp(game.dayT > 0.7 && game.dayT < 0.95); }
+  if (playing && spider.satiety <= 0) gameOver();
+}
+function updateCamera(dt) {
+  const sp = spider, s = view.scale * view.dpr;
+  let tx = sp.x, ty = sp.y;
+  if (game.state === 'play') { const aim = getAim(), d = Math.min(34, hypot(aim.x - sp.x, aim.y - sp.y) * 0.09); tx += (aim.x - sp.x) / (hypot(aim.x - sp.x, aim.y - sp.y) || 1) * d; ty += (aim.y - sp.y) / (hypot(aim.x - sp.x, aim.y - sp.y) || 1) * d; }
+  const k = 1 - Math.exp(-dt * 7);
+  cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k;
+  const hw = canvas.width / 2 / s, hh = canvas.height / 2 / s;
+  if (hw * 2 < WORLD.W) cam.x = clamp(cam.x, hw, WORLD.W - hw); else cam.x = WORLD.W / 2;
+  if (hh * 2 < WORLD.H) cam.y = clamp(cam.y, hh, WORLD.H - hh); else cam.y = WORLD.H / 2;
+  if (cam.shake > 0) { cam.shake = Math.max(0, cam.shake - dt); const m = cam.shake * 14; cam.shx = (Math.random() - 0.5) * m; cam.shy = (Math.random() - 0.5) * m; }
+  else { cam.shx = 0; cam.shy = 0; }
+  mouse.wx = cam.x + (mouse.x * view.dpr - canvas.width / 2) / s; mouse.wy = cam.y + (mouse.y * view.dpr - canvas.height / 2) / s;
+}
+function tick(dt) {
+  animT += dt;
+  if (game.state === 'play' || game.state === 'menu') update(dt);
+  else if (game.state === 'over') { updateFx(dt); updateFloats(dt); game.overT += dt; if (!game.overShown && game.overT > 0.9) showGameOver(); }
+  updateCanopyHide(dt);
+  updateCamera(dt);
+  updateHud();
+  if (comboPopT > 0) { comboPopT -= dt; if (comboPopT <= 0) comboEl.classList.remove('pop'); }
+  if (toastTimer > 0) { toastTimer -= dt; if (toastTimer <= 0) toastEl.classList.remove('show'); }
+  minimapT -= dt; if (minimapT <= 0) { minimapT = 0.15; drawMinimap(); }
+}
+let lastT = performance.now(), slowAcc = 0, slowN = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - lastT) / 1000; lastT = now;
+  if (!(dt > 0)) dt = 0.001; if (dt > 0.05) dt = 0.05;
+  tick(dt); render();
+  slowAcc += dt; slowN++; // 帧率吃紧时自动降一档分辨率
+  if (slowN >= 90) { const avg = slowAcc / slowN; slowAcc = 0; slowN = 0; if (avg > 0.024 && view.maxDpr > 1) { view.maxDpr = 1; resize(); } }
+}
+
+$('btn-start').addEventListener('click', startGame);
+$('tb-cut').addEventListener('touchstart', e => { e.preventDefault(); cutQueued = true; }, { passive: false });
+$('tb-cut').addEventListener('click', () => { cutQueued = true; });
+$('tb-pause').addEventListener('touchstart', e => { e.preventDefault(); pause(); }, { passive: false });
+$('tb-pause').addEventListener('click', pause);
+$('btn-resume').addEventListener('click', resume);
+$('btn-restart').addEventListener('click', startGame);
+addEventListener('resize', resize);
+resize(); resetGame();
+requestAnimationFrame(frame);
+
+// 调试/自测接口
+window.__game = {
+  game, spider, web, prey, bird, world, cam, view, fx, floats, PREY, spawnT, AudioSys, touch,
+  get state() { return game.state; },
+  debug: {
+    start() { startGame(); },
+    setInput(o) { inputOverride = o; },
+    fire() { fireQueued = true; },
+    teleport(x, y) { spider.x = x; spider.y = y; spider.vx = spider.vy = 0; initLegs(); cam.x = x; cam.y = y; },
+    spawn(type, x, y) { const p = makePrey(type, x, y); prey.push(p); return p; },
+    simulate(seconds, step, bot) {
+      const n = Math.round(seconds / step);
+      for (let i = 0; i < n && game.state === 'play'; i++) { if (bot) bot(); update(step); }
+      return this.summary();
+    },
+    summary() {
+      const st = { fly: 0, bee: 0, dragonfly: 0, butterfly: 0, firefly: 0, stuck: 0 };
+      for (const p of prey) { st[p.type]++; if (p.state === 'stuck') st.stuck++; }
+      return {
+        state: game.state, time: +game.time.toFixed(1), score: game.score, combo: game.combo, maxCombo: game.maxCombo,
+        satiety: +spider.satiety.toFixed(1), silk: +spider.silk.toFixed(1), x: Math.round(spider.x), y: Math.round(spider.y),
+        strands: web.strands.length, nodes: web.nodes.length, loose: !!web.loose, prey: st, stats: game.stats, bird: bird.state, dayT: +game.dayT.toFixed(3)
+      };
+    }
+  }
+};
+
+})();
+</script>
+</body>
+</html>

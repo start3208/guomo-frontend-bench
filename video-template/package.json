@@ -1,0 +1,17 @@
+{
+  "name": "guomo-tongti-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "国模测评视频模版一：同题对照。上传演示视频，一键渲染整期视频。",
+  "type": "commonjs",
+  "scripts": {
+    "render": "node app/render.js",
+    "render:sample": "node app/render.js samples/episode.json",
+    "start": "node app/server.js",
+    "sample:media": "node samples/make-media.cjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^25.19.0",
+    "three": "^0.187.0"
+  }
+}

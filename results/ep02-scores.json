@@ -1,0 +1,277 @@
+{
+  "episode": "ep02",
+  "date": "2026-12-15",
+  "harness": "MiniMax Code",
+  "protocol": "同题单轮生成。雨夜拉面摊复用第一期的 MiniMax-M4 和 Kimi 作品。",
+  "models": {
+    "deepseek-flash-1214": {
+      "name": "DeepSeek-Flash-1214",
+      "vendor": "深度求索",
+      "role": "main"
+    },
+    "minimax-m4": {
+      "name": "MiniMax-M4",
+      "vendor": "MiniMax",
+      "role": "rival_a"
+    },
+    "kimi-k3.1-pro": {
+      "name": "kimi-k3.1-pro",
+      "vendor": "月之暗面",
+      "role": "rival_b"
+    }
+  },
+  "questions": [
+    {
+      "no": 2,
+      "id": "scene",
+      "title": "场景建模",
+      "name": "雨夜赛博朋克拉面摊",
+      "module": "3D 建模",
+      "weights": {
+        "D1": 40,
+        "D2": 25,
+        "D5": 10,
+        "D6": 25
+      },
+      "scores": {
+        "deepseek-flash-1214": {
+          "D1": 8.2,
+          "D2": 8.2,
+          "D5": 8.1,
+          "D6": 7.9
+        },
+        "minimax-m4": {
+          "D1": 8.8,
+          "D2": 9,
+          "D5": 8.4,
+          "D6": 7
+        },
+        "kimi-k3.1-pro": {
+          "D1": 5.8,
+          "D2": 6.2,
+          "D5": 6.8,
+          "D6": 6.6
+        }
+      },
+      "totals": {
+        "deepseek-flash-1214": 8.1,
+        "minimax-m4": 8.4,
+        "kimi-k3.1-pro": 6.2
+      },
+      "notes": {
+        "a": "DeepSeek 的摊位细节多，M4 的雨雾撑起了整条街。",
+        "b": "DeepSeek 的地面像镜子，Kimi 的雨滴和建模仍显生硬。"
+      }
+    },
+    {
+      "no": 10,
+      "id": "marble-run",
+      "title": "机械装置",
+      "name": "桌面机械弹珠轨道",
+      "module": "3D 建模",
+      "weights": {
+        "D1": 40,
+        "D2": 25,
+        "D5": 10,
+        "D6": 25
+      },
+      "scores": {
+        "deepseek-flash-1214": {
+          "D1": 7.9,
+          "D2": 9.2,
+          "D5": 8.5,
+          "D6": 8.8
+        },
+        "minimax-m4": {
+          "D1": 8.9,
+          "D2": 8.2,
+          "D5": 8.8,
+          "D6": 8.8
+        },
+        "kimi-k3.1-pro": {
+          "D1": 5.3,
+          "D2": 6.4,
+          "D5": 7.7,
+          "D6": 8.3
+        }
+      },
+      "totals": {
+        "deepseek-flash-1214": 8.5,
+        "minimax-m4": 8.7,
+        "kimi-k3.1-pro": 6.6
+      },
+      "notes": {
+        "a": "M4 的机械结构没有硬伤，还有跟随视角与计数器。",
+        "b": "DeepSeek 的弯轨有扭曲，Kimi 的升降台两端明显穿模。"
+      }
+    },
+    {
+      "no": 5,
+      "id": "tea",
+      "title": "网页设计",
+      "name": "武夷正山小种红茶",
+      "module": "网页设计",
+      "weights": {
+        "D2": 45,
+        "D5": 45,
+        "D6": 10
+      },
+      "scores": {
+        "deepseek-flash-1214": {
+          "D2": 7.8,
+          "D5": 8.3,
+          "D6": 8.6
+        },
+        "minimax-m4": {
+          "D2": 8.3,
+          "D5": 8.3,
+          "D6": 8.8
+        },
+        "kimi-k3.1-pro": {
+          "D2": 6.4,
+          "D5": 6.2,
+          "D6": 8.1
+        }
+      },
+      "totals": {
+        "deepseek-flash-1214": 8.1,
+        "minimax-m4": 8.4,
+        "kimi-k3.1-pro": 6.5
+      },
+      "notes": {
+        "a": "DeepSeek 换壶冲泡，M4 从器具、计时一直做到出汤与品鉴。",
+        "b": "两家都有明暗硬切，Kimi 的冲泡主要靠步骤文字提示。"
+      }
+    },
+    {
+      "no": 8,
+      "id": "spider",
+      "title": "游戏设计",
+      "name": "蜘蛛捕食",
+      "module": "游戏设计",
+      "weights": {
+        "D1": 20,
+        "D2": 25,
+        "D4": 10,
+        "D5": 30,
+        "D6": 15
+      },
+      "scores": {
+        "deepseek-flash-1214": {
+          "D1": 7.2,
+          "D2": 7.6,
+          "D4": 8.2,
+          "D5": 6.8,
+          "D6": 8.5
+        },
+        "minimax-m4": {
+          "D1": 8.4,
+          "D2": 8.9,
+          "D4": 8.4,
+          "D5": 9,
+          "D6": 8.8
+        },
+        "kimi-k3.1-pro": {
+          "D1": 6.2,
+          "D2": 5.1,
+          "D4": 6.9,
+          "D5": 6.1,
+          "D6": 7.8
+        }
+      },
+      "totals": {
+        "deepseek-flash-1214": 7.5,
+        "minimax-m4": 8.8,
+        "kimi-k3.1-pro": 6.2
+      },
+      "notes": {
+        "a": "DeepSeek 能直接扑虫，M4 要先织好网，再靠近猎物。",
+        "b": "Kimi 可以自己绕出一张网，但虫、网和背景不易分辨。"
+      }
+    },
+    {
+      "no": 6,
+      "id": "pv",
+      "title": "代码视频",
+      "name": "《春岚》文字 PV",
+      "module": "代码视频与动画",
+      "weights": {
+        "D2": 25,
+        "D3": 35,
+        "D4": 25,
+        "D6": 15
+      },
+      "scores": {
+        "deepseek-flash-1214": {
+          "D2": 7.8,
+          "D3": 6.9,
+          "D4": 8.1,
+          "D6": 8.4
+        },
+        "minimax-m4": {
+          "D2": 8,
+          "D3": 7.8,
+          "D4": 8.2,
+          "D6": 8.6
+        },
+        "kimi-k3.1-pro": {
+          "D2": 6.1,
+          "D3": 4.4,
+          "D4": 6.7,
+          "D6": 8
+        }
+      },
+      "totals": {
+        "deepseek-flash-1214": 7.7,
+        "minimax-m4": 8.1,
+        "kimi-k3.1-pro": 5.9
+      },
+      "notes": {
+        "a": "DeepSeek 动效进步明显，切镜头像换背景。M4 用面具带出高潮，后段太依赖粒子。",
+        "b": "Kimi 的配色有味道，进入副歌后仍围着同一朵花打转。"
+      }
+    }
+  ],
+  "radar": {
+    "deepseek-flash-1214": {
+      "D1": 7.8,
+      "D2": 8.1,
+      "D3": 6.9,
+      "D4": 8.1,
+      "D5": 7.9,
+      "D6": 8.4,
+      "overall": 8
+    },
+    "minimax-m4": {
+      "D1": 8.7,
+      "D2": 8.5,
+      "D3": 7.8,
+      "D4": 8.3,
+      "D5": 8.6,
+      "D6": 8.4,
+      "overall": 8.5
+    },
+    "kimi-k3.1-pro": {
+      "D1": 5.8,
+      "D2": 6,
+      "D3": 4.4,
+      "D4": 6.8,
+      "D5": 6.7,
+      "D6": 7.8,
+      "overall": 6.3
+    }
+  },
+  "previousDeepSeek": {
+    "label": "DeepSeek V4.1 · EP01",
+    "source": "两期题组不同",
+    "scores": {
+      "D1": 7.3,
+      "D2": 7,
+      "D3": 6.8,
+      "D4": 7.5,
+      "D5": 7,
+      "D6": 7.8
+    }
+  },
+  "verdict": "同一道拉面题，DeepSeek 从 7.4 进到 8.1。两家的弹珠也很接近。差距最大的是蜘蛛：M4 的布网真正决定了捕食。"
+}
