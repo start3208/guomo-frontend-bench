@@ -24,6 +24,8 @@
 
 ## 第 02 期
 
+[在线体验第二期作品合集](https://guomo-arena-ep2.space.mcode.cn)
+
 | 题目 | DeepSeek-Flash-1214 | MiniMax-M4 | kimi-k3.1-pro |
 |---|---:|---:|---:|
 | [雨夜赛博朋克拉面摊](submissions/ep02/02-cyber-ramen-rain) | 8.1 | 8.4 | 6.2 |
